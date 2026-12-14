@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CSE301</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../common/style.css" />
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<h1 id="cse301-project-sat-solver">CSE301 Project: SAT solver</h1>
+<h2 id="summary">Summary</h2>
+<p>The goal of the project is to write a <em>relatively</em> efficient
+SAT solver in Haskell that inputs satisfiability questions and outputs
+an answer. The choice of what precise algorithms and data structures to
+use is up to you, although there are some suggestions below. You can
+work either individually or with a partner, and you will be expected to
+give a brief oral presentation (~5 minutes) describing your experience
+writing the solver, explaining the design choices that you made as well
+as what kind of evaluation you performed.</p>
+<h2 id="top-level-interface">Top-level interface</h2>
+<p>Your SAT solver should read in a file containing a CNF formula
+represented in the DIMACS format, which is a primitive file format
+supported by many SAT solvers. Here is an example of a DIMACS CNF
+file:</p>
+<pre><code>c This is a random 3-CNF formula with 5 variables and 4 clauses.
+c It is satisfiable.
+c 
+p cnf 5 4
+4 -3 -5 0
+-3 -1 -2 0
+1 -4 -5 0
+-5 3 4 0</code></pre>
+<p>The first three lines beginning with “c” are comments. The next line
+beginning with “p” is a header describing the format of the formula
+(cnf), the number of variables (5) and the number of clauses (4).
+Finally, the remaining lines give the clauses, each indicated by a list
+of positive or negative literals terminated by a 0. Thus the example
+above corresponds to the following formula in standard logical
+notation:</p>
+<pre class="math"><code>(x₄ ∨ ¬x₃ ∨ ¬x₅) ∧ (¬x₃ ∨ ¬x₁ ∨ ¬x₂) ∧ (x₁ ∨ ¬x₄ ∨ ¬x₅) ∧ (¬x₅ ∨ x₃ ∨ x₄)</code></pre>
+<p>The output of your SAT solver should be a single line “SAT” or
+“UNSAT” indicating whether or not the formula is satisfiable, followed
+by a line with a satisfying assignment in the former case. For instance,
+running on the above example, one possible output is:</p>
+<pre><code>SAT
+1 -2 -3 4 -5</code></pre>
+<p>corresponding to the satisfying assignment</p>
+<pre class="math"><code>[ (x₁, ⊤), (x₂, ⊥), (x₃, ⊥), (x₄, ⊤), (x₅, ⊥) ]</code></pre>
+<p>or equivalently to the conjunction of literals:</p>
+<pre class="math"><code>x₁ ∧ ¬x₂ ∧ ¬x₃ ∧ x₄ ∧ ¬x₅</code></pre>
+<p>A formula may have more than one satisfying assignment, and in that
+case it is okay for your SAT solver to return any of them. For example,
+another possible output for the above input is:</p>
+<pre><code>SAT
+-1 -2 3 -4 -5</code></pre>
+<h2 id="template-code">Template code</h2>
+<p>To simplify your task, the file <a href="Project.zip">Project.zip</a>
+already contains some Haskell code that you can use as a template:</p>
+<ul>
+<li><a href="Project/CNF.hs">CNF.hs</a>: defines types of CNF formulas
+and substitutions as well as a few basic utility functions</li>
+<li><a href="Project/CNF/Eval.hs">CNF/Eval.hs</a>: evaluation of CNF
+formulas</li>
+<li><a href="Project/CNF/DIMACS.hs">CNF/DIMACS.hs</a>: routines for
+reading and writing files in DIMACS format</li>
+<li><a href="Project/CNF/Problems.hs">CNF/Problems.hs</a>: routines for
+generating some simple test problems</li>
+<li><a href="Project/Solver/Naive.hs">Solver/Naive.hs</a>: a naive SAT
+solver via exhaustive search (like the one you wrote for <a
+href="../Labs/Lab3.md">Lab 3</a>)</li>
+<li><a href="Project/MySat.hs">MySat.hs</a>: defines a top-level
+<code>main</code> routine that reads in a formula in DIMACS CNF format
+from a file specified on the command line and returns the output of the
+naive solver.</li>
+</ul>
+<p>Note that the DIMACS parsing routines make use of the <a
+href="https://hackage.haskell.org/package/parsec">Parsec</a> monadic
+parser combinator library. To install this library on your machine, run
+<code>cabal install --lib parsec</code>.</p>
+<p>Additionally, the subdirectory <code>Tests</code> contains a few test
+formulas in DIMACS format:</p>
+<ul>
+<li><a href="Project/Tests/r.cnf">r.cnf</a>: a small unsatisfiable
+formula</li>
+<li><a href="Project/Tests/random5.cnf">random5.cnf</a>: the example
+formula above</li>
+<li><a href="Project/Tests/random60a.cnf">random60a.cnf</a> and <a
+href="Project/Tests/random60b.cnf">random60b.cnf</a>: two random 3-CNF
+formulas with 60 variables</li>
+<li><a href="Project/Tests/colorK5_4.cnf">colorK5_4.cnf</a>: an
+unsatisfiable formula expressing that the complete graph on 5 vertices
+has a 4-coloring</li>
+<li><a href="Project/Tests/colorK8_7.cnf">colorK8_7.cnf</a>: an
+unsatisfiable formula expressing that the complete graph on 8 vertices
+has a 7-coloring</li>
+<li><a href="Project/Tests/colorK8_7.cnf">colorK15_15.cnf</a>: a
+satisfiable formula expressing that the complete graph on 15 vertices
+has a 15-coloring</li>
+<li><a href="Project/Tests/php4.cnf">php4.cnf</a>-<a
+href="Project/Tests/php9.cnf">php9.cnf</a>: unsatisfiable formulas
+expressing successively larger versions of the negation of the <a
+href="https://en.wikipedia.org/wiki/Pigeonhole_principle">pigeon-hole
+principle</a>, that if n pigeons are placed in (n-1) holes then two
+pigeons must share the same hole</li>
+<li><a href="Project/Tests/notdichot20.cnf">notdichot20.cnf</a>: an
+unsatisfiable formula resulting from <a
+href="https://en.wikipedia.org/wiki/Tseytin_transformation">Tseitin
+translation</a> of the negation of (x1 | -x1) &amp; … &amp; (x20 |
+-x20)</li>
+</ul>
+<p>Running <code>ghc -O2 MySat.hs</code> from within the directory where
+you unzipped the archive (assuming you’ve installed the Parsec library)
+will produce an executable called <code>MySat</code>. This is already a
+working SAT solver, albeit a very inefficient one! You can try invoking
+it like so:</p>
+<pre><code>$ ./MySat Tests/random5.cnf
+SAT
+-1 -2 -3 -4 -5</code></pre>
+<p>You should feel free to modify any of the template code, and
+certainly you should replace the call to the naive solver in
+<code>MySat.hs</code> by a call to your own solver.</p>
+<p>You are also encouraged to create additional tests (see below for
+more advice about that).</p>
+<h2 id="module-system">Module system</h2>
+<p>The code in the template is distributed across different files,
+making use of <a
+href="http://book.realworldhaskell.org/read/writing-a-library-working-with-json-data.html#library.anatomy">Haskell’s
+module system</a>. Be aware that Haskell’s module system relies on the
+underlying directory structure, and module names have to match their
+file name and location. For example, the module <code>CNF</code> is
+defined in the file <code>CNF.hs</code>, and the module
+<code>Solver.Naive</code> is defined in the file
+<code>Solver/Naive.hs</code>. A module declaration can optionally give a
+list of definitions to export. For example, the file
+<code>Solver/Naive.hs</code> begins with the line</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">module</span> <span class="dt">Solver.Naive</span> (solution) <span class="kw">where</span></span></code></pre></div>
+<p>which says to only export the function</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ot">solution ::</span> <span class="dt">CNF</span> <span class="ot">-&gt;</span> <span class="dt">Maybe</span> <span class="dt">Subst</span></span></code></pre></div>
+<p>to the outside world (i.e., to somebody who does an
+<code>import Solver.Naive</code>). On the other hand, the file
+<code>CNF.hs</code> begins with the line</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">module</span> <span class="dt">CNF</span> <span class="kw">where</span></span></code></pre></div>
+<p>which says to export all of the definitions in the module.</p>
+<p>You are encouraged to write your code as modularly as possible. For
+example, you can try implementing different SAT solving algorithms as
+different modules under the <code>Solver</code> directory, which might
+make use of utility functions defined in a separate module. You can also
+write separate modules for testing your SAT solver and for comparing
+different algorithms.</p>
+<h2 id="administrative-and-technical-notes">Administrative and technical
+notes</h2>
+<ul>
+<li><p>The project is worth 40% of your course grade.</p></li>
+<li><p>You are allowed to work with a partner. In that case, both
+partners must be able to explain the code that you submit, and you will
+give a joint oral presentation. If you want to work with a partner, you
+must let me know via email by Monday, 18 October.</p></li>
+<li><p>The deadline for submitting the project is <strong>31 Oct at
+23h59</strong>. Submission should take the form of a single archive file
+<code>Project.zip</code> uploaded via Moodle. (If you are working with a
+partner, it is enough for one of you to submit your archive
+file.)</p></li>
+<li><p>It goes without saying that you should submit working Haskell
+code. In particular, it should be possible to compile your code by
+running <code>ghc -O2 MySat.hs</code> on the lab machines. You can feel
+free to import anything from <a
+href="http://hackage.haskell.org/package/base">the standard library</a>,
+but if you want to use other external libraries please write me first to
+check this is okay.</p></li>
+<li><p>The global structure of your code should be described in a
+<code>README.md</code> file included in your zip archive, and if you are
+using any libraries, the installation instructions should also be
+described.</p></li>
+</ul>
+<h2 id="advice-on-writing-your-sat-solver">Advice on writing your SAT
+solver</h2>
+<h3 id="basic-backtracking">Basic backtracking</h3>
+<p>Most SAT solving algorithms are based on some form of <a
+href="https://en.wikipedia.org/wiki/Backtracking">backtracking</a>. That
+means that they gradually build up a <em>partial</em> assignment for
+some of the variables in a formula, until either the whole formula is
+satisfied or there is no way to make progress, and hence the formula is
+unsatisfiable. The classic <a
+href="https://en.wikipedia.org/wiki/DPLL_algorithm">DPLL algorithm</a>
+is based on backtracking, as is the <a
+href="https://en.wikipedia.org/wiki/Conflict-driven_clause_learning">CDCL
+algorithm</a>, both of which form the foundation for many modern SAT
+solvers.</p>
+<p>To understand how these approaches work, it is worth trying to first
+implement the simple algorithm below, which is not as efficient as DPLL
+or CDCL but illustrates the basic idea of SAT solving via backtracking.
+It relies on the operation of <em>conditioning</em> a formula by a
+literal: given a formula <span class="math inline">\(`F`\)</span> and a
+literal <span class="math inline">\(`ℓ`\)</span>, the formula <span
+class="math inline">\(`F|ℓ`\)</span> (read “<span
+class="math inline">\(`F`\)</span> given <span
+class="math inline">\(`ℓ`\)</span>”) is defined by removing all clauses
+that contain <span class="math inline">\(`ℓ`\)</span> from <span
+class="math inline">\(`F`\)</span>, and eliminating the negation of
+<span class="math inline">\(`ℓ`\)</span> from remaining clauses. For
+example, if</p>
+<pre class="math"><code>F = (x_1 ∨ ¬x_2) ∧ (x_2 ∨ x_3) ∧ (¬x_1 ∨ ¬x_3) ∧ (¬x_1 ∨ ¬x_2 ∨ x_3)</code></pre>
+<p>then</p>
+<pre class="math"><code>F∣x_1 = (x_2 ∨ x_3) ∧ ¬x_3 ∧ (¬x_2 ∨ x_3)</code></pre>
+<p>while</p>
+<pre class="math"><code>F∣¬x_1 = ¬x_2 ∧ (x_2 ∨ x_3)</code></pre>
+<p>Now, for any CNF formula <span class="math inline">\(`F`\)</span>, we
+proceed as follows to construct a satisfying assignment <span
+class="math inline">\(`ρ`\)</span>:</p>
+<ol type="1">
+<li><p>If <span class="math inline">\(`F`\)</span> is the empty
+conjunction then it is trivially satisfiable, so our search succeeds and
+we return the empty assignment <span class="math inline">\(`ρ =
+[]`\)</span>.</p></li>
+<li><p>Otherwise <span class="math inline">\(`F`\)</span> must contain
+at least one clause. If it contains an empty clause then it is trivially
+unsatisfiable, so we fail.</p></li>
+<li><p>Otherwise <span class="math inline">\(`F`\)</span> must contain
+at least one clause with at least one literal <span
+class="math inline">\(`ℓ`\)</span>. We try to construct a satisfying
+assignment <span class="math inline">\(`ρ`\)</span> for <span
+class="math inline">\(`F|ℓ`\)</span>, and if that succeeds then we
+return the extended assignment <span
+class="math inline">\(`ℓ:ρ`\)</span>. Otherwise, we try to find a
+satisfying assignment <span class="math inline">\(`ρ`\)</span> for <span
+class="math inline">\(`F|¬ℓ`\)</span>, and if that succeeds then we
+return the extended assignment <span
+class="math inline">\(`¬ℓ:ρ`\)</span>. If that fails, we fail.</p></li>
+</ol>
+<p>The procedure may either fail or return a partial assignment <span
+class="math inline">\(`ρ`\)</span> of values for some of the variables
+of <span class="math inline">\(`F`\)</span>. In that case, by
+construction, <span class="math inline">\(`F`\)</span> is satisfied
+under any extension of <span class="math inline">\(`ρ`\)</span> with
+arbitrary values for the remaining variables.</p>
+<p>As a first step, you can implement the above algorithm in Haskell,
+either as a recursive function</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ot">solve ::</span> [<span class="dt">Cls</span>] <span class="ot">-&gt;</span> <span class="dt">Maybe</span> <span class="dt">Subst</span></span></code></pre></div>
+<p>that attempts to construct a single partial satisfying assignment for
+a list of clauses, or as a recursive function</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ot">solve ::</span> [<span class="dt">Cls</span>] <span class="ot">-&gt;</span> [<span class="dt">Subst</span>]</span></code></pre></div>
+<p>that lazily constructs all partial satisfying assignments for a list
+of clauses. You may first want to write a helper function</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ot">condition ::</span> <span class="dt">Lit</span> <span class="ot">-&gt;</span> [<span class="dt">Cls</span>] <span class="ot">-&gt;</span> [<span class="dt">Cls</span>]</span></code></pre></div>
+<p>that conditions a list of clauses by a literal.</p>
+<p>Once you’re done, package everything up into a module that exports a
+function</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ot">solution ::</span> <span class="dt">CNF</span> <span class="ot">-&gt;</span> <span class="dt">Maybe</span> <span class="dt">Subst</span></span></code></pre></div>
+<p>invoked from <code>MySat.hs</code>, and compare it with the first
+version of the solver using <code>Solver.Naive</code>. (Attention: make
+sure that <code>solution</code> returns a <em>full</em> substitution for
+all the variables of the CNF formula, and not just a partial
+substitution. It should be an invariant maintained by <code>solve</code>
+that any partial substitution it returns can be extended to a full
+substitution by assigning the missing variables arbitrary values. By the
+way, just to be clear I am using the words “substitution” and
+“assignment” interchangeably.)</p>
+<h3 id="improvements">Improvements</h3>
+<p>There are many potential ways of improving the performance of your
+basic backtracking SAT solver:</p>
+<ul>
+<li><p>One optimization performed by the DPLL algorithm is called
+<em>unit propagation:</em> if <span class="math inline">\(`F`\)</span>
+has a clause <span class="math inline">\(`C = ℓ`\)</span> with just a
+single literal (called a <em>unit clause</em>), then the formula may be
+reduced eagerly to <span class="math inline">\(`F∣ℓ`\)</span>, with no
+need to consider <span class="math inline">\(`F∣¬ℓ`\)</span>. This
+optimization is very important in practice.</p></li>
+<li><p>Another optimization performed by DPLL is called <em>pure literal
+elimination:</em> if the negation of a literal <span
+class="math inline">\(`ℓ`\)</span> does not occur in any clauses of
+<span class="math inline">\(`F`\)</span>, then the formula may be
+reduced eagerly to <span class="math inline">\(`F∣ℓ`\)</span>, again
+with no need to consider <span class="math inline">\(`F∣¬ℓ`\)</span>.
+This optimization seems to be less important in practice.</p></li>
+<li><p>Practical implementations of DPLL use special data structures for
+quickly identifying unit clauses. A literal <span
+class="math inline">\(`ℓ`\)</span> is said to be <em>active</em> if it
+is consistent with the current substitution <span
+class="math inline">\(`ρ`\)</span>, i.e., the underlying variable of
+<span class="math inline">\(`ℓ`\)</span> is either unmentioned in <span
+class="math inline">\(`ρ`\)</span> or assigned a value equal to the
+polarity of <span class="math inline">\(`ℓ`\)</span>. One possible way
+of identifying unit clauses is to keep a count of the number of
+currently active literals in each clause. Another approach adopted by
+many practical SAT solvers is called <em>watched literals</em>: each
+clause has a “watch” on up to two active literals, and each literal is
+associated with a list of clauses that watch it. If a literal <span
+class="math inline">\(`ℓ`\)</span> is falsified during backtracking
+search, only the clauses <span class="math inline">\(`C`\)</span> that
+watch it have to be updated by finding another active literal in <span
+class="math inline">\(`C`\)</span> to replace it if possible — and if it
+is not possible, it means <span class="math inline">\(`C`\)</span> is
+now either a unit clause or false.</p></li>
+<li><p>You could try different heuristics for picking a literal to
+branch on, like those explained in the Wikipedia article <a
+href="https://en.wikipedia.org/wiki/Boolean_satisfiability_algorithm_heuristics">Boolean
+satisfiability algorithm heuristics</a>.</p></li>
+<li><p>You could implement <a
+href="https://en.wikipedia.org/wiki/Conflict-driven_clause_learning">clause
+learning</a>.</p></li>
+<li><p>You could perform some kind of pre-processing on the input. For
+example, the <em>subsumption</em> rule says that if every literal in a
+clause <span class="math inline">\(`C`\)</span> appears also in another
+clause <span class="math inline">\(`C&#39;`\)</span>, then <span
+class="math inline">\(`C&#39;`\)</span> can be removed. (You can find
+more discussion in <a
+href="http://fmv.jku.at/papers/EenBiere-SAT05.pdf">this paper</a> by Eén
+and Biere, as well as in the Knuth reference listed in the Bibliography
+section below.) Another kind of pre-processing is conversion to 3-CNF,
+which you could potentially use to simplify the design of your
+solver.</p></li>
+<li><p>From the perspective of Haskell, you could try experimenting with
+impure functional programming features such as <a
+href="https://en.wikibooks.org/wiki/Haskell/Mutable_objects">IORef</a>,
+or you could try using efficient purely functional data structures
+implemented in the standard library such as <a
+href="https://hackage.haskell.org/package/containers-0.6.5.1/docs/Data-Map.html">Data.Map</a>.</p></li>
+<li><p>You might get some more ideas by reading the Haskell wiki
+articles on <a
+href="https://wiki.haskell.org/Performance">performance</a> and <a
+href="https://wiki.haskell.org/Performance/GHC">performance in GHC</a>.
+Chapter 25 of <a href="http://book.realworldhaskell.org/">Real World
+Haskell</a> also gives some advice on <a
+href="http://book.realworldhaskell.org/read/profiling-and-optimization.html">profiling
+and optimization</a>.</p></li>
+</ul>
+<p>Be warned that improving the performance of your SAT solver is not
+easy, and even harder while maintaining correctness! Make sure to
+separate different approaches into different modules so that you can
+compare them, and keep them for reference even if they do not
+necessarily improve the performance of your solver. (A revision control
+system such as git or svn could eventually save you from losing your
+work.)</p>
+<p><strong>I am interested in seeing the different approaches you tried
+and hearing about the evaluation you performed, even if in the end you
+do not succeed in vastly improving your basic backtracking SAT
+solver.</strong></p>
+<h3 id="tests">Tests</h3>
+<p>You should test your solver(s) on both satisfiable and unsatisfiable
+formulas. Some valuable optimizations may help your solver to more
+quickly find a satisfying assignment, but will not necessarily be useful
+for unsatisfiable formulas. Of course you should only implement
+<em>sound</em> optimizations, in the sense that your solver should only
+return correct satisfying assignments, and should never say that a
+formula is unsatisfiable when it has a satisfying assignment.</p>
+<p>In addition to the .cnf files already provided in the Tests directory
+(and others freely available online, for example on <a
+href="https://people.sc.fsu.edu/~jburkardt/data/cnf/cnf.html">John
+Burkardt’s website</a>), you can try generating your own formulas and
+turning them into .cnf files using the routine
+<code>writeCNFtoDIMACS</code> from <code>CNF.DIMACS</code>. For example,
+you can generate natural CNF formulas from different constraint
+satisfaction problems, such as graph-coloring or <a
+href="https://www.lri.fr/~conchon/mpri/weber.pdf">Sudoku</a>. To give
+yourself the extra flexibility of arbitrary boolean logic formulas, you
+can try implementing the <a
+href="https://en.wikipedia.org/wiki/Tseytin_transformation">Tseitin
+translation</a> to convert to CNF without incurring an exponential
+blowup.</p>
+<p>Another way of generating hard satisfiability problems is by
+generating random CNF formulas with just the right amount of variables
+and clauses. For example, experimentally, it seems that a 3-CNF formula
+with <span class="math inline">\(`n`\)</span> variables and <span
+class="math inline">\(`m`\)</span> clauses is likely to be satisfiable
+if <span class="math inline">\(`m/n &lt; α_3`\)</span> and likely to be
+unsatisfiable if <span class="math inline">\(`m/n &gt; α_3`\)</span>,
+where <span class="math inline">\(`α_3 ≈ 4.25 ± 0.05`\)</span>. Random
+3-CNF formulas with a <span class="math inline">\(`m/n`\)</span> ratio
+right around <span class="math inline">\(`α_3`\)</span> are typically
+hard to decide for a SAT solver, whereas formulas with a ratio far from
+<span class="math inline">\(`α_3`\)</span> in either direction are
+typically easy to decide. (More generally, from experimental evidence it
+seems there is a <em>threshold constant</em> <span
+class="math inline">\(`α_k`\)</span> for k-CNF formulas, although this
+has not been proved formally except in the case <span
+class="math inline">\(`k = 2`\)</span> where <span
+class="math inline">\(`α_2 = 1`\)</span>.)</p>
+<p>Make sure to include any .cnf files that you created yourself in your
+archive submission, as well as any code you wrote to generate them.</p>
+<h3 id="comparison">Comparison</h3>
+<p>You can try downloading one or more of the following high-quality,
+open source SAT solvers:</p>
+<ul>
+<li><p><a
+href="https://github.com/niklasso/minisat">Minisat</a></p></li>
+<li><p><a
+href="https://www.princeton.edu/~chaff/zchaff.html">zChaff</a></p></li>
+<li><p><a href="https://github.com/Z3Prover/z3">Z3</a> (technically this
+is a more general <a
+href="https://en.wikipedia.org/wiki/Satisfiability_modulo_theories">SMT</a>
+solver, but it also works for SAT)</p></li>
+</ul>
+<p>All of these accept problems in DIMACS CNF format, so you can compare
+them to your solver (and don’t be discouraged when your solver is likely
+to be outperformed!).</p>
+<h2 id="bibliography">Bibliography</h2>
+<p>Various references that may be useful:</p>
+<ul>
+<li><p>Wikipedia: <a
+href="https://en.wikipedia.org/wiki/Boolean_satisfiability_problem">Boolean
+satisfiability problem</a></p></li>
+<li><p>Wikipedia: <a
+href="https://en.wikipedia.org/wiki/DPLL_algorithm">DPLL</a></p></li>
+<li><p>Wikipedia: <a
+href="https://en.wikipedia.org/wiki/Conflict-driven_clause_learning">CDCL</a></p></li>
+<li><p>Volume 4, Fascicle 6, “Satisfiability” of Donald E. Knuth’s
+<em>The Art of Computer Programming</em> (<a
+href="https://dl.acm.org/doi/book/10.5555/2898950">link</a>)</p></li>
+<li><p><a
+href="http://poincare.matf.bg.ac.rs/~filip/phd/sat-tutorial.pdf">Formalization
+and Implementation of Modern SAT Solvers</a> by Filip Marić</p></li>
+<li><p>Section 2.5.7 of <a
+href="http://www.lix.polytechnique.fr/Labo/Samuel.Mimram/teaching/INF551/course.pdf">Program
+= Proof</a> by Samuel Mimram</p></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CSE301</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../common/style.css" />
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<p><a href="https://noamz.org/teaching/CSE301/">CSE301</a></p>
+<h1
+id="project-a-natural-language-interface-based-on-lambek-calculus">Project:
+a natural language interface based on Lambek calculus</h1>
+<h1 id="contents">Contents</h1>
+<ul>
+<li><p><a href="#summary">High-level summary</a></p></li>
+<li><p><a href="#example">A quick example</a></p></li>
+<li><p><a href="#template">Template code</a></p></li>
+<li><p><a href="#overview">Overview</a></p>
+<ul>
+<li><p><a href="#lambek">Introduction to Lambek calculus</a></p></li>
+<li><p><a href="#decision">Implementing a decision
+procedure</a></p></li>
+<li><p><a href="#derivations">Transforming sequent calculus derivations
+into lambda expressions</a></p></li>
+<li><p><a href="#world">Interpreting expressions by their meanings in
+the world</a></p></li>
+<li><p><a href="#beyond">Going beyond</a></p></li>
+</ul></li>
+<li><p><a href="#expectations">Project expectations</a></p></li>
+</ul>
+<p><a name="summary"></a></p>
+<h1 id="high-level-summary">High-level summary</h1>
+<p>The aim of this project is to write a simple natural language
+interface in Haskell based on ideas from logic, lambda calculus,
+monads…and perhaps a bit of Python hacking. At its core is a type-based
+algorithm for deciding grammaticality of sentences proposed by <a
+href="https://en.wikipedia.org/wiki/Joachim_Lambek">Joachim Lambek</a>
+in his 1958 paper, <a href="#refLambek58">“The Mathematics of Sentence
+Structure”</a>. In essence, Lambek showed how to reduce the question of
+whether a sentence is well-formed to entailment in a very primitive
+logic, and then how to decide entailment through the use of a
+<em>sequent calculus</em>.</p>
+<p>Lambek’s formalism, nowadays referred to as “Lambek calculus”, is
+known to have many limitations as a procedure for determining
+grammaticality, but one of its advantages is that it permits to readily
+extract <em>meanings</em> from natural language expressions. Indeed, a
+derivation in the calculus can be easily transformed into a lambda
+expression describing the logical form of a sentence, in the style of <a
+href="https://plato.stanford.edu/entries/montague-semantics/">Montague
+semantics</a>. In turn, such a lambda expression can be
+<em>evaluated</em> in a given context in order to, say, compute a truth
+value (for a declarative sentence) or return an answer (for an
+interrogative sentence). We will see some examples below.</p>
+<p>Working in a small team, your goal is to write a natural language
+interface based on these principles. The specific domain and final form
+of the interface are somewhat open-ended, but you should attempt to
+complete as many of the following steps as you can (with the first being
+the most important):</p>
+<ol type="1">
+<li><p><strong>Implement Lambek’s algorithm</strong>, described below,
+for deciding grammaticality of a sentence relative to a given “lexicon”
+assigning types to words. After you’ve completed this first step, with
+the template code provided you will have an interface that reads in a
+lexicon file and then allows the user to enter sentences, determining
+whether or not they are grammatical.</p></li>
+<li><p>Refine the sequent calculus-based decision procedure so as to
+<strong>return a list of all possible derivations</strong> of a sentence
+and not merely a boolean yes/no answer. The derivations will be useful
+for the next step, but as a side-benefit you should also be able to
+account for the fact that some sentences are structurally ambiguous
+(“everyone likes someone”), with more than one valid
+derivation.</p></li>
+<li><p>Using an extended lexicon that assigns each lexical entry a
+semantic value, <strong>transform the derivations into lambda
+expressions</strong> representing the logical form of the input
+sentences, and then <strong>evaluate</strong> the expressions to provide
+a context-appropriate response to the user and drive the interface. Note
+that the semantic values you use do not have to be pure lambda
+expressions—in our example lexicon we use Python expressions!</p></li>
+</ol>
+<p>The example elaborated below allows the user to query the natural
+interface about a limited range of mental states of a small group of
+individuals, but once you’ve completed (1)–(3) you can develop the
+interface in whatever direction suits your creative fancy. For example,
+you can adjust the sample lexicon in order to accommodate a different
+fragment of English<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a> covering a different knowledge
+domain. Or you can try to extend the interface to cover a more versatile
+range of expressions beyond declarative sentences (“Awen likes Butor”),
+such as interrogatives (“Awen likes whom?”) or imperatives (“Tell me who
+likes Butor”) — or to account for linguistic phenomena such as <a
+href="https://en.wikipedia.org/wiki/Anaphora_(linguistics)">anaphora</a>
+(“Awen likes him”) or <a
+href="https://en.wikipedia.org/wiki/Reciprocal_pronoun">reciprocal
+pronouns</a> (“Awen and Butor like each other”), etc. The goal is not so
+much to achieve conversational perfection but rather to exercise your
+functional programming skills and to have fun.</p>
+<p><a name="example"></a></p>
+<h1 id="a-quick-example">A quick example</h1>
+<p>Given the following extended lexicon file (<a
+href="mini.elx">mini.elx</a>):</p>
+<pre><code>SENTENCE : s.
+Awen     : np                = &#39;Awen&#39;.
+Butor    : np                = &#39;Butor&#39;.
+Céleste  : np                = &#39;Céleste&#39;.
+Likes    : np \ (s / np)     = lambda x : lambda y : (x,y) in likes.
+Is       : np \ (s / adj)    = lambda x : lambda p : p(x).
+Happy    : adj               = lambda x : x in happy.
+Sad      : adj               = lambda x : x in sad.
+Confused : adj               = lambda x : x in confused.
+And      : s \ (s / s)       = lambda x : lambda y : x and y.
+And      : adj \ (adj / adj) = lambda p : lambda q : lambda x : p(x) and q(x).
+Everyone : s / (np \ s)      = lambda p : all (p(x) for x in people).
+Everyone : (s / np) \ s      = lambda p : all (p(x) for x in people).
+Someone  : s / (np \ s)      = lambda p : any (p(x) for x in people).
+Someone  : (s / np) \ s      = lambda p : any (p(x) for x in people).</code></pre>
+<p>And given the following database of facts about the world (<a
+href="miniworld.py">miniworld.py</a>):</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>people <span class="op">=</span> [ <span class="st">&#39;Awen&#39;</span>, <span class="st">&#39;Butor&#39;</span> , <span class="st">&#39;Céleste&#39;</span> ]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>likes <span class="op">=</span> { (<span class="st">&#39;Awen&#39;</span>,<span class="st">&#39;Butor&#39;</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>          (<span class="st">&#39;Butor&#39;</span>, <span class="st">&#39;Awen&#39;</span>), (<span class="st">&#39;Butor&#39;</span>, <span class="st">&#39;Céleste&#39;</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>          (<span class="st">&#39;Céleste&#39;</span>, <span class="st">&#39;Céleste&#39;</span>) }</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>happy    <span class="op">=</span> { <span class="st">&#39;Awen&#39;</span>, <span class="st">&#39;Butor&#39;</span> }</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>sad      <span class="op">=</span> { <span class="st">&#39;Céleste&#39;</span> }</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>confused <span class="op">=</span> { <span class="st">&#39;Butor&#39;</span>, <span class="st">&#39;Céleste&#39;</span> }</span></code></pre></div>
+<p>We launch our natural language interface and begin chatting:</p>
+<pre><code>$ ./ChatLLaMbda
+Lexicon file: mini.elx
+Facts about the world: miniworld.py
+Starting chat...
+&gt; Awen likes
+That is not a well-formed sentence
+&gt; Awen likes Butor
+True
+&gt; Awen is happy and Butor is confused
+True
+&gt; Butor is happy and confused
+True
+&gt; everyone likes Butor
+False
+&gt; everyone likes someone
+That sentence is ambiguous
+Sense [Everyone_0 (\a. Someone_2 (\b. Likes_1 a b))]: True
+Sense [Someone_2 (\a. Everyone_0 (\b. Likes_1 b a))]: False</code></pre>
+<p><a name="template"></a></p>
+<h1 id="template-code">Template code</h1>
+<p>We have provided some Haskell source code to get you started:</p>
+<ul>
+<li><code>LTypes.hs</code>: a very small file defining the data type
+<code>LTp</code> of Lambek calculus types as well as a type
+<code>Lexicon sem</code> of lexicons parameterized by a type
+<code>sem</code> of semantic values. <em>You do not need to modify this
+file.</em></li>
+<li><code>Lambek.hs</code>: for the implementation of Lambek’s
+algorithm, which is up to you to complete. <strong>Most of your coding
+will probably take place in this file.</strong></li>
+<li><code>ChatLLaMbda.hs</code>: this file defines the top-level “main”
+function and interactive “read-eval-print loop” of the natural language
+interface. At the beginning (after you’ve successfully implemented the
+function <code>isGrammatical</code> from <code>Lambek.hs</code>) the
+interface just tells the user whether or not the sentences they input
+are grammatical, so <strong>at some point you will need to modify this
+file</strong> to provide more useful feedback. Feel free to rename
+it!</li>
+<li><code>Parser.hs</code>: routines for parsing extended lexicon files,
+based on so-called “monadic parsing”. <em>You do not need to modify this
+file unless you want to modify/extend the syntax of lexicons.</em></li>
+<li><code>PySupport.hs</code>: a small library that you can use to
+interact with a Python interpreter from within Haskell. It exports two
+functions <code>launchPython</code> and <code>runPythonCode</code>.
+<em>You do not need to modify this file.</em></li>
+<li><code>LExp.hs</code>: a small library for manipulating pure lambda
+expressions, including a data type definition, pretty-printing routines,
+capture-avoiding substitution, and leftmost-outermost reduction.
+Currently unused, but you can eventually use it in order to build lambda
+expressions from sequent calculus derivations, as an intermediate step
+on the way towards interpreting sentences by Python code. <em>You do not
+need to modify this file.</em></li>
+</ul>
+<p>You can download all of these Haskell files together with the example
+lexicon and fact database as <a href="LLaMbda.zip">one zip file</a>.</p>
+<p><a name="overview"></a></p>
+<h1 id="overview">Overview</h1>
+<p><a name="lambek"></a></p>
+<h2 id="introduction-to-lambek-calculus">Introduction to Lambek
+calculus</h2>
+<blockquote>
+<p>In classical physics it was possible to decide whether an equation
+was grammatically correct by comparing the “dimensions” of the two sides
+of the equation. These dimensions formed an abelian group with three
+generators <span class="math inline">\(L\)</span>, <span
+class="math inline">\(M\)</span> and <span
+class="math inline">\(T\)</span>, admitting fractional exponents.</p>
+</blockquote>
+<blockquote>
+<p>One may ask whether it is similarly possible to assign “grammatical
+types” to the words of English in such a way that the grammatical
+correctness of a sentence can be determined by a computation on these
+types. As long as “John loves Jane” fails to imply “Jane loves John” one
+cannot expect these types to form an abelian group. Probably they should
+not form a group at all.</p>
+</blockquote>
+<p>As suggested in the above passage (from the introduction to a <a
+href="#refLambek61">1961 followup</a> to Lambek’s original 1958 paper),
+the idea behind the approach is roughly to assign every word a
+<em>type</em> coming from a certain group-like algebraic structure, and
+then to “multiply” these types together and check whether the product
+comes out to the type of a sentence. Formally, the collection of
+grammatical types does not form a group but what is called a
+<em>residuated semigroup</em>, that is, a preordered set equipped with
+an associative multiplication operation <span class="math inline">\(x
+\cdot y\)</span> and a pair of left and right division operations <span
+class="math inline">\(x \setminus z\)</span> and <span
+class="math inline">\(z \mathbin{/} y\)</span> such that <span
+class="math display">\[x \cdot y \le z \quad\iff\quad y \le x \setminus
+z \quad\iff\quad x \le z \mathbin{/} y\]</span> for all <span
+class="math inline">\(x,y,z\)</span>. Other algebraic laws are a
+consequence of this definition; for example we have</p>
+<p><span class="math display">\[
+x\cdot(x\setminus y) \le y
+\qquad
+(y \mathbin{/} x)\cdot x \le y
+\]</span> and <span class="math display">\[
+x \le (y \mathbin{/} x)\setminus y
+\qquad
+x \le y \mathbin{/} (x\setminus y)
+\]</span> and <span class="math display">\[
+x \setminus (z \mathbin{/} y) \equiv (x \setminus z)\mathbin{/} y
+\]</span> for all <span class="math inline">\(x,y,z\)</span>.</p>
+<p>Suppose that names (such as “Awen” and “Butor”) are assigned the
+atomic type <span class="math inline">\(np\)</span>, while transitive
+verbs (such as “likes”) are assigned the fractional type <span
+class="math inline">\(np \setminus (s \mathbin{/} np)\)</span>, or the
+equivalent type <span class="math inline">\((np \setminus s)\mathbin{/}
+np\)</span> (either of which may be thought of as expressing that a
+transitive verb is “a sentence missing noun phrases on the left and
+right”). Then we can verify that “Awen likes Butor” is a grammatical
+sentence by a straightforward calculation using the above laws:</p>
+<p><span class="math display">\[
+\underset{Awen}{np} \cdot \underset{likes}{(np \setminus (s \mathbin{/}
+np))} \cdot \underset{Butor}{np} \equiv (np \cdot (np \setminus (s
+\mathbin{/} np))) \cdot np \le (s \mathbin{/} np) \cdot np \le s
+\]</span></p>
+<p>where in the first step we use associativity to group the factors the
+way we like and in the next two steps we use the laws <span
+class="math inline">\(x \cdot (x \setminus y) \le y\)</span> and <span
+class="math inline">\((y\mathbin{/}x)\cdot x \le y\)</span>.</p>
+<p>Indefinite pronouns like “everyone” and “someone” behave similarly to
+names but are clearly a conceptually distinct category, since they do
+not denote individuals but rather quantify over them. If we assign them
+the weaker type <span class="math inline">\(s\mathbin{/}(np\setminus
+s)\)</span> (which is weaker than <span
+class="math inline">\(np\)</span> in the sense of being above it <span
+class="math inline">\(np \le s\mathbin{/}(np\setminus s)\)</span>), then
+we can derive that the sentence “everyone likes Butor” is
+grammatical:</p>
+<p><span class="math display">\[
+\underset{everyone}{(s\mathbin{/}(np\setminus s))} \cdot
+\underset{likes}{(np \setminus (s \mathbin{/} np))} \cdot
+\underset{Butor}{np} \equiv (s\mathbin{/}(np\setminus s))\cdot ((np
+\setminus s) \mathbin{/} np)\cdot np) \le
+(s\mathbin{/}(np\setminus s)) \cdot (np \setminus s) \le s
+\]</span></p>
+<p>where in the first step we combined associativity with the
+equivalence <span class="math inline">\(np \setminus (s \mathbin{/} np)
+\equiv (np \setminus s) \mathbin{/} np\)</span> and then proceeded
+similarly as before. A similar calculation will also work to show that
+“Awen likes everyone” is grammatical — but only if we instead assign the
+quantifier the type <span
+class="math inline">\((s\mathbin{/}np)\setminus s\)</span>, which again
+is weaker than <span class="math inline">\(np\)</span> but incomparable
+with <span class="math inline">\(s\mathbin{/}(np\setminus
+s)\)</span>.</p>
+<p>Since we seem to need to assign <em>both</em> types <span
+class="math inline">\(s\mathbin{/}(np\setminus s)\)</span> and <span
+class="math inline">\((s\mathbin{/}np)\setminus s\)</span> to words like
+“everyone” and “someone”, it is thus reasonable to believe that natural
+language expressions satisfy some degree of type polymorphism. Indeed,
+coordinating words like “and” are naturally polymorphic, as one can use
+them at type <span class="math inline">\(s \setminus s \mathbin{/}
+s\)</span> to combine two sentences to form a sentence (as in “Awen is
+happy and Butor is confused”), or (say) at type <span
+class="math inline">\(adj \setminus adj \mathbin{/} adj\)</span> to
+combine two adjectives to form an adjective (as in “Butor is happy and
+confused”).</p>
+<p>In general, coming up with an appropriate “lexicon” of types to
+assign to words requires some amount of linguistic knowledge. But once a
+lexicon is provided, showing that a string of words <span
+class="math inline">\(w_1\ w_2\ \cdots\ w_n\)</span> is a grammatical
+sentence — or more generally that it has some grammatical type <span
+class="math inline">\(B\)</span> — reduces to selecting some types <span
+class="math inline">\(w_1:A_1,\dots,w_n:A_n\)</span> from the lexicon
+and showing that <span class="math inline">\(A_1 \cdots A_n \le
+B\)</span>. An important insight by Lambek was that this procedure can
+be automated through the use of <em>sequent calculus</em> — a technical
+device introduced by <a
+href="https://en.wikipedia.org/wiki/Gerhard_Gentzen">Gerhard Gentzen</a>
+in the 1930s for studying classical and intuitionistic logic, and which
+is still widely used in automated theorem proving. The algebra of
+residuated semigroups may be seen as defining a kind of very primitive
+logic in which multiplication denotes conjunction and left and right
+division denote two “chiral” forms of implication. This logic is much
+weaker than ordinary propositional logic in the sense that it only
+validates a small fraction of the classical tautologies — but
+nevertheless it may be treated as a logic in the sense that it admits a
+natural Gentzen-style sequent calculus (and we will see later on how
+well this analogy holds up when translating sequent derivations into
+lambda expressions).</p>
+<p><a name="decision"></a></p>
+<h2 id="implementing-a-decision-procedure">Implementing a decision
+procedure</h2>
+<p>The basic unit of the sequent calculus is the <em>sequent
+judgment</em>, written <span class="math display">\[A_1,\dots,A_n
+\longrightarrow B\]</span> and which expresses that the product of the
+list of types to the left of the arrow entails the type on the right. We
+will present a simplified version of Lambek’s decision procedure that
+works when <span class="math inline">\(A_1,\dots,A_n\)</span> and <span
+class="math inline">\(B\)</span> are <em>product-free</em> types. In BNF
+notation, the grammar of product-free types looks likes so: <span
+class="math display">\[\begin{eqnarray*}
+A,B &amp;::= &amp;p, q, \dots &amp; \qquad \text{(atomic types)} \\
+&amp;\mid&amp; A \setminus B &amp; \qquad \text{(left division)} \\
+&amp; \mid&amp; B \mathbin{/} A &amp; \qquad \text{(right division)}
+\end{eqnarray*}\]</span> which we represent by the following Haskell
+data definition (in <code>LTypes.hs</code>):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> <span class="dt">Atm</span> <span class="ot">=</span> <span class="dt">String</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> <span class="dt">LTp</span> <span class="ot">=</span> <span class="dt">Atm</span> <span class="dt">Atm</span> <span class="op">|</span> <span class="dt">DivL</span> <span class="dt">LTp</span> <span class="dt">LTp</span> <span class="op">|</span> <span class="dt">DivR</span> <span class="dt">LTp</span> <span class="dt">LTp</span></span></code></pre></div>
+<p>Now, in order to decide whether an entailment <span
+class="math inline">\(A_1,\dots,A_n \longrightarrow B\)</span> holds,
+the idea is to begin by looking at the type on the right. If it is a
+left division <span class="math inline">\(B = C \setminus D\)</span>
+then we can reduce the problem to checking <span
+class="math inline">\(C,A_1,\dots,A_n \longrightarrow D\)</span>, while
+if it is a right division <span class="math inline">\(B = D \mathbin{/}
+C\)</span> we can reduce the problem to checking <span
+class="math inline">\(A_1,\dots,A_n,C \longrightarrow D\)</span>. In
+both cases we’ve reduced to a sequent with a smaller type on the right
+hand side. Using the notation of inference rules which is standard for
+sequent calculus, these two rules look like so:</p>
+<p><span class="math display">\[
+\frac{A,\Gamma\longrightarrow B}{\Gamma\longrightarrow A \setminus
+B}\mathbf{R}
+\qquad
+\frac{\Gamma,A\longrightarrow B}{\Gamma\longrightarrow B \mathbin{/}
+A}\mathbf{R&#39;}
+\]</span></p>
+<p>where we use the greek letter <span
+class="math inline">\(\Gamma\)</span> to range over lists of types, and
+we’ve given the rules names <span
+class="math inline">\(\mathbf{R}\)</span> and <span
+class="math inline">\(\mathbf{R&#39;}\)</span> for ease of reference.
+Applying these rules repeatedly we can eventually bring our goal sequent
+to the form <span class="math inline">\(\Gamma \longrightarrow
+p\)</span>, with an atomic type <span class="math inline">\(p\)</span>
+on the right hand side.</p>
+<p>At this point, we have to choose a type on the left hand side of the
+sequent arrow to work on. Let us introduce another judgment form <span
+class="math inline">\(\Gamma_L[A]\Gamma_R \longrightarrow p\)</span>
+that explicitly distinguishes a type <span
+class="math inline">\(A\)</span> within the list of types to the left of
+the arrow, with a list of types <span
+class="math inline">\(\Gamma_L\)</span> to its left and a list of types
+<span class="math inline">\(\Gamma_R\)</span> to its right. (You can
+think of this like a zipper!) Then we introduce an explicit inference
+rule that attempts to derive <span class="math inline">\(\Gamma
+\longrightarrow p\)</span> by bringing a type into focus:</p>
+<p><span class="math display">\[
+\frac{\Gamma_L \mathop{\pmb[}A\mathop{\pmb]}\Gamma_R \longrightarrow p}
+{\Gamma_L,A,\Gamma_R \longrightarrow p}\mathbf{F}
+\]</span></p>
+<p>Note that the <span class="math inline">\(\mathbf{F}\)</span> rule is
+nondeterministic, since it is parameterized by an arbitrary splitting of
+<span class="math inline">\(\Gamma\)</span> into two pieces with a type
+in between <span class="math inline">\((\Gamma =
+\Gamma_L,A,\Gamma_R)\)</span>.</p>
+<p>Now to prove a left-focused sequent <span
+class="math inline">\(\Gamma_L\mathop{\pmb[}A\mathop{\pmb]}\Gamma_R
+\longrightarrow p\)</span> we start examining the type in focus, and
+again we can apply two different rules depending on whether it is a left
+division or a right division:</p>
+<p><span class="math display">\[
+  \frac
+  {\Gamma_{L2} \longrightarrow A \qquad
+\Gamma_{L1}\mathop{\pmb[}B\mathop{\pmb]}\Gamma_R \longrightarrow p}
+  {\Gamma_{L1},\Gamma_{L2}\mathop{\pmb[}A\setminus
+B\mathop{\pmb]}\Gamma_R\longrightarrow p}\mathbf{L}
+  \qquad  
+  \frac
+  {\Gamma_{R1} \longrightarrow A \qquad
+\Gamma_L\mathop{\pmb[}B\mathop{\pmb]}\Gamma_{R2} \longrightarrow p}
+  {\Gamma_L\mathop{\pmb[}B\mathbin{/}
+A\mathop{\pmb]}\Gamma_{R1},\Gamma_{R2}\longrightarrow p}\mathbf{L&#39;}
+\]</span></p>
+<p>For example, if the type in focus is a left division <span
+class="math inline">\(A \setminus B\)</span>, then we try
+(nondeterministically) splitting the list to the left in two pieces
+<span class="math inline">\((\Gamma_L =
+\Gamma_{L1},\Gamma_{L2})\)</span>, using the right half <span
+class="math inline">\(\Gamma_{L2}\)</span> to derive <span
+class="math inline">\(A\)</span> and the left half <span
+class="math inline">\(\Gamma_{L1}\)</span> together with focus <span
+class="math inline">\(B\)</span> and remaining types <span
+class="math inline">\(\Gamma_R\)</span> to derive <span
+class="math inline">\(p\)</span> (rule <span
+class="math inline">\(\mathbf{L}\)</span> above). If the type in focus
+is a right division then we do something symmetric (rule <span
+class="math inline">\(\mathbf{L&#39;}\)</span> above).</p>
+<p>Finally, if the focus of the judgment <span
+class="math inline">\(\Gamma_L[A]\Gamma_R \longrightarrow p\)</span> is
+an atomic type then there is no choice left: for the entailment to hold,
+<span class="math inline">\(\Gamma_L\)</span> and <span
+class="math inline">\(\Gamma_R\)</span> must be empty and <span
+class="math inline">\(A\)</span> must be equal to <span
+class="math inline">\(p\)</span>. In inference rule notation, this is
+expressed as an axiom: <span class="math display">\[
+  \frac
+  {}
+  {\mathop{\pmb[}p\mathop{\pmb]} \longrightarrow p}
+  \mathbf{X}
+\]</span></p>
+<p>The six rules <span
+class="math inline">\(\mathbf{R},\mathbf{R&#39;},\mathbf{F},\mathbf{L},\mathbf{L&#39;},\mathbf{X}\)</span>
+are sound and complete in the sense that for any product-free types
+<span class="math inline">\(A_1,\dots,A_n,B\)</span>, the sequent <span
+class="math inline">\(A_1,\dots,A_n \longrightarrow B\)</span> is
+derivable just in case <span class="math inline">\(A_1\cdots A_n \le
+B\)</span> follows from the laws of residuated semigroups. They can
+therefore be used as an algorithm for deciding entailment: any given
+judgment matches against the conclusion of at most one rule, so to check
+whether the judgment is derivable we just have to try at most finitely
+many instances of that rule (corresponding to the nondeterministic
+splittings mentioned above), each of which recursively reduces the
+problem to judgments involving smaller types.</p>
+<p>You should now know enough to be able to implement the following
+functions in <code>Lambek.hs</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ot">dec_rinv ::</span> [<span class="dt">LTp</span>] <span class="ot">-&gt;</span> <span class="dt">LTp</span> <span class="ot">-&gt;</span> <span class="dt">Bool</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>dec_rinv gamma b <span class="ot">=</span> <span class="fu">undefined</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ot">dec_lfoc ::</span> [<span class="dt">LTp</span>] <span class="ot">-&gt;</span> <span class="dt">LTp</span> <span class="ot">-&gt;</span> [<span class="dt">LTp</span>] <span class="ot">-&gt;</span> <span class="dt">Atm</span> <span class="ot">-&gt;</span> <span class="dt">Bool</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>dec_lfoc gammaL a gammaR p <span class="ot">=</span> <span class="fu">undefined</span></span></code></pre></div>
+<p>The function <code>dec_rinv</code> (short for <em>dec</em>ide
+<em>r</em>ight-<em>inv</em>ersion) should take in a list of
+(product-free Lambek) types <span class="math inline">\(\Gamma\)</span>
+and a type <span class="math inline">\(B\)</span> and return
+<code>True</code> just in case <span class="math inline">\(\Gamma
+\longrightarrow B\)</span>. Likewise, the function <code>dec_lfoc</code>
+(short for <em>dec</em>ide <em>l</em>eft-<em>foc</em>us) should take in
+two lists of types <span class="math inline">\(\Gamma_L\)</span>, <span
+class="math inline">\(\Gamma_R\)</span>, a type <span
+class="math inline">\(A\)</span> and an atom <span
+class="math inline">\(p\)</span> and return <code>True</code> just in
+case <span class="math inline">\(\Gamma_L[A]\Gamma_R \longrightarrow
+p\)</span>. These two functions should be written by mutual
+recursion.</p>
+<p>Finally, you can implement Lambek’s algorithm for deciding
+grammaticality of a list of words relative to a given (extended) lexicon
+as the following function:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ot">isGrammatical ::</span> <span class="dt">Lexicon</span> sem <span class="ot">-&gt;</span> [<span class="dt">String</span>] <span class="ot">-&gt;</span> <span class="dt">Bool</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>isGrammatical <span class="fu">lex</span> ws <span class="ot">=</span> <span class="fu">undefined</span></span></code></pre></div>
+<p>The type <code>Lexicon sem</code>, parameterized by an arbitrary type
+<code>sem</code> of semantic values, is defined as follows in
+<code>LTypes.hs</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> <span class="dt">Lexicon</span> sem <span class="ot">=</span> <span class="dt">Lexicon</span> {<span class="ot"> items ::</span> [(<span class="dt">String</span>,<span class="dt">LTp</span>,sem)] ,<span class="ot"> stp ::</span> <span class="dt">LTp</span> }</span></code></pre></div>
+<p>That is, an extended lexicon consists first of all of a list
+<code>items</code> of <em>lexical items</em> of the form <span
+class="math inline">\((w,A,v)\)</span>, each of which asserts that the
+word <span class="math inline">\(w\)</span> can be used at type <span
+class="math inline">\(A\)</span> with semantic value <span
+class="math inline">\(v\)</span> (we will ignore this semantic component
+for now). Secondly, the lexicon indicates a distinguished type
+<code>stp</code> as the type of grammatical sentences.</p>
+<p>Defining <code>isGrammatical lex ws</code> basically amounts to
+making appropriate calls to <code>dec_rinv</code>, with the main
+challenge being that each word <span class="math inline">\(w\)</span> in
+<code>ws</code> can have multiple lexical entries <span
+class="math inline">\((w,A,\_)\)</span> in <code>lex</code>.</p>
+<p>Once you’ve completed the three functions above then you should be
+able to compile the chat bot (<code>ghc ChatLLaMbda</code>) and
+reproduce the following transcript:</p>
+<pre><code>$ ./ChatLLaMbda
+Lexicon file: mini.elx
+Facts about the world: miniworld.py
+Starting chat...
+&gt; Awen likes
+That is not a well-formed sentence
+&gt; Awen likes Butor
+That is a well-formed sentence!
+&gt; everyone likes Butor
+That is a well-formed sentence!
+&gt; Awen likes everyone
+That is a well-formed sentence!
+&gt; Butor is happy and confused
+That is a well-formed sentence!
+&gt; Butor is happy and likes
+That is not a well-formed sentence</code></pre>
+<p><a name="derivations"></a></p>
+<h2
+id="transforming-sequent-calculus-derivations-into-lambda-expressions">Transforming
+sequent calculus derivations into lambda expressions</h2>
+<p>Consider again the grammatical sentence</p>
+<p><span class="math display">\[
+\underset{everyone}{s\mathbin{/}(np\setminus s)} \quad
+\underset{likes}{np \setminus (s \mathbin{/} np)} \quad
+\underset{Butor}{np}.
+\]</span></p>
+<p>We already gave an ad hoc argument that <span
+class="math inline">\((s\mathbin{/}(np\setminus s))\cdot (np \setminus
+(s \mathbin{/} np)) \cdot np \le s\)</span>, but the sequent calculus
+gives us a systematic procedure for deciding the validity of any
+entailment by trying to build up a derivation using the rules — a search
+process that will always either succeed with a derivation or else fail
+having exhausted the possibilities. Moreover, the derivation itself
+conveys useful structural information. For this example the sentence has
+the following unique derivation:</p>
+<p><img src="deriv.png" width="500" /></p>
+<p>Now, one of the nice properties of Lambek calculus is that any such
+derivation may be read back as a lambda expression. The intuition stems
+from thinking of both left division <span class="math inline">\(A
+\setminus B\)</span> and right division <span class="math inline">\(B
+\mathbin{/} A\)</span> as refinements of the type of functions <span
+class="math inline">\(A \to B\)</span>. Then instances of <span
+class="math inline">\(\mathbf{R}\)</span> and <span
+class="math inline">\(\mathbf{R&#39;}\)</span> (which introduce a
+function type on the right) should both be interpreted by lambda
+abstraction, while instances of <span
+class="math inline">\(\mathbf{L}\)</span> and <span
+class="math inline">\(\mathbf{L&#39;}\)</span> (which use a function
+type on the left) should both be interpreted by application. Before
+making this translation more formal, let’s illustrate it by annotating
+the derivation above with lambda expressions:</p>
+<p><img src="lambda-deriv.png" width="650" /></p>
+<p>Here what we’ve done is labelled the types on the left hand side of
+each sequent arrow by variables while annotating the right hand side
+with a lambda expression. The general form of the translation looks like
+this for sequents <span class="math inline">\(\Gamma \longrightarrow
+B\)</span>:</p>
+<p><span class="math display">\[A_1,\dots,A_n \longrightarrow B \quad
+\leadsto \quad x_1 : A_1,\dots,x_n : A_n \longrightarrow e : B
+\]</span></p>
+<p>The form of the translation is similar for left-focused sequents
+<span class="math inline">\(\Gamma_L\mathop{\pmb[}A\mathop{\pmb]}
+\Gamma_R \longrightarrow p\)</span>, except that we don’t label the
+focus <span class="math inline">\(A\)</span> and the lambda expression
+on the right has a “hole” indicated by a <span
+class="math inline">\(\Box\)</span>. To define the translation formally
+we now annotate all of the rules:</p>
+<p><span class="math display">\[
+\frac{x:A,\Gamma\longrightarrow e:B}{\Gamma\longrightarrow \lambda x.e :
+A \setminus B}\mathbf{R}
+\qquad
+\frac{\Gamma,x:A\longrightarrow e : B}{\Gamma\longrightarrow \lambda x.e
+: B \mathbin{/} A}\mathbf{R&#39;}
+\]</span></p>
+<p><span class="math display">\[
+  \frac
+  {\Gamma_{L2} \longrightarrow e : A \qquad
+\Gamma_{L1}\mathop{\pmb[}B\mathop{\pmb]}\Gamma_R \longrightarrow \Box\
+e_1\cdots e_n: p}
+  {\Gamma_{L1},\Gamma_{L2}\mathop{\pmb[}A\setminus
+B\mathop{\pmb]}\Gamma_R\longrightarrow \Box\ e\ e_1\cdots e_n :
+p}\mathbf{L}
+  \qquad  
+  \frac
+  {\Gamma_{R1} \longrightarrow e : A \qquad
+\Gamma_L\mathop{\pmb[}B\mathop{\pmb]}\Gamma_{R2} \longrightarrow  \Box\
+e_1\cdots e_n: p}
+  {\Gamma_L\mathop{\pmb[}B\mathbin{/}
+A\mathop{\pmb]}\Gamma_{R1},\Gamma_{R2}\longrightarrow  \Box\ e\
+e_1\cdots e_n: p}\mathbf{L&#39;}
+\]</span></p>
+<p><span class="math display">\[
+\frac{\Gamma_L \mathop{\pmb[}A\mathop{\pmb]}\Gamma_R \longrightarrow
+\Box\ e_1\cdots e_n : p}
+{\Gamma_L,x:A,\Gamma_R \longrightarrow x\ e_1\cdots e_n : p}\mathbf{F}
+\qquad
+\frac
+  {}
+  {\mathop{\pmb[}p\mathop{\pmb]} \longrightarrow \Box : p}
+  \mathbf{X}
+\]</span></p>
+<p>Observe that the <span class="math inline">\(\mathbf{X}\)</span> rule
+creates a hole, and the <span class="math inline">\(\mathbf{F}\)</span>
+rule fills it in with the variable being focused on.</p>
+<p>If you’ve been following along, you can now attempt to implement this
+translation by adapting your functions <code>dec_rinv</code> and
+<code>dec_lfoc</code> to return lists of lambda expressions as output,
+rather than a single boolean decision. It is suggested that you
+implement them as functions of the following types (we’ve renamed “dec”
+to “der”, short for <em>der</em>ive; recall that the type of pure lambda
+expressions <code>LExp</code> is defined in <code>LExp.hs</code>):</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ot">der_rinv ::</span> [(<span class="dt">Var</span>,<span class="dt">LTp</span>)] <span class="ot">-&gt;</span> <span class="dt">LTp</span> <span class="ot">-&gt;</span> [<span class="dt">LExp</span>]</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ot">der_lfoc ::</span> [(<span class="dt">Var</span>,<span class="dt">LTp</span>)] <span class="ot">-&gt;</span> <span class="dt">LTp</span> <span class="ot">-&gt;</span> [(<span class="dt">Var</span>,<span class="dt">LTp</span>)] <span class="ot">-&gt;</span> <span class="dt">Atm</span> <span class="ot">-&gt;</span> [[<span class="dt">LExp</span>]]</span></code></pre></div>
+<p>Then you can modify the top-level interface to show these lambda
+expressions to the user. For example, you might reproduce something like
+the following output:</p>
+<pre><code>&gt; Awen likes Butor
+I can derive your sentence as follows:
+   Likes_2 Awen_1 Butor_3
+&gt; Awen is happy and Butor is confused
+I can derive your sentence as follows:
+   And_4 (Is_2 Awen_1 Happy_3) (Is_6 Butor_5 Confused_7)
+&gt; Butor is happy and confused
+I can derive your sentence as follows:
+   Is_2 Butor_1 (And_4 Happy_3 Confused_5)
+&gt; everyone likes Butor
+I can derive your sentence as follows:
+   Everyone_1 (\a. Likes_2 a Butor_3)
+&gt; everyone likes someone
+I can derive your sentence as follows:
+   Everyone_1 (\a. Someone_3 (\b. Likes_2 a b))
+   Someone_3 (\a. Everyone_1 (\b. Likes_2 b a))</code></pre>
+<p><a name="world"></a></p>
+<h2
+id="interpreting-expressions-by-their-meanings-in-the-world">Interpreting
+expressions by their meanings in the world</h2>
+<p>Once we’ve assigned a lambda expression to a grammatical sentence (or
+possibly more than one expression for a sentence with structural
+ambiguity), we are only a short step away from evaluating the expression
+to obtain a functional interpretation of the sentence. The expressions
+that we computed contain free variables, one for each occurrence of a
+word in the sentence. For example, the expression</p>
+<p><span class="math display">\[\mathit{is}_2\ \mathit{Butor}_1\
+(\mathit{and}_4\ \mathit{happy}_3\ \mathit{confused}_5)\]</span></p>
+<p>representing a derivation of the sentence “Butor is happy and
+confused”, contains five free variables which we have numbered by the
+position of the corresponding word within the sentence.</p>
+<p>In order to determine the truth value of the sentence, we need to
+interpret each free variable by its corresponding semantic value. Of
+course, what is the “appropriate” semantic value to assign to a word is
+open to interpretation. (What does it <em>really</em> mean to be
+“happy”?) But we’ll take a pragmatic answer to that question, simply
+taking the meaning of a word to be the value specified in the extended
+lexicon. For the sentence in question, here are the relevant entries of
+our example lexicon <a href="mini.elx">mini.elx</a>, with the semantic
+values specified to the right of the equality sign:</p>
+<pre><code>...
+Butor    : np                = &#39;Butor&#39;.
+Is       : np \ (s / adj)    = lambda x : lambda p : p(x).
+Happy    : adj               = lambda x : x in happy.
+Confused : adj               = lambda x : x in confused.
+And      : adj \ (adj / adj) = lambda p : lambda q : lambda x : p(x) and q(x).
+...</code></pre>
+<p>These, of course, are Python expressions. To make the interpretation
+a bit more transparent, let’s rewrite the semantic values as lambda
+expressions extended with some primitive logical operations:</p>
+<p><span class="math display">\[\begin{align*}
+\mathit{Butor} &amp;= bu \\
+\mathit{Is}    &amp;= \lambda x.\lambda p. p(x) \\
+\mathit{Happy} &amp;= \lambda x.x \in H \\
+\mathit{Confused} &amp;= \lambda x.x\in C \\
+\mathit{And}   &amp;= \lambda p.\lambda q.p(x) \wedge q(x)
+\end{align*}\]</span></p>
+<p>Substituting these in for the free variables of the expression <span
+class="math display">\[\mathit{is}_2\ \mathit{Butor}_1\ (\mathit{and}_4\
+\mathit{happy}_3\ \mathit{confused}_5)\]</span> and <span
+class="math inline">\(\beta\)</span>-reducing, we arrive at the logical
+form of the sentence:</p>
+<p><span class="math display">\[\begin{align*}
+&amp; (\lambda x.\lambda p.p(x))\ bu\ ((\lambda p.\lambda q.\lambda x.
+p(x) \wedge q(x))\ (\lambda x. x \in H)\ (\lambda x. x \in C)) \\
+&amp; \to_\beta^2
+((\lambda p.\lambda q.\lambda x. p(x) \wedge q(x))\ (\lambda x. x \in
+H)\ (\lambda x. x \in C))\ bu \\
+&amp;\to_\beta^2
+(\lambda x. x\in H \wedge x \in C)\ bu \\
+&amp;\to_\beta bu\in H \wedge bu \in C
+\end{align*}\]</span></p>
+<p>At this point, we can determine the truth value of the sentence
+assuming that we know the truth of the atomic facts <span
+class="math inline">\(bu\in H\)</span> and <span
+class="math inline">\(bu \in C\)</span>.</p>
+<p>In practice, you can carry out this interpretation without actually
+having to normalize lambda expressions, simply by constructing the
+appropriate bit of Python code, running it in the Python interpreter
+(see the function <code>runPythonCode</code> in <code>PySupport</code>)
+and using the result. You should be able to reproduce the behavior
+exhibited in the <a href="#example">example at the top</a>.</p>
+<p><a name="beyond"></a></p>
+<h2 id="going-beyond">Going beyond</h2>
+<p>If you’ve managed to complete the above functionality, there are many
+possibilities for going beyond. As already mentioned, you can try to
+tackle richer linguistic phenomena, or you can augment your interface to
+produce better feedback to the user. Feel free to modify any of the
+Haskell code from the template as long as you properly document your
+changes, and feel free to add any Python code as needed to support your
+interface.</p>
+<p>If you have some idea but are not sure whether it is appropriate,
+just ask!</p>
+<p><a name="expectations"></a></p>
+<h1 id="project-expectations">Project expectations</h1>
+<h2 id="teamwork-deadlines-and-short-presentation">Teamwork, deadlines,
+and short presentation</h2>
+<p>This is a team project, and you are <strong>expected to work in a
+team of 3 people</strong> unless given explicit permission to work in a
+bigger/smaller group. To make sure everybody has somebody to work with I
+would like a representative of each group to <em>send me an <a
+href="mailto:noam.zeilberger@polytechnique.edu">email</a> by the end of
+the day on</em> <strong>Monday, 20 October</strong>.</p>
+<p>I would like each group to <strong>use a git repository</strong> to
+collaborate on your project, and I expect each member of the group to
+make contributions. The repository can be either public or private as
+you feel more comfortable, but I would like you to include a read-access
+link to the repository when you make your submission.</p>
+<p>The deadline for completing the project is <strong>Friday 7 November
+at 23h59</strong>, with submission via Moodle.</p>
+<p>Each team will also be expected to give a short (~15 minute) live
+presentation, showcasing your interface and explaining the design and
+programming choices that you made, as well as your overall experience
+with the project. We will try to schedule the presentations within the
+week of 17-21 Nov.</p>
+<h2 id="generative-ai-policy">Generative AI policy</h2>
+<p>This project may be seen as an exercise in “old AI” and in
+“generative linguistics” in the <a
+href="https://www.youtube.com/watch?v=-gx3SK7FvKk">original sense</a> of
+that term. In particular I think the interest in doing the project is to
+develop a feel for how (admittedly very constrained fragments of)
+natural language can be put into logical form and translated into
+executable actions through a completely rigorous and compositional
+process.</p>
+<p>You are not forbidden from using “new AI” for help, although you are
+highly discouraged from putting off working until the last moment and
+trying to use generative AI tools to complete the project, which will
+likely fail badly. As always per the course policy, any use of AI tools
+must be explicitly acknowledged and described in your documentation or
+else it will be considered as academic dishonesty. The same goes of
+course if you have discussions about the project with members of other
+groups — which is fine, with acknowledgment.</p>
+<h2 id="assessment">Assessment</h2>
+<p>The primary criterion used for evaluating your project will be the
+quality of the code, based on the “5 C’s”: correctness, completeness,
+clarity, creativity, and challenge. That listing is roughly in order of
+diminishing returns in the sense that having correct and complete code
+will get you most of the marks, with additional marks for code that is
+exceptionally clear, and some final additional marks for implementing
+some more creative and/or challenging features in your project.</p>
+<p>A portion of your grade will also be based on your presentation.</p>
+<p>It goes without saying that all team members are expected to
+contribute to the design, the coding, and the presentation, and barring
+exceptional circumstances, all members of a team will receive the same
+grade.</p>
+<h1 id="final-remarks">Final remarks</h1>
+<ul>
+<li><p>Submission of the final project is done via Moodle, and should
+take the form of a zip file containing: 1. your code, 2. a
+<code>README.md</code> file describing the global structure of the code
+and containing a link to a git repository. Only one person from each
+team needs to make the Moodle submission.</p></li>
+<li><p>Needless to say you should submit working Haskell code. In
+particular, it should be possible to compile your code on the lab
+machines. You can feel free to import anything from <a
+href="http://hackage.haskell.org/package/base">the standard library</a>,
+but if you want to use other external libraries please write me first to
+check this is okay.</p></li>
+<li><p>Please let me know if you run into any issues, at any
+stage.</p></li>
+</ul>
+<h1 id="references">References</h1>
+<p><a name="refLambek58"></a></p>
+<ul>
+<li>Joachim Lambek, “The Mathematics of Sentence Structure”, <em>The
+American Mathematical Monthly</em>, Vol. 65, No. 3 (Mar., 1958),
+pp. 154–170. <a href="https://doi.org/10.2307/2310058">doi</a> <a
+href="references/lambek--the-mathematics-of-sentence-structure.pdf">local
+copy</a></li>
+</ul>
+<p><a name="refLambek61"></a></p>
+<ul>
+<li>Joachim Lambek, “On the calculus of syntactic types”, <em>Structure
+of language and its mathematical aspects</em> 12 (1961), pp. 166–178. <a
+href="references/lambek--on-the-calculus-of-syntactic-types.pdf">local
+copy</a></li>
+</ul>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>You are also free to choose French as the language of
+the interface.<a href="#fnref1" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+</body>
+</html>

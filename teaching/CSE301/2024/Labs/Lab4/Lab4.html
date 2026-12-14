@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CSE301</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../common/style.css" />
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script
+  src="../../common/mathjax/MathJax.js?config=TeX-AMS_CHTML-full"
+  type="text/javascript"></script>
+</head>
+<body>
+<p><a href="https://noamz.org/teaching/CSE301/">CSE301</a></p>
+<h1 id="lab-4-side-effects-and-monads">Lab 4 (side-effects and
+monads)</h1>
+<h2 id="general-instructions">General instructions</h2>
+<ul>
+<li><p>The exercises below can be done in any order, but you should try
+to complete the non-optional exercises if you can before the deadline.
+Sections containing mandatory exercises are indicated in blue, sections
+containing optional ones in red, and sections containing a mix of both
+in purple.</p></li>
+<li><p>You should not use any external libraries, but it is okay to
+import functions from the <a
+href="http://hackage.haskell.org/package/base">standard
+library</a>.</p></li>
+<li><p>Download the template file <a
+href="Lab4.hs"><code>Lab4.hs</code></a>, put all your solutions in this
+file, and upload it to Moodle before the deadline. Make sure that you
+submit a working Haskell file!</p></li>
+</ul>
+<h2 id="a-few-imports">A few imports</h2>
+<p>We will be using a few pre-defined monads from the standard library
+in this lab, as well as the list library and system random number
+generator. Let’s import everything here (we also turn on a GHC flag to
+avoid some spurious warning messages):</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ot">{-# OPTIONS_GHC -Wno-noncanonical-monad-instances #-}</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">Control.Monad.State</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">Control.Monad.Fail</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">System.Random</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">Data.List</span></span></code></pre></div>
+<p>Note you may have to install some libraries on your machine first to
+import these modules. On the lab machines, you can install the
+appropriate libraries by running the following commands from the
+terminal:</p>
+<pre><code>$ cabal update
+$ cabal install --lib mtl
+$ cabal install --lib random</code></pre>
+<h2 id="basic-monadic-programming">Basic monadic programming</h2>
+<p><a href="../Slides/EffectsSlides.pdf">In class</a>, we considered a
+few different evaluators for a toy language of arithmetic expressions
+that included numeric constants, subtraction expressions, and division
+expressions. Let’s recall here the Haskell data type we used to
+represent expressions, as well as some example expressions.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> <span class="dt">Expr</span> <span class="ot">=</span> <span class="dt">Con</span> <span class="dt">Double</span> <span class="op">|</span> <span class="dt">Sub</span> <span class="dt">Expr</span> <span class="dt">Expr</span> <span class="op">|</span> <span class="dt">Div</span> <span class="dt">Expr</span> <span class="dt">Expr</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Eq</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>e1 <span class="ot">=</span> <span class="dt">Sub</span> (<span class="dt">Div</span> (<span class="dt">Con</span> <span class="dv">2</span>) (<span class="dt">Con</span> <span class="dv">4</span>)) (<span class="dt">Con</span> <span class="dv">3</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>e2 <span class="ot">=</span> <span class="dt">Sub</span> (<span class="dt">Con</span> <span class="dv">1</span>) (<span class="dt">Div</span> (<span class="dt">Con</span> <span class="dv">2</span>) (<span class="dt">Con</span> <span class="dv">2</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>e3 <span class="ot">=</span> <span class="dt">Div</span> (<span class="dt">Con</span> <span class="dv">1</span>) (<span class="dt">Sub</span> (<span class="dt">Con</span> <span class="dv">2</span>) (<span class="dt">Con</span> <span class="dv">2</span>))</span></code></pre></div>
+<p>Let’s also recall the monadic version of the first error-handling
+evaluator, which runs in the Maybe monad in order to handle
+division-by-zero errors. (This evaluator is called <code>eval1'</code>
+in the slides, but we have renamed it below.)</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ot">evalSafe ::</span> <span class="dt">Expr</span> <span class="ot">-&gt;</span> <span class="dt">Maybe</span> <span class="dt">Double</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>evalSafe (<span class="dt">Con</span> c)     <span class="ot">=</span> <span class="fu">return</span> c</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>evalSafe (<span class="dt">Sub</span> e1 e2) <span class="ot">=</span> </span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  evalSafe e1 <span class="op">&gt;&gt;=</span> \x1 <span class="ot">-&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  evalSafe e2 <span class="op">&gt;&gt;=</span> \x2 <span class="ot">-&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span> (x1 <span class="op">-</span> x2)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>evalSafe (<span class="dt">Div</span> e1 e2) <span class="ot">=</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  evalSafe e1 <span class="op">&gt;&gt;=</span> \x1 <span class="ot">-&gt;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  evalSafe e2 <span class="op">&gt;&gt;=</span> \x2 <span class="ot">-&gt;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">if</span> x2 <span class="op">/=</span> <span class="dv">0</span> <span class="kw">then</span> <span class="fu">return</span> (x1 <span class="op">/</span> x2) <span class="kw">else</span> <span class="dt">Nothing</span></span></code></pre></div>
+<div class="mandatory">
+<p>As a warmup exercise, rewrite <code>evalSafe</code> using “do
+notation” (as seen in class, and also explained <a
+href="https://en.wikibooks.org/wiki/Haskell/do_notation">here</a>).</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exercise 1a</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ot">evalSafe ::</span> <span class="dt">Expr</span> <span class="ot">-&gt;</span> <span class="dt">Maybe</span> <span class="dt">Double</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>evalSafe <span class="ot">=</span> <span class="fu">undefined</span></span></code></pre></div>
+</div>
+<p>The Maybe monad is not the only monad that can be used for
+error-handling. In fact, the Haskell standard library defines a type
+class for such monads:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> <span class="dt">Monad</span> m <span class="ot">=&gt;</span> <span class="dt">MonadFail</span> (<span class="ot">m ::</span> <span class="op">*</span> <span class="ot">-&gt;</span> <span class="op">*</span>) <span class="kw">where</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ot">  fail ::</span> <span class="dt">String</span> <span class="ot">-&gt;</span> m a</span></code></pre></div>
+<p>In other words, an instance of MonadFail is a monad <code>m</code>
+that supports a polymorphic operation “fail” taking a string as argument
+and returning a value of type <code>m a</code>, for any
+<code>a</code>.</p>
+<p>The Maybe monad provides an instance of MonadFail, where the fail
+operation simply ignores its string argument:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">MonadFail</span> <span class="dt">Maybe</span> <span class="kw">where</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fail</span> s <span class="ot">=</span> <span class="dt">Nothing</span></span></code></pre></div>
+<p>Other instances of MonadFail include the List monad (with
+<code>fail s = []</code>) and the IO monad (raising an exception). We
+can witness this behavior for ourselves by running the <code>fail</code>
+command in the interpreter, with different type annotations added to
+invoke different instances of the MonadFail class.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> <span class="fu">fail</span> <span class="st">&quot;bad!&quot;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="op">***</span> <span class="dt">Exception</span><span class="op">:</span> user <span class="fu">error</span> (bad<span class="op">!</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> <span class="fu">fail</span> <span class="st">&quot;bad!&quot;</span><span class="ot"> ::</span> <span class="dt">Maybe</span> <span class="dt">Int</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">Nothing</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> <span class="fu">fail</span> <span class="st">&quot;bad!&quot;</span><span class="ot"> ::</span> [<span class="dt">Int</span>]</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>[]</span></code></pre></div>
+<div class="mandatory">
+<p>Rewrite <code>evalSafe</code> again so that it works with any monad
+that is an instance of MonadFail, calling the <code>fail</code>
+operation with a sensible error message in the case of
+division-by-zero.</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exercise 1b</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ot">evalSafeMF ::</span> <span class="dt">MonadFail</span> m <span class="ot">=&gt;</span> <span class="dt">Expr</span> <span class="ot">-&gt;</span> m <span class="dt">Double</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>evalSafeMF <span class="ot">=</span> <span class="fu">undefined</span></span></code></pre></div>
+<p>Then try running it in a few different monads on a few different
+expressions and see what kind of output it gives you. Record what you
+see as a comment.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">{- different outputs of evalSafeMF ... -}</span></span></code></pre></div>
+<p>(The GHC interpreter evaluates expressions in the IO monad by
+default, but you can get it to run them in different monads by including
+a type annotation, as we saw above.)</p>
+</div>
+<p>In class we also saw how to write an error-handling-and-stateful
+evaluator, which ran in the monad <code>StateT Int Maybe</code> in order
+to both handle division-by-zero errors and to implement the (admittedly
+slightly weird) revised semantics of expressions where every third
+constant is interpreted as 0, when reading the expression from left to
+right. (This evaluator was called <code>eval3'</code> in the slides, but
+again we have renamed it below.)</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ot">evalWeird ::</span> <span class="dt">Expr</span> <span class="ot">-&gt;</span> <span class="dt">StateT</span> <span class="dt">Int</span> <span class="dt">Maybe</span> <span class="dt">Double</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>evalWeird (<span class="dt">Con</span> c)    <span class="ot">=</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  get <span class="op">&gt;&gt;=</span> \n <span class="ot">-&gt;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  put (n<span class="op">+</span><span class="dv">1</span>) <span class="op">&gt;&gt;=</span> \_ <span class="ot">-&gt;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span> (<span class="kw">if</span> n <span class="ot">`mod`</span> <span class="dv">3</span> <span class="op">==</span> <span class="dv">2</span> <span class="kw">then</span> <span class="dv">0</span> <span class="kw">else</span> c)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>evalWeird (<span class="dt">Sub</span> e1 e2) <span class="ot">=</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  evalWeird e1 <span class="op">&gt;&gt;=</span> \x1 <span class="ot">-&gt;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  evalWeird e2 <span class="op">&gt;&gt;=</span> \x2 <span class="ot">-&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span> (x1<span class="op">-</span>x2)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>evalWeird (<span class="dt">Div</span> e1 e2) <span class="ot">=</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  evalWeird e1 <span class="op">&gt;&gt;=</span> \x1 <span class="ot">-&gt;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  evalWeird e2 <span class="op">&gt;&gt;=</span> \x2 <span class="ot">-&gt;</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">if</span> x2 <span class="op">/=</span> <span class="dv">0</span> <span class="kw">then</span> <span class="fu">return</span> (x1<span class="op">/</span>x2) <span class="kw">else</span> lift <span class="dt">Nothing</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>evalWeirdTop e <span class="ot">=</span> runStateT (evalWeird e) <span class="dv">0</span> <span class="op">&gt;&gt;=</span> \(x,s) <span class="ot">-&gt;</span> <span class="fu">return</span> x</span></code></pre></div>
+<div class="mandatory">
+<p>Adapt the weird evaluator to implement a slightly modified (and
+slightly weirder) semantics of expressions, where every third constant
+is interpreted as 0 when reading the expression from right to left.
+<em>(Hint: you do not need to modify much code! You just need to adapt
+the evaluator to evaluate expressions from right to left…)</em> While
+you’re at it, generalize it to work with any MonadFail monad wrapped in
+state. Implement this revised semantics as a pair of functions
+below:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exercise 1c</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ot">evalWeird&#39; ::</span> <span class="dt">MonadFail</span> m <span class="ot">=&gt;</span> <span class="dt">Expr</span> <span class="ot">-&gt;</span> <span class="dt">StateT</span> <span class="dt">Int</span> m <span class="dt">Double</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>evalWeird&#39; <span class="ot">=</span> <span class="fu">undefined</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ot">evalWeirdTop&#39; ::</span> <span class="dt">MonadFail</span> m <span class="ot">=&gt;</span> <span class="dt">Expr</span> <span class="ot">-&gt;</span> m <span class="dt">Double</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>evalWeirdTop&#39; <span class="ot">=</span> <span class="fu">undefined</span></span></code></pre></div>
+<p>For example, you should recover the following interpretations:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;</span> evalWeirdTop&#39; e1</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="op">-</span><span class="fl">3.0</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;</span> evalWeirdTop&#39; (<span class="dt">Sub</span> e1 (<span class="dt">Con</span> <span class="dv">0</span>))<span class="ot"> ::</span> <span class="dt">Maybe</span> <span class="dt">Double</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="dt">Nothing</span></span></code></pre></div>
+</div>
+<h2 id="a-monad-of-trees">A monad of trees</h2>
+<p>Sometimes monads are useful even when they do not necessarily
+correspond in an obvious way to a notion of computation.</p>
+<p>Consider the following data type of binary trees with labelled
+<em>leaves</em> (similar to the data type of binary trees we saw in
+Lectures 1 and 2, but with the labels shifted from nodes to leaves).</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> <span class="dt">Bin</span> a <span class="ot">=</span> <span class="dt">L</span> a <span class="op">|</span> <span class="dt">B</span> (<span class="dt">Bin</span> a) (<span class="dt">Bin</span> a)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Eq</span>)</span></code></pre></div>
+<p>Let’s begin by establishing that the Bin type constructor is a
+functor. Indeed, we can define an operation of mapping a function over a
+binary tree analogous to the map operation on lists, and use it as the
+fmap operation of the Functor class:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ot">mapBin ::</span> (a <span class="ot">-&gt;</span> b) <span class="ot">-&gt;</span> <span class="dt">Bin</span> a <span class="ot">-&gt;</span> <span class="dt">Bin</span> b</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>mapBin f (<span class="dt">L</span> x)     <span class="ot">=</span> <span class="dt">L</span> (f x)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>mapBin f (<span class="dt">B</span> tL tR) <span class="ot">=</span> <span class="dt">B</span> (mapBin f tL) (mapBin f tR)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">Functor</span> <span class="dt">Bin</span> <span class="kw">where</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmap</span> <span class="ot">=</span> mapBin</span></code></pre></div>
+<div class="mandatory">
+<p>Prove that Bin really is a functor in the full sense of the word by
+proving that mapBin satisfies the functor laws:</p>
+<ul>
+<li><p><code>mapBin id t = t</code></p></li>
+<li><p><code>mapBin (f . g) t = mapBin f (mapBin g t)</code></p></li>
+</ul>
+<p>for all binary trees <code>t :: Bin a</code> and functions
+<code>f :: b -&gt; c</code> and <code>g :: a -&gt; b</code>. (You will
+probably want to use a proof by structural induction on trees.)</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exercise 2a</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">{- Your proof goes here -}</span></span></code></pre></div>
+</div>
+<p>Now we will establish that Bin is a monad. To that end, first we have
+to describe how to define the monadic return and “bind” operations,
+which in this case will correspond to operations of the following
+types:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">return</span><span class="ot"> ::</span> a <span class="ot">-&gt;</span> <span class="dt">Bin</span> a</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ot">(&gt;&gt;=) ::</span> <span class="dt">Bin</span> a <span class="ot">-&gt;</span> (a <span class="ot">-&gt;</span> <span class="dt">Bin</span> b) <span class="ot">-&gt;</span> <span class="dt">Bin</span> b</span></code></pre></div>
+<p>In other words, <code>return</code> takes a value and constructs a
+tree, while <code>(&gt;&gt;=)</code> takes a tree and a function from
+values to trees, and builds a tree.</p>
+<p>Moreover, to show that we really have a monad, we need to show that
+these operations satisfy the <em><a
+href="https://wiki.haskell.org/Monad_laws">monad laws</a></em></p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">return</span> x <span class="op">&gt;&gt;=</span> f  <span class="ot">=</span> f x</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>t <span class="op">&gt;&gt;=</span> <span class="fu">return</span>    <span class="ot">=</span> t</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>(t <span class="op">&gt;&gt;=</span> f) <span class="op">&gt;&gt;=</span> g <span class="ot">=</span> t <span class="op">&gt;&gt;=</span> (\x <span class="ot">-&gt;</span> (f x <span class="op">&gt;&gt;=</span> g))</span></code></pre></div>
+<p>for all values <code>x :: a</code>, binary trees
+<code>t :: Bin a</code>, and functions <code>f :: a -&gt; Bin b</code>
+and <code>g :: b -&gt; Bin c</code>.</p>
+<div class="mandatory">
+<p>Define an appropriate instance of the Monad class for Bin:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exercise 2b</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">Monad</span> <span class="dt">Bin</span> <span class="kw">where</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span> <span class="ot">=</span> <span class="fu">undefined</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  (<span class="op">&gt;&gt;=</span>) <span class="ot">=</span> <span class="fu">undefined</span></span></code></pre></div>
+<p>The meaning of “appropriate instance” is left up to you to figure
+out, but the polymorphic types of return and bind do not leave very many
+natural possibilities for writing them. Moreover, your implementation
+should satisfy the monad laws, even if you do not prove that formally in
+the optional exercise below!</p>
+<p>Note that <a
+href="https://hackage.haskell.org/package/base-4.17.0.0/docs/Prelude.html#t:Monad">Monad</a>
+is a superclass of <a
+href="https://hackage.haskell.org/package/base-4.17.0.0/docs/Prelude.html#t:Applicative">Applicative</a>,
+so to define a Monad instance you also need to define an instance of
+Applicative by implementing the operations
+<code>pure :: a -&gt; m a</code> and
+<code>(&lt;*&gt;) :: m (a -&gt; b) -&gt; m a -&gt; m b</code>. However,
+there is a standard way of deriving an instance of Applicative from an
+instance of Monad, as shown in the boilerplate code below:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">Applicative</span> <span class="dt">Bin</span> <span class="kw">where</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pure</span> <span class="ot">=</span> <span class="fu">return</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  fm <span class="op">&lt;*&gt;</span> xm <span class="ot">=</span> fm <span class="op">&gt;&gt;=</span> \f <span class="ot">-&gt;</span> xm <span class="op">&gt;&gt;=</span> <span class="fu">return</span> <span class="op">.</span> f</span></code></pre></div>
+</div>
+<div class="optional">
+<p>Prove that the operations you defined above satisfy the monad
+laws.</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exercise 2c (optional)</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co">{- Your proof goes here -}</span></span></code></pre></div>
+</div>
+<div class="optional">
+<p>Can values of the monadic type <code>Bin a</code> be seen as
+describing effectful computations in some sense? Think about it, and if
+you eventually find any inspiration (perhaps after completing the other
+exercises), write down your thoughts below.</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exercise 2d (optional)</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co">{- Your thoughts go here -}</span></span></code></pre></div>
+</div>
+<h2
+id="non-deterministic-and-probabilistic-programming">Non-deterministic
+and probabilistic programming</h2>
+<p>For the following exercises, we introduce our own type class
+extending the Monad class:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> <span class="dt">Monad</span> m <span class="ot">=&gt;</span> <span class="dt">SelectMonad</span> m <span class="kw">where</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ot">  select ::</span> [a] <span class="ot">-&gt;</span> m a</span></code></pre></div>
+<p>Our intuition is that a “selection monad” is a monad that supports an
+operation of selecting among a list of values, typically in a
+non-deterministic or probabilistic way.</p>
+<p>An easy example is the List monad <code>[]</code>, where
+<code>select</code> is simply implemented as the identity function:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">SelectMonad</span> [] <span class="kw">where</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  select <span class="ot">=</span> <span class="fu">id</span></span></code></pre></div>
+<p>We can think of the List monad as simulating a non-deterministic
+selection by trying all possible choices.</p>
+<p>Another example is provided by the IO monad, where we call the system
+random number generator to pick one of the elements (the list must be
+non-empty or the selection fails):</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">SelectMonad</span> <span class="dt">IO</span> <span class="kw">where</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  select xs</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">|</span> <span class="fu">not</span> (<span class="fu">null</span> xs) <span class="ot">=</span> <span class="kw">do</span> i <span class="ot">&lt;-</span> getStdRandom (randomR (<span class="dv">0</span>, <span class="fu">length</span> xs<span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">return</span> (xs <span class="op">!!</span> i)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">|</span> <span class="fu">otherwise</span>     <span class="ot">=</span> <span class="fu">fail</span> <span class="st">&quot;cannot select from empty list&quot;</span></span></code></pre></div>
+<p>Finally, the <em>monad of probability distributions</em> provides
+another interesting example that we will develop here. Formally, the
+monad itself is defined similarly to the List monad, but where
+computations are represented as lists of value-probability pairs, rather
+than simply lists of values:</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">newtype</span> <span class="dt">Dist</span> a <span class="ot">=</span> <span class="dt">Dist</span> {<span class="ot"> dist ::</span> [(a,<span class="dt">Rational</span>)] }  <span class="kw">deriving</span> (<span class="dt">Show</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">Monad</span> <span class="dt">Dist</span> <span class="kw">where</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span> x <span class="ot">=</span> <span class="dt">Dist</span> [(x,<span class="dv">1</span>)]</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  xm <span class="op">&gt;&gt;=</span> f <span class="ot">=</span> <span class="dt">Dist</span> [(y,p<span class="op">*</span>q) <span class="op">|</span> (x,p) <span class="ot">&lt;-</span> dist xm, (y,q) <span class="ot">&lt;-</span> dist (f x)]</span></code></pre></div>
+<p>Observe that <code>return x</code> creates a deterministic
+probability distribution (sometimes called a <em>Dirac
+distribution</em>) that always (i.e., with probability 1) returns the
+value <code>x</code>. The definition of the bind operator
+<code>xm &gt;&gt;= f</code> may be understood as follows: if
+<code>xm :: Dist a</code> describes a distribution on <code>a</code>s
+and <code>f :: a -&gt; Dist b</code> describes a family of distributions
+<code>f x :: Dist b</code> conditioned on the value <code>x :: a</code>,
+then <code>xm &gt;&gt;= f</code> defines a single distribution on
+<code>b</code>s by weighting each <code>f x</code> according to the
+probability of <code>x</code> assigned by <code>xm</code>.</p>
+<p>Non-deterministic selection in the distributions monad may be
+implemented by taking the uniform distribution on a (non-empty) list of
+values:</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">SelectMonad</span> <span class="dt">Dist</span> <span class="kw">where</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  select xs</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">|</span> <span class="fu">not</span> (<span class="fu">null</span> xs) <span class="ot">=</span> <span class="kw">let</span> n <span class="ot">=</span> <span class="fu">length</span> xs <span class="kw">in</span> <span class="dt">Dist</span> [(x, <span class="dv">1</span> <span class="op">/</span> <span class="fu">fromIntegral</span> n) <span class="op">|</span> x <span class="ot">&lt;-</span> xs]</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">|</span> <span class="fu">otherwise</span>     <span class="ot">=</span> <span class="fu">error</span> <span class="st">&quot;cannot select uniformly from an empty list&quot;</span></span></code></pre></div>
+<p>To complete the definition of the distributions monad we also add the
+following standard boilerplate to derive instances of the Functor and
+Applicative type classes, from the Monad instance above:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">Functor</span> <span class="dt">Dist</span> <span class="kw">where</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmap</span> f xm <span class="ot">=</span> xm <span class="op">&gt;&gt;=</span> <span class="fu">return</span> <span class="op">.</span> f</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="kw">instance</span> <span class="dt">Applicative</span> <span class="dt">Dist</span> <span class="kw">where</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pure</span> <span class="ot">=</span> <span class="fu">return</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>  xm <span class="op">&lt;*&gt;</span> ym <span class="ot">=</span> xm <span class="op">&gt;&gt;=</span> \x <span class="ot">-&gt;</span> ym <span class="op">&gt;&gt;=</span> <span class="fu">return</span> <span class="op">.</span> x</span></code></pre></div>
+<p>Now, to illustrate these different implementations of selection
+monads, consider the following simple program that picks a number <span
+class="math inline">\(x\)</span> between 1 and 6, and then picks a
+number <span class="math inline">\(y\)</span> between 1 and <span
+class="math inline">\(x\)</span>, and returns their sum <span
+class="math inline">\(x+y\)</span>:</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ot">experiment ::</span> <span class="dt">SelectMonad</span> m <span class="ot">=&gt;</span> m <span class="dt">Int</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>experiment <span class="ot">=</span> <span class="kw">do</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> select [<span class="dv">1</span><span class="op">..</span><span class="dv">6</span>]</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> select [<span class="dv">1</span><span class="op">..</span>x]</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span> (x <span class="op">+</span> y)</span></code></pre></div>
+<p>Here is a sample transcript of running <code>experiment</code> in the
+<code>IO</code> monad (which recall GHCi uses by default). Multiple runs
+can yield different results, of course:</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> experiment</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="dv">4</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> experiment</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="dv">6</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> experiment</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="dv">3</span></span></code></pre></div>
+<p>Now running it using the List monad, which always returns the same
+long list of results:</p>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span><span class="ot"> experiment ::</span> [<span class="dt">Int</span>]</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>[<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">4</span>,<span class="dv">5</span>,<span class="dv">6</span>,<span class="dv">5</span>,<span class="dv">6</span>,<span class="dv">7</span>,<span class="dv">8</span>,<span class="dv">6</span>,<span class="dv">7</span>,<span class="dv">8</span>,<span class="dv">9</span>,<span class="dv">10</span>,<span class="dv">7</span>,<span class="dv">8</span>,<span class="dv">9</span>,<span class="dv">10</span>,<span class="dv">11</span>,<span class="dv">12</span>]</span></code></pre></div>
+<p>And finally running it using the monad of finite probability
+distributions, which again always returns the same distribution:</p>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span><span class="ot"> experiment ::</span> <span class="dt">Dist</span> <span class="dt">Int</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="dt">Dist</span> {dist <span class="ot">=</span> [(<span class="dv">2</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">6</span>),(<span class="dv">3</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">12</span>),(<span class="dv">4</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">12</span>),(<span class="dv">4</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">18</span>),(<span class="dv">5</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">18</span>),(<span class="dv">6</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">18</span>),(<span class="dv">5</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">24</span>),(<span class="dv">6</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">24</span>),(<span class="dv">7</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">24</span>),(<span class="dv">8</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">24</span>),(<span class="dv">6</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">30</span>),(<span class="dv">7</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">30</span>),(<span class="dv">8</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">30</span>),(<span class="dv">9</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">30</span>),(<span class="dv">10</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">30</span>),(<span class="dv">7</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">36</span>),(<span class="dv">8</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">36</span>),(<span class="dv">9</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">36</span>),(<span class="dv">10</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">36</span>),(<span class="dv">11</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">36</span>),(<span class="dv">12</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">36</span>)]}</span></code></pre></div>
+<p>Notice that our representation of finite probability distributions
+allows the same value to occur multiple times in the list of
+value/probability pairs. We can normalize distributions to get rid of
+multiple occurrences as follows. First, we write a function to compute
+the total probability of a value occurring in a given distribution (here
+we have to assume that it is a distribution over an <code>Eq</code>
+type!):</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="ot">prob ::</span> <span class="dt">Eq</span> a <span class="ot">=&gt;</span> <span class="dt">Dist</span> a <span class="ot">-&gt;</span> a <span class="ot">-&gt;</span> <span class="dt">Rational</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>prob xm x <span class="ot">=</span> <span class="fu">sum</span> [p <span class="op">|</span> (y,p) <span class="ot">&lt;-</span> dist xm, x <span class="op">==</span> y]</span></code></pre></div>
+<p>Then we normalize a distribution by first computing the list of
+values in its support, and then returning the probabilities of all those
+values:</p>
+<div class="sourceCode" id="cb34"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="ot">normalize ::</span> <span class="dt">Eq</span> a <span class="ot">=&gt;</span> <span class="dt">Dist</span> a <span class="ot">-&gt;</span> <span class="dt">Dist</span> a</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>normalize xm <span class="ot">=</span> <span class="dt">Dist</span> [(x,prob xm x) <span class="op">|</span> x <span class="ot">&lt;-</span> support xm]</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="ot">    support ::</span> <span class="dt">Eq</span> a <span class="ot">=&gt;</span> <span class="dt">Dist</span> a <span class="ot">-&gt;</span> [a]</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    support xm <span class="ot">=</span> nub [x <span class="op">|</span> (x,p) <span class="ot">&lt;-</span> dist xm, p <span class="op">&gt;</span> <span class="dv">0</span>]  <span class="co">-- &quot;nub&quot;, defined in Data.List, removes duplicates</span></span></code></pre></div>
+<p>Here is the normalized result of the experiment:</p>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> normalize experiment</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="dt">Dist</span> {dist <span class="ot">=</span> [(<span class="dv">2</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">6</span>),(<span class="dv">3</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">12</span>),(<span class="dv">4</span>,<span class="dv">5</span> <span class="op">%</span> <span class="dv">36</span>),(<span class="dv">5</span>,<span class="dv">7</span> <span class="op">%</span> <span class="dv">72</span>),(<span class="dv">6</span>,<span class="dv">47</span> <span class="op">%</span> <span class="dv">360</span>),(<span class="dv">7</span>,<span class="dv">37</span> <span class="op">%</span> <span class="dv">360</span>),(<span class="dv">8</span>,<span class="dv">37</span> <span class="op">%</span> <span class="dv">360</span>),(<span class="dv">9</span>,<span class="dv">11</span> <span class="op">%</span> <span class="dv">180</span>),(<span class="dv">10</span>,<span class="dv">11</span> <span class="op">%</span> <span class="dv">180</span>),(<span class="dv">11</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">36</span>),(<span class="dv">12</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">36</span>)]}</span></code></pre></div>
+<p>(We didn’t need to put any type annotations here, since the type
+<code>Dist Int</code> is automatically inferred from the types of
+<code>normalize</code> and <code>experiment</code>.)</p>
+<p>From looking at the normalized distribution, we see for example that
+2 is the most likely value to be returned from the experiment, with
+probability 1/6, while 11 and 12 are both equally least likely with
+probability 1/36. Note that these are the <em>exact</em> probabilities,
+not the result of any simulation!</p>
+<div class="mandatory">
+<p>Using the SelectMonad class, write a function that “flips a coin” by
+selecting a boolean value <code>True</code> or <code>False</code>.</p>
+<div class="sourceCode" id="cb36"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exercise 3a</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="ot">coin ::</span> <span class="dt">SelectMonad</span> m <span class="ot">=&gt;</span> m <span class="dt">Bool</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>coin <span class="ot">=</span> <span class="fu">undefined</span></span></code></pre></div>
+<p>Then use that to write a function that selects an arbitrary subset of
+elements of a list.</p>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exercise 3b</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="ot">subset ::</span> <span class="dt">SelectMonad</span> m <span class="ot">=&gt;</span> [a] <span class="ot">-&gt;</span> m [a]</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>subset <span class="ot">=</span> <span class="fu">undefined</span></span></code></pre></div>
+<p>(The elements of the subset may be listed in any order, and if the
+input list contains duplicates it is okay for the output list to contain
+duplicates as well.)</p>
+<p>You should see results roughly like the following (the first two
+results will probably be different):</p>
+<div class="sourceCode" id="cb38"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> subset [<span class="dv">1</span><span class="op">..</span><span class="dv">3</span>] </span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>[<span class="dv">3</span>]</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> subset [<span class="dv">1</span><span class="op">..</span><span class="dv">3</span>] </span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>[<span class="dv">1</span>,<span class="dv">3</span>]</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> subset [<span class="dv">1</span><span class="op">..</span><span class="dv">3</span>]<span class="ot"> ::</span> [[<span class="dt">Int</span>]]</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>[[],[<span class="dv">1</span>],[<span class="dv">2</span>],[<span class="dv">1</span>,<span class="dv">2</span>],[<span class="dv">3</span>],[<span class="dv">1</span>,<span class="dv">3</span>],[<span class="dv">2</span>,<span class="dv">3</span>],[<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>]]</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> normalize (subset [<span class="dv">1</span><span class="op">..</span><span class="dv">3</span>])</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a><span class="dt">Dist</span> {dist <span class="ot">=</span> [([],<span class="dv">1</span> <span class="op">%</span> <span class="dv">8</span>),([<span class="dv">1</span>],<span class="dv">1</span> <span class="op">%</span> <span class="dv">8</span>),([<span class="dv">2</span>],<span class="dv">1</span> <span class="op">%</span> <span class="dv">8</span>),([<span class="dv">1</span>,<span class="dv">2</span>],<span class="dv">1</span> <span class="op">%</span> <span class="dv">8</span>),([<span class="dv">3</span>],<span class="dv">1</span> <span class="op">%</span> <span class="dv">8</span>),([<span class="dv">1</span>,<span class="dv">3</span>],<span class="dv">1</span> <span class="op">%</span> <span class="dv">8</span>),([<span class="dv">2</span>,<span class="dv">3</span>],<span class="dv">1</span> <span class="op">%</span> <span class="dv">8</span>),([<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>],<span class="dv">1</span> <span class="op">%</span> <span class="dv">8</span>)]}</span></code></pre></div>
+</div>
+<div class="mandatory">
+<p>Write a function which takes a monadic computation of a boolean and
+runs it repeatedly, returning how many times it evaluates to
+<code>True</code>.</p>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exercise 3c</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="ot">simulate ::</span> <span class="dt">Monad</span> m <span class="ot">=&gt;</span> <span class="dt">Int</span> <span class="ot">-&gt;</span> m <span class="dt">Bool</span> <span class="ot">-&gt;</span> m <span class="dt">Int</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>simulate <span class="ot">=</span> <span class="fu">undefined</span></span></code></pre></div>
+<p>Note that the type of <code>simulate</code> indicates that it should
+work with an arbitrary monad, not just a selection monad.</p>
+<p>Here are some more precise requirements:</p>
+<ul>
+<li><code>simulate n bm</code> should run without error for any
+non-negative integer <code>n</code> (for <code>n &lt; 0</code> it can do
+anything)</li>
+<li>in the case of the monad <code>m = IO</code>,
+<code>simulate n bm</code> should run in time proportional to
+<code>n</code></li>
+<li>in the case of the monad <code>m = Dist</code>,
+<code>prob (simulate n bm) k</code> should give the exact probability
+that if the experiment <code>bm</code> is repeated <code>n</code> times,
+it will return <code>True</code> exactly <code>k</code> times.</li>
+</ul>
+<p>Examples:</p>
+<div class="sourceCode" id="cb40"><pre
+class="sourceCode hs"><code class="sourceCode haskell"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> simulate <span class="dv">100000</span> coin</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="dv">49932</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> simulate <span class="dv">10000</span> (subset [<span class="ch">&#39;a&#39;</span><span class="op">..</span><span class="ch">&#39;z&#39;</span>] <span class="op">&gt;&gt;=</span> \xs <span class="ot">-&gt;</span> <span class="fu">return</span> (<span class="fu">elem</span> <span class="ch">&#39;a&#39;</span> xs <span class="op">&amp;&amp;</span> <span class="fu">elem</span> <span class="ch">&#39;b&#39;</span> xs))</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="dv">2492</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> normalize (simulate <span class="dv">3</span> coin)</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="dt">Dist</span> {dist <span class="ot">=</span> [(<span class="dv">3</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">8</span>),(<span class="dv">2</span>,<span class="dv">3</span> <span class="op">%</span> <span class="dv">8</span>),(<span class="dv">1</span>,<span class="dv">3</span> <span class="op">%</span> <span class="dv">8</span>),(<span class="dv">0</span>,<span class="dv">1</span> <span class="op">%</span> <span class="dv">8</span>)]}<span class="op">&gt;</span></span></code></pre></div>
+</div>
+<h2 id="rémys-algorithm">Rémy’s algorithm</h2>
+<p><a
+href="https://fr.wikipedia.org/wiki/Algorithme_de_R%C3%A9my">Rémy’s
+algorithm</a> is an elegant iterative algorithm for generating random
+binary trees, where each binary tree of a given size is generated with
+the same probability. In other words, it is a <em>uniform generator</em>
+for binary trees with a given number of nodes/leaves.</p>
+<p>The algorithm for generating a binary tree with n nodes and n+1
+leaves can be described as follows:</p>
+<ul>
+<li><p>Begin by creating a single-leaf tree.</p></li>
+<li><p>Then perform n iterations of the following “growth” procedure on
+the current binary tree t:</p>
+<ul>
+<li>Pick a subtree u of t uniformly at random. (Note that a binary tree
+with n nodes has 2n+1 subtrees.)</li>
+<li>Flip a coin. If it lands heads, replace the subtree u by a tree that
+has u as its left child and a new leaf as its right child. If it lands
+tails do the opposite, replacing u by a tree that has u as its right
+child and a new leaf as its left child.</li>
+</ul></li>
+</ul>
+<p>Here is a little animation of running Rémy’s algorithm to generate a
+random binary tree with 50 leaves (followed by running the algorithm in
+reverse to deconstruct the tree):</p>
+<figure>
+<img src="tree50.gif" alt="remy 50" />
+<figcaption aria-hidden="true">remy 50</figcaption>
+</figure>
+<p>Observe that as we grow new leaves, we also label them in the order
+of creation.</p>
+<div class="optional">
+<p>Implement Rémy’s algorithm as a function</p>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Exercise 3d (optional)</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="ot">genTree ::</span> <span class="dt">SelectMonad</span> m <span class="ot">=&gt;</span> [a] <span class="ot">-&gt;</span> m (<span class="dt">Bin</span> a)</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>genTree <span class="ot">=</span> <span class="fu">undefined</span></span></code></pre></div>
+<p>that generates a binary tree with a given list of leaf labels.</p>
+<p>More precise requirements:</p>
+<ul>
+<li><code>genTree xs</code> should run without error for any non-empty
+list <code>xs :: [a]</code> (the behavior on the empty list is
+undefined)</li>
+<li>in the case of the monad <code>m = IO</code>,
+<code>genTree xs</code> should return a binary tree whose canopy of
+leaves is a permutation of <code>xs</code>, in time at worst quadratic
+in the length of <code>xs</code></li>
+<li>in the case of the monad <code>m = []</code>,
+<code>genTree xs :: [Bin a]</code> should compute the list of all
+possible binary trees whose canopy is a permutation of <code>xs</code>,
+without duplicates</li>
+<li>in the case of the monad <code>m = Dist</code>,
+<code>genTree xs :: Dist (Bin a)</code> should give the uniform
+distribution on all possible binary trees whose canopy is a permutation
+of <code>xs</code>.</li>
+</ul>
+<p>Examples:</p>
+<pre><code>&gt; genTree [1,2] :: [Bin Int]
+[B (L 1) (L 2),B (L 2) (L 1)]
+&gt; normalize (genTree [1..3])
+Dist {dist = [(B (L 1) (B (L 2) (L 3)),1 % 12),(B (B (L 2) (L 3)) (L 1),1 % 12),(B (B (L 1) (L 2)) (L 3),1 % 12),(B (B (L 2) (L 1)) (L 3),1 % 12),(B (L 2) (B (L 1) (L 3)),1 % 12),(B (L 2) (B (L 3) (L 1)),1 % 12),(B (L 1) (B (L 3) (L 2)),1 % 12),(B (B (L 3) (L 2)) (L 1),1 % 12),(B (B (L 1) (L 3)) (L 2),1 % 12),(B (B (L 3) (L 1)) (L 2),1 % 12),(B (L 3) (B (L 1) (L 2)),1 % 12),(B (L 3) (B (L 2) (L 1)),1 % 12)]}
+&gt; prob (genTree [1..4]) (B (L 3) (B (B (L 1) (L 4)) (L 2)))
+1 % 120
+&gt; prob (genTree [1..4]) (B (B (L 4) (L 1)) (B (L 2) (L 3)))
+1 % 120
+&gt; genTree [1..50]
+B (B (B (B (L 41) (L 43)) (B (B (L 46) (L 38)) (L 39))) (B (B (B (L 1) (L 29)) (B (L 36) (L 21))) (B (B (L 22) (L 47)) (B (L 9) (B (B (L 34) (L 48)) (B (B (B (B (L 13) (L 14)) (L 16)) (L 37)) (B (L 11) (B (B (L 6) (L 44)) (B (L 8) (B (B (B (L 49) (B (L 45) (B (B (L 4) (B (L 28) (B (B (L 24) (B (B (L 23) (L 12)) (B (B (L 2) (B (L 18) (L 19))) (B (L 33) (L 3))))) (L 7)))) (B (L 26) (B (L 40) (B (B (B (L 15) (L 32)) (L 31)) (L 27))))))) (L 5)) (L 35))))))))))) (B (B (B (L 25) (B (B (B (L 42) (L 50)) (L 20)) (L 10))) (L 30)) (L 17))</code></pre>
+</div>
+</body>
+</html>

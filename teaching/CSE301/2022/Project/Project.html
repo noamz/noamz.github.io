@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title></title>
+  <style type="text/css">code{white-space: pre;}</style>
+  <style type="text/css">
+div.sourceCode { overflow-x: auto; }
+table.sourceCode, tr.sourceCode, td.lineNumbers, td.sourceCode {
+  margin: 0; padding: 0; vertical-align: baseline; border: none; }
+table.sourceCode { width: 100%; line-height: 100%; }
+td.lineNumbers { text-align: right; padding-right: 4px; padding-left: 4px; color: #aaaaaa; border-right: 1px solid #aaaaaa; }
+td.sourceCode { padding-left: 5px; }
+code > span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code > span.dt { color: #902000; } /* DataType */
+code > span.dv { color: #40a070; } /* DecVal */
+code > span.bn { color: #40a070; } /* BaseN */
+code > span.fl { color: #40a070; } /* Float */
+code > span.ch { color: #4070a0; } /* Char */
+code > span.st { color: #4070a0; } /* String */
+code > span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code > span.ot { color: #007020; } /* Other */
+code > span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code > span.fu { color: #06287e; } /* Function */
+code > span.er { color: #ff0000; font-weight: bold; } /* Error */
+code > span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+code > span.cn { color: #880000; } /* Constant */
+code > span.sc { color: #4070a0; } /* SpecialChar */
+code > span.vs { color: #4070a0; } /* VerbatimString */
+code > span.ss { color: #bb6688; } /* SpecialString */
+code > span.im { } /* Import */
+code > span.va { color: #19177c; } /* Variable */
+code > span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code > span.op { color: #666666; } /* Operator */
+code > span.bu { } /* BuiltIn */
+code > span.ex { } /* Extension */
+code > span.pp { color: #bc7a00; } /* Preprocessor */
+code > span.at { color: #7d9029; } /* Attribute */
+code > span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code > span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code > span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code > span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+  </style>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML-full" type="text/javascript"></script>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<p><a href="https://www.lix.polytechnique.fr/Labo/Noam.ZEILBERGER/teaching/CSE301/">CSE301</a></p>
+<h1 id="mini-project-an-interpreter-for-untyped-lambda-calculus">Mini-Project: an interpreter for untyped lambda calculus</h1>
+<h1 id="contents">Contents</h1>
+<ul>
+<li><a href="#quick">Quick summary</a></li>
+<li><a href="#expectations">Expectations and assessment</a></li>
+<li><a href="#background">Background and starter code</a></li>
+<li><a href="#modules">Description of provided modules</a>
+<ul>
+<li><a href="#Expr">Expr</a></li>
+<li><a href="#PrettyExpr">PrettyExpr</a></li>
+<li><a href="#Cmd">Cmd</a></li>
+<li><a href="#Parser">Parser</a></li>
+<li><a href="#Subst">Subst</a></li>
+<li><a href="#Eval">Eval</a></li>
+<li><a href="#MyLambda">MyLambda</a></li>
+</ul></li>
+<li><a href="#extensions">Possible extensions</a></li>
+</ul>
+<p><a name="quick"></a></p>
+<h1 id="quick-summary">Quick summary</h1>
+<p>The goal of this project is to write an interpreter for untyped lambda calculus in Haskell. By the end, you should have a stand-alone program that allows the user to define closed lambda expressions, and to evaluate such expressions to beta-normal form. For example, a user session might look something like this:</p>
+<pre><code>$ ./MyLambda
+&gt; zero = \f.\x.x
+&gt; one = \f.\x.f x
+&gt; succ = \n.\f.\x.f (n f x)
+&gt; two = suc one
+Variable not in scope: suc
+&gt; two = succ one
+&gt; two
+\f.\x.f (f x)
+&gt; three = succ two
+&gt; 
+&gt; add = \m.\n.m succ n
+&gt; mul = \m.\n.m (add n) zero
+&gt; exp = \m.\n.n (mul m) one
+&gt; add two three
+\f.\x.f (f (f (f (f x))))
+&gt; mul two three
+\f.\x.f (f (f (f (f (f x)))))
+&gt; exp two three
+\f.\x.f (f (f (f (f (f (f (f x)))))))
+&gt; :quit
+Goodbye.</code></pre>
+<p>You might notice that the interface looks a bit like the GHC interpreter, taking the form of a <a href="https://en.wikipedia.org/wiki/Read%E2%80%93eval%E2%80%93print_loop">read-eval-print loop</a> (or &quot;REPL&quot;) — but here we aren't evaluating Haskell expressions in GHC, rather we are evaluating lambda expressions in (y)our own interpreter!</p>
+<p>There is some code already provided to get you started, as well as suggestions for how to go about writing a working interpreter. Once you've implemented the basic functionality of the interpreter, you can also implement any optional extensions that you like, keeping in mind that the most important criteria for this project are <em>correctness</em> and <em>completeness</em> of the basic functionality.</p>
+<p><a name="expectations"></a></p>
+<h1 id="expectations-and-assessment">Expectations and assessment</h1>
+<h2 id="teamwork-deadlines-and-short-presentation">Teamwork, deadlines, and short presentation</h2>
+<p>For this project, you may work either individually or in teams of 2-3 people. As soon as you have decided how you would like to work on the project, please send me an <a href="mailto:noam.zeilberger@polytechnique.edu">email</a>, cc'ing your project partners if any (only one person from the team needs to send the email). Please do this by the end of the day on <strong>Wednesday, 19 October</strong>.</p>
+<p>The deadline for completing the mini-project is <strong>Monday, 7 November at 12h00</strong>, with submission via Moodle.</p>
+<p>Each team will also be expected to give a short (~10-15 minute) oral presentation about your experience writing the interpreter, explaining the design choices that you made, and how you ensured completeness and correctness. We will try to schedule the presentations for the week of 7-11 November.</p>
+<h2 id="assessment">Assessment</h2>
+<p>The main criterion used for grading your project will be that it is <em>correct</em> and <em>complete</em>, in the sense that it implements all of the required features of the interpreter with their intended semantics, with no bugs on corner cases. Secondary criteria include implementation of optional extensions, modularity, style, and performance (but, again, correctness is much more important than performance for this project, so you should not engage in over-optimization of your code).</p>
+<p>Finally, a small component of the grade will be based on your presentation.</p>
+<p>It goes without saying that all team members are expected to contribute to both the code and the presentation, and barring exceptional circumstances, all members of a team will receive the same grade.</p>
+<p><a name="background"></a></p>
+<h1 id="background-and-starter-code">Background and starter code</h1>
+<h2 id="untyped-lambda-calculus">Untyped lambda calculus</h2>
+<p>Since this mini-project is all about implementing the untyped lambda calculus (although thankfully in a <em>typed</em> functional language!), you may want to review what we covered in class, including slides 7-21 of the <a href="../Slides/LambdaSlides.pdf">lambda calculus lecture</a> and slides 9-12 of the <a href="../Slides/LazySlides.pdf">laziness lecture</a>, as well as Section 2 of Peter Selinger's <a href="https://arxiv.org/pdf/0804.3434.pdf">Lecture Notes on the Lambda Calculus</a>. The <a href="https://en.wikipedia.org/wiki/Lambda_calculus">Wikipedia page</a> on lambda calculus is not bad for looking up definitions.</p>
+<p>If you feel uncertain about any lambda calculus concepts, don't hesitate to ask a question.</p>
+<h2 id="starter-code">Starter code</h2>
+<p>The file <a href="Project.zip" class="uri">Project.zip</a> contains a few Haskell files to get you started, some of which are already fully defined and some of which are for you to implement:</p>
+<ul>
+<li><code>Expr.hs</code>: representation of lambda expressions and alpha-equivalence</li>
+<li><code>PrettyExpr.hs</code>: basic pretty-printing of lambda expressions</li>
+<li><code>Cmd.hs</code>: representation of commands for the interpreter</li>
+<li><code>Parser.hs</code>: monadic parsing of expressions and commands (already functional, but which you can adapt)</li>
+<li><code>Subst.hs</code>: substitution (for you to implement)</li>
+<li><code>Eval.hs</code>: evaluation (for you to implement)</li>
+<li><code>MyLambda.hs</code>: the top-level REPL for the interpreter (a primitive version, for you to adapt)</li>
+</ul>
+<p>These are explained in more detail below. You are free to modify any of the starter files, even the ones not labelled &quot;for you to implement&quot; or &quot;to adapt&quot;, as long as you document your changes. You may also eventually want to define additional modules in other files — again, please document your code clearly.</p>
+<p><a name="modules"></a></p>
+<h1 id="description-of-provided-modules">Description of provided modules</h1>
+<hr>
+<p><a name="Expr"></a></p>
+<h2 id="expr">Expr</h2>
+<p>This module begins...</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">module</span> <span class="dt">Expr</span> <span class="kw">where</span></code></pre></div>
+<p>...by defining a simple data type of lambda expressions:</p>
+<pre><code>type Var = String
+data LExp = V Var | A LExp LExp | L Var LExp
+  deriving (Show,Read)</code></pre>
+<p>where the constructors respectively build <code>V</code>ariables, <code>A</code>applications, and <code>L</code>ambda abstractions.</p>
+<p>Note that we choose to represent variables naively as strings (although there are many other possibilities that are often used in practice, such as <a href="https://en.wikipedia.org/wiki/De_Bruijn_index">De Bruijn indices</a>). For convenience, we derive instances of both Show and Read, which automatically provides us not only with a function</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">show<span class="ot"> ::</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> <span class="dt">String</span></code></pre></div>
+<p>printing the internal representation of a lambda expression as a string, but also its (partial) inverse function</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">read<span class="ot"> ::</span> <span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">LExp</span></code></pre></div>
+<p>which tries to parse a string as the internal representation of a lambda expression. In particular, we will use the automatically derived <code>read</code> function in our first version of the interpreter.</p>
+<p>It is at times useful to classify lambda expressions by their outermost constructor, so the Expr module defines some helper functions for that:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">isVar, isApp,<span class="ot"> isLam ::</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> <span class="dt">Bool</span>
+isVar (<span class="dt">V</span> _)   <span class="fu">=</span> <span class="dt">True</span>
+isVar _       <span class="fu">=</span> <span class="dt">False</span>
+isApp (<span class="dt">A</span> _ _) <span class="fu">=</span> <span class="dt">True</span>
+isApp _       <span class="fu">=</span> <span class="dt">False</span>
+isLam (<span class="dt">L</span> _ _) <span class="fu">=</span> <span class="dt">True</span>
+isLam _       <span class="fu">=</span> <span class="dt">False</span></code></pre></div>
+<p>More interestingly, the module provides a function for computing the free variables in a lambda expression:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="ot">free ::</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> [<span class="dt">Var</span>]
+free (<span class="dt">V</span> x)     <span class="fu">=</span> [x]
+free (<span class="dt">A</span> t1 t2) <span class="fu">=</span> free t1 <span class="ot">`union`</span> free t2
+free (<span class="dt">L</span> x t1)  <span class="fu">=</span> free t1 \\ [x]</code></pre></div>
+<p>Finally, the Expr module defines functions to perform renaming of variables and to test for alpha-equivalence, using the latter to define an Eq instance for lambda expressions.</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="co">-- apply a variable renaming</span>
+<span class="ot">rename ::</span> (<span class="dt">Var</span> <span class="ot">-&gt;</span> <span class="dt">Var</span>) <span class="ot">-&gt;</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> <span class="dt">LExp</span>
+rename f (<span class="dt">V</span> x)     <span class="fu">=</span> <span class="dt">V</span> (f x)
+rename f (<span class="dt">A</span> t1 t2) <span class="fu">=</span> <span class="dt">A</span> (rename f t1) (rename f t2)
+rename f (<span class="dt">L</span> x t1)  <span class="fu">=</span> <span class="dt">L</span> (f x) (rename f t1)
+
+<span class="co">-- apply a variable swapping</span>
+<span class="ot">swapname ::</span> (<span class="dt">Var</span>,<span class="dt">Var</span>) <span class="ot">-&gt;</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> <span class="dt">LExp</span>
+swapname (x,y) <span class="fu">=</span> rename (\z <span class="ot">-&gt;</span> <span class="kw">if</span> z <span class="fu">==</span> x <span class="kw">then</span> y <span class="kw">else</span> <span class="kw">if</span> z <span class="fu">==</span> y <span class="kw">then</span> x <span class="kw">else</span> z)
+
+<span class="co">-- test for alpha-equivalence</span>
+<span class="ot">alphaEq ::</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> <span class="dt">Bool</span>
+alphaEq (<span class="dt">V</span> x1)    (<span class="dt">V</span> x2)    <span class="fu">=</span> x1 <span class="fu">==</span> x2
+alphaEq (<span class="dt">A</span> t1 u1) (<span class="dt">A</span> t2 u2) <span class="fu">=</span> alphaEq t1 t2 <span class="fu">&amp;&amp;</span> alphaEq u1 u2
+alphaEq (<span class="dt">L</span> x1 t1) (<span class="dt">L</span> x2 t2) <span class="fu">=</span> alphaEq t1 (swapname (x2,x1) t2)
+alphaEq _         _         <span class="fu">=</span> <span class="dt">False</span>
+
+<span class="co">-- equality of lambda expressions is given by alpha-equivalence</span>
+<span class="kw">instance</span> <span class="dt">Eq</span> <span class="dt">LExp</span> <span class="kw">where</span>
+  t1 <span class="fu">==</span> t2 <span class="fu">=</span> alphaEq t1 t2</code></pre></div>
+<hr>
+<p><a name="PrettyExpr"></a></p>
+<h2 id="prettyexpr">PrettyExpr</h2>
+<p>This module exports two functions...</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">module</span> <span class="dt">PrettyExpr</span> (prettyLExp, printLExp) <span class="kw">where</span></code></pre></div>
+<p>with the following types:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="ot">prettyLExp ::</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> <span class="dt">String</span>
+<span class="ot">printLExp ::</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> <span class="dt">IO</span> ()</code></pre></div>
+<p>The function <code>prettyLExp</code> turns the internal representation of a lambda expression into a string following standard conventions, trying to minimize the number of parentheses. The function <code>printLExp</code> prints a lambda expression to the screen in this format followed by a newline, and is defined by</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">printLExp <span class="fu">=</span> putStrLn <span class="fu">.</span> prettyLExp</code></pre></div>
+<p>For example, the Haskell program</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">printLExp (<span class="dt">L</span><span class="st">&quot;f&quot;</span> (<span class="dt">L</span><span class="st">&quot;x&quot;</span> (<span class="dt">L</span><span class="st">&quot;y&quot;</span> (<span class="dt">A</span> (<span class="dt">A</span> (<span class="dt">V</span><span class="st">&quot;f&quot;</span>) (<span class="dt">V</span><span class="st">&quot;y&quot;</span>)) (<span class="dt">V</span><span class="st">&quot;x&quot;</span>)))))</code></pre></div>
+<p>prints the output</p>
+<pre><code>\f.\x.\y.f y x</code></pre>
+<hr>
+<p><a name="Cmd"></a></p>
+<h2 id="cmd">Cmd</h2>
+<p>This module is short, merely introducing a data type of interpreter commands:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">module</span> <span class="dt">Cmd</span> <span class="kw">where</span>
+
+<span class="kw">import </span><span class="dt">Expr</span>
+
+<span class="kw">data</span> <span class="dt">Cmd</span> <span class="fu">=</span> <span class="dt">Eval</span> <span class="dt">LExp</span> <span class="fu">|</span> <span class="dt">Let</span> <span class="dt">Var</span> <span class="dt">LExp</span> <span class="fu">|</span> <span class="dt">Noop</span> <span class="fu">|</span> <span class="dt">Quit</span>
+  <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Read</span>)</code></pre></div>
+<p>The intended semantics of commands are as follows:</p>
+<ul>
+<li><code>Eval e</code>: evaluate the expression e to beta-normal form, and print the result.</li>
+<li><code>Let x e</code>: define x by the expression e (without printing anything); the variable x can then be used to refer to e in the rest of the interaction with the interpreter (unless it is shadowed by another <code>Let x e'</code> command).</li>
+<li><code>Noop</code>: don't do anything (a.k.a., a &quot;no-op&quot;).</li>
+<li><code>Quit</code>: quit the interpreter.</li>
+</ul>
+<p>It is up to you to implement this intended semantics in your interpreter! (In the file MyLambda.hs, described below.)</p>
+<hr>
+<p><a name="Parser"></a></p>
+<h2 id="parser-already-functional-but-which-you-can-adapt">Parser <span style="color:purple">(already functional, but which you can adapt)</span></h2>
+<p>This module implements parsing of expressions and commands, based on the technique of <em>monadic parsing</em>. It begins by defining the following type of parsers for values of an arbitrary type:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">newtype</span> <span class="dt">Parser</span> a <span class="fu">=</span> <span class="dt">Parser</span> {<span class="ot"> runParser ::</span> <span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">Maybe</span> (a,<span class="dt">String</span>) }</code></pre></div>
+<p>The idea is that a value of type <code>Parser a</code> is something that takes a string as input, and tries to parse a prefix of the input as a value of type a. If it succeeds, it returns <code>Just</code> a value of type <code>(a,String)</code>, and otherwise it returns <code>Nothing</code>.</p>
+<p>Or in other words, adapting a poem by Graham Hutton,</p>
+<blockquote>
+<p>A parser for things</p>
+</blockquote>
+<blockquote>
+<p>Is a function from strings</p>
+</blockquote>
+<blockquote>
+<p>To maybe a pair</p>
+</blockquote>
+<blockquote>
+<p>Of a thing and a string!</p>
+</blockquote>
+<p>This module exports a pair of parsers</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="ot">parseLExp ::</span> <span class="dt">Parser</span> <span class="dt">LExp</span>
+<span class="ot">parseCmd ::</span> <span class="dt">Parser</span> <span class="dt">Cmd</span></code></pre></div>
+<p>which you can invoke by calling <code>runParser</code>. To understand <em>how</em> these work, in addition to reading through the code and comments, you can read Chapter 13 of Hutton's <em>Programming in Haskell</em>, 2nd edition (available in the BCX library), or watch the video Hutton produced for Computerphile <a href="https://www.youtube.com/watch?v=dDtZLm7HIJs">on functional parsing</a>.</p>
+<p>Although the parser is already functional, you may want to eventually adapt it to implement syntactic extensions to the interpreter.</p>
+<hr>
+<p><a name="Subst"></a></p>
+<h2 id="subst-for-you-to-implement">Subst <span style="color:blue">(for you to implement)</span></h2>
+<p>It is suggested that you complete this module to export (at least) one function</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">module</span> <span class="dt">Subst</span> (subst) <span class="kw">where</span></code></pre></div>
+<p>of the following type:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="ot">subst ::</span> (<span class="dt">LExp</span>,<span class="dt">Var</span>) <span class="ot">-&gt;</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> <span class="dt">LExp</span></code></pre></div>
+<p>meeting the following specification: <code>subst (d,x) e</code> should compute the expression <span class="math inline">\(e[d/x]\)</span> given by the <strong>capture-avoiding substitution</strong> of <span class="math inline">\(d\)</span> for the variable <span class="math inline">\(x\)</span> in <span class="math inline">\(e\)</span>.</p>
+<p>The formal definition of capture-avoiding substitution <span class="math inline">\(e[d/x]\)</span> may be found on p.16 of Selinger's notes, and is copied below (in slightly different notation):</p>
+<p><span class="math display">\[\begin{align*}
+x[d/x] &amp;= d \\
+y[d/x] &amp;= y &amp; \text{if }x\ne y \\
+(e_1\ e_2)[d/x] &amp;= (e_1[d/x])\ (e_2[d/x]) \\
+(\lambda x.e&#39;)[d/x] &amp;= \lambda x.e&#39;  \\
+(\lambda y.e&#39;)[d/x] &amp;= \lambda y.(e&#39;[d/x]) &amp; \text{if }x\ne y\text{ and }y\notin free(d) \\
+(\lambda y.e&#39;)[d/x] &amp;= \lambda z.(e&#39;\{z/y\}[d/x]) &amp; \text{if }x\ne y\text{ and }y\in free(d)\text{ and }z\text{ fresh}
+\end{align*} \]</span></p>
+<p>The definition of <span class="math inline">\(e[d/x]\)</span> looks a bit complicated because there are several cases we need to consider, depending on the form of the expression <span class="math inline">\(e\)</span> being substituted into. In particular, if <span class="math inline">\(e\)</span> is a lambda abstraction, there are three cases to consider:</p>
+<ol type="1">
+<li><span class="math inline">\(e = \lambda x.e&#39;\)</span> is a lambda abstraction binding the variable <span class="math inline">\(x\)</span>: in this case, the variable <span class="math inline">\(x\)</span> is &quot;shadowed&quot; by the abstraction, and we return the abstraction unchanged. As an example of this case, we have that <span class="math inline">\((x(\lambda xy.x))[d/x] = d(\lambda xy.x)\)</span>, and not <span class="math inline">\(d(\lambda xy.d)\)</span>.</li>
+<li><span class="math inline">\(e = \lambda y.e&#39;\)</span> is a lambda abstraction binding a distinct variable <span class="math inline">\(y\)</span> that is not in the free variables of <span class="math inline">\(d\)</span>: then we can safely substitute into the body of the abstraction and abstract the result. As an example of this case, we have that <span class="math inline">\((\lambda y.x\ y)[(\lambda a.a)/x] = \lambda y.(\lambda a.a)\ y\)</span>.</li>
+<li><span class="math inline">\(e = \lambda y.e&#39;\)</span> is a lambda abstraction binding a distinct variable <span class="math inline">\(y\)</span> that <em>is</em> free in <span class="math inline">\(d\)</span>: here is where we have to avoid &quot;capturing&quot; the free variable of <span class="math inline">\(d\)</span>, which we achieve by alpha-converting the lambda abstraction to use a fresh variable <span class="math inline">\(z\)</span> (the notation <span class="math inline">\(e&#39;\{z/y\}\)</span> means &quot;swap <span class="math inline">\(z\)</span> for <span class="math inline">\(y\)</span> in <span class="math inline">\(e&#39;\)</span>&quot;). As an example of this case, we have that <span class="math inline">\((\lambda y.x\ y)[(\lambda a.y\ a)/x] = \lambda z.(\lambda a.y\ a)\ z\)</span> (which has one free variable <span class="math inline">\(y\)</span>), and not <span class="math inline">\(\lambda y.(\lambda a.y\ a)\ y\)</span> (which has no free variables).</li>
+</ol>
+<p>To complete the function,</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">subst (d,x) e <span class="fu">=</span> undefined</code></pre></div>
+<p>you basically have to translate the formal definition of capture-avoiding substitution given above into Haskell code. It's very easy to make a bug, so do it carefully!</p>
+<p>You also have to decide how to compute the &quot;fresh&quot; variable <span class="math inline">\(z\)</span> used in the definition of <span class="math inline">\((\lambda y.e&#39;)[d/x]\)</span> in the case that <span class="math inline">\(x\ne y\)</span> and <span class="math inline">\(y\)</span> is in the free variables of <span class="math inline">\(d\)</span>. Since we are representing variables as strings, one possible approach would be to collect the names of all the free variables of <span class="math inline">\(e&#39;\)</span> and <span class="math inline">\(d\)</span> together with the variable <span class="math inline">\(x\)</span>, and define a new string that comes lexicographically later than all of them (e.g., by choosing the maximum and adding a prime symbol <code>'</code>). An alternative approach would be to name variables using a counter that is incremented every time you create a fresh variable — you are free to try this, but note that since you are implementing this in Haskell you will have to modify the type of <code>subst</code> to allow it to use side-effects (e.g., by using the State monad <code>subst :: (LExp,Var) -&gt; LExp -&gt; State Int LExp</code>).</p>
+<hr>
+<p><a name="Eval"></a></p>
+<h2 id="eval-for-you-to-implement">Eval <span style="color:blue">(for you to implement)</span></h2>
+<p>It is suggested that you complete this module to export (at least) one function</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">module</span> <span class="dt">Eval</span> (normalize) <span class="kw">where</span></code></pre></div>
+<p>of the following type:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="ot">normalize ::</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> <span class="dt">LExp</span></code></pre></div>
+<p>meeting the following specification: <code>normalize e</code> should compute the <strong>beta-normal form</strong> of the expression <span class="math inline">\(e\)</span>, if one exists, and otherwise it is allowed to not terminate.</p>
+<p>Recall that an expression is in beta-normal form if it has no sub-expressions of the form <span class="math inline">\((\lambda x.e)(d)\)</span>. So to normalize an expression, we can pick a sub-expression of the form <span class="math inline">\((\lambda x.e)(d)\)</span>, perform a beta-reduction to replace it by the capture-avoiding substitution <span class="math inline">\(e[d/x]\)</span>, and repeat the process.</p>
+<p>Given an expression, there are many ways one could go about trying to compute its beta-normal form, but one strategy that is guaranteed to always find the beta-normal form if it exists is called <strong>leftmost outermost</strong> (a.k.a. <em>normal order</em>) reduction: locate the beta-redex <span class="math inline">\((\lambda x.e)(d)\)</span> that is furthest to the left and closest to the root of the expression, perform a beta-reduction</p>
+<p><span class="math display">\[ (\lambda x.e)(d) \to_\beta e[d/x] \]</span></p>
+<p>using capture-avoiding substitution, and repeat the process until there are no more beta-redices in the expression (or no more stars in the universe, whichever comes first).</p>
+<p>What follows is a suggested way of implementing <code>normalize</code> to perform leftmost outermost reduction, with a template that is already provided in Eval.hs, although you are free to implement it any way you want. The suggested approach is based on the so-called <a href="https://en.wikipedia.org/wiki/Zipper_(data_structure)">&quot;zipper&quot;</a> technique in functional programming, which was also illustrated in the <a href="https://moodle.polytechnique.fr/pluginfile.php/517053/mod_resource/content/2/Lab5Sols.hs">solution set for Lab 5</a>, in the third and final approach to writing the Rémy generator (see <code>genTree_zipper</code> and preceding code).</p>
+<p>To begin, we define a data type of <em>one-hole contexts</em> for lambda expressions:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">data</span> <span class="dt">LExpCxt</span> <span class="fu">=</span> <span class="dt">Hole</span> <span class="fu">|</span> <span class="dt">A&#39;1</span> <span class="dt">LExpCxt</span> <span class="dt">LExp</span> <span class="fu">|</span> <span class="dt">A&#39;2</span> <span class="dt">LExp</span> <span class="dt">LExpCxt</span> <span class="fu">|</span> <span class="dt">L&#39;</span> <span class="dt">Var</span> <span class="dt">LExpCxt</span>
+  <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Eq</span>)</code></pre></div>
+<p>The idea is that a one-hole context describes a lambda-expression with a &quot;hole&quot; into which one can plug another lambda-expression, as we will see further below. Formally, the operation of plugging a one-hole context with an expression is defined as follows:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="ot">plug ::</span> <span class="dt">LExpCxt</span> <span class="ot">-&gt;</span> <span class="dt">LExp</span> <span class="ot">-&gt;</span> <span class="dt">LExp</span>
+plug <span class="dt">Hole</span>       d <span class="fu">=</span> d
+plug (<span class="dt">A&#39;1</span> c e2) d <span class="fu">=</span> plug c (<span class="dt">A</span> d e2)
+plug (<span class="dt">A&#39;2</span> e1 c) d <span class="fu">=</span> plug c (<span class="dt">A</span> e1 d)
+plug (<span class="dt">L&#39;</span> x c)   d <span class="fu">=</span> plug c (<span class="dt">L</span> x d)</code></pre></div>
+<p>Now, the idea is that we can represent a &quot;pointer&quot; to a sub-expression of an expression e as a pair (c,d) of a one-hole context c and an expression d such that <code>e = plug c d</code>. For example, consider the lambda expression <span class="math inline">\(e = \lambda x.x\ y\)</span>, which has four sub-expressions:</p>
+<ol type="1">
+<li><span class="math inline">\(\lambda x.x\ y\)</span></li>
+<li><span class="math inline">\(x\ y\)</span></li>
+<li><span class="math inline">\(x\)</span></li>
+<li><span class="math inline">\(y\)</span></li>
+</ol>
+<p>Now let's place the sub-expressions in brackets and include the surrounding context:</p>
+<ol type="1">
+<li><span class="math inline">\([\lambda x.x\ y]\)</span></li>
+<li><span class="math inline">\(\lambda x.[x\ y]\)</span></li>
+<li><span class="math inline">\(\lambda x.[x]\ y\)</span></li>
+<li><span class="math inline">\(\lambda x.x\ [y]\)</span></li>
+</ol>
+<p>Finally, let's split up the sub-expression and its surrounding one-hole context into a pair, using brackets <span class="math inline">\([]\)</span> to indicate the hole:</p>
+<ol type="1">
+<li><span class="math inline">\(([], \lambda x.x\ y)\)</span></li>
+<li><span class="math inline">\((\lambda x.[],x\ y)\)</span></li>
+<li><span class="math inline">\((\lambda x.[]\ y,x)\)</span></li>
+<li><span class="math inline">\((\lambda x.x\ [],y)\)</span></li>
+</ol>
+<p>These pairs can in a sense be seen as pointers to the corresponding sub-expressions.</p>
+<p>In Haskell, we introduce the following type of pointers (a.k.a. &quot;zippers&quot;):</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">type</span> <span class="dt">LExpPtr</span> <span class="fu">=</span> (<span class="dt">LExpCxt</span>,<span class="dt">LExp</span>)</code></pre></div>
+<p>For instance, the examples above correspond to the following values of type <code>LExpPtr</code>:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">ptr1 <span class="fu">=</span> (<span class="dt">Hole</span>, <span class="dt">L</span> x (<span class="dt">A</span> (<span class="dt">V</span> x) (<span class="dt">V</span> y)))
+ptr2 <span class="fu">=</span> (<span class="dt">L&#39;</span> x <span class="dt">Hole</span>, <span class="dt">A</span> (<span class="dt">V</span> x) (<span class="dt">V</span> y))
+ptr3 <span class="fu">=</span> (<span class="dt">A&#39;1</span> (<span class="dt">L&#39;</span> x <span class="dt">Hole</span>) (<span class="dt">V</span> y), <span class="dt">V</span> x)
+ptr4 <span class="fu">=</span> (<span class="dt">A&#39;2</span> (<span class="dt">V</span> x) (<span class="dt">L&#39;</span> x <span class="dt">Hole</span>), <span class="dt">V</span> y)</code></pre></div>
+<p>(Observe that the one-hole contexts are represented &quot;inside-out&quot;, describing a path from the sub-expression to the root.)</p>
+<p>With that by way of background, here is a suggested path to completing <code>normalize</code>:</p>
+<ol type="1">
+<li><p>Write a function <code>subexp :: LExp -&gt; [LExpPtr]</code> that generates pointers to all subexpressions of a given expression, in a left-to-right, preorder traversal. Under Haskell's lazy semantics, <code>subexp e</code> may be seen as a computation that non-deterministically focuses on a subexpression of e, trying the leftmost outermost subexpressions first. <em>Hint: You can have a look at the function <code>subtree :: Bin a -&gt; [BinFoc a]</code> in the Lab 5 solution set, which does the analogous thing for binary trees by generating pointers to subtrees in a left-to-right preorder traversal.</em></p></li>
+<li><p>Use <code>subexp</code> to write a function <code>redex :: LExp -&gt; [LExpPtr]</code> that generates pointers to all beta-redices in a given expression, starting with the leftmost outermost redices.</p></li>
+<li><p>Use <code>redex</code> to write a function <code>stepBeta :: LExp -&gt; [LExp]</code> that non-deterministically performs a beta-reduction on the input expression, trying the leftmost outermost beta-reductions first.</p></li>
+<li><p>Use <code>stepBeta</code> to write <code>normalize</code> by repeatedly performing leftmost outermost beta-reductions until you reach a normal form (or the universe collapses).</p></li>
+</ol>
+<hr>
+<p><a name="MyLambda"></a></p>
+<h2 id="mylambda-a-primitive-version-for-you-to-adapt">MyLambda <span style="color:purple">(a primitive version, for you to adapt)</span></h2>
+<p>This file implements the top-level interface to the interpreter. You can compile it by running (for example)</p>
+<pre><code>$ ghc -O2 MyLambda</code></pre>
+<p>to build an executable called MyLambda.</p>
+<p>Assuming that you have implemented <code>subst</code> and <code>normalize</code> correctly, then this version of MyLambda will already be a working interpreter, except that the input and output use the internal representation of lambda expressions and commands, rather than a human-friendly syntax. For example, a user session might look something like this:</p>
+<pre><code>$ ./MyLambda
+&gt; Let &quot;zero&quot; (L&quot;f&quot; (L&quot;x&quot; (V&quot;x&quot;)))
+&gt; Let &quot;id&quot; (L&quot;x&quot; (V&quot;x&quot;))
+&gt; Eval (A (V&quot;id&quot;) (V&quot;zero&quot;))
+L &quot;f&quot; (L &quot;x&quot; (V &quot;x&quot;))
+&gt; Noop
+&gt; Quit
+Goodbye.</code></pre>
+<p>Your tasks are to do the following inside the code for <code>repl</code>:</p>
+<ol type="1">
+<li><p>Replace the call to <code>print u</code> by an appropriate invocation of the pretty-printer (module PrettyExpr), to produce output in a human-friendly format.</p></li>
+<li><p>Replace the call to <code>read line</code> by an appropriate invocation of the parser (module Parser), to read input in a human-friendly format, dealing appropriately with any parse errors.</p></li>
+</ol>
+<p>Once you've done that, and again assuming you've implemented <code>subst</code> and <code>normalize</code> correctly, you will have a fully functional interpreter! You should be able to reproduce the <a href="#quick">transcript above</a>, for example.</p>
+<p><a name="extensions"></a></p>
+<h1 id="possible-extensions">Possible extensions</h1>
+<p>Once you've implemented the basic functionality of the interpreter completely and correctly, there is scope for many possible extensions. Some suggestions are listed below — you can implement any number of these, or any other idea that you have.</p>
+<h2 id="showing-reduction-steps">Showing reduction steps</h2>
+<p>Add an option for showing steps of beta-reduction to reach the normal form. For example, an interaction might look something like this:</p>
+<pre><code>&gt; :set +steps
+&gt; succ one
+succ one
+---&gt; \f.\x.f ((\f.\x.f x) f x)
+---&gt; \f.\x.f ((\x.f x) x)
+---&gt; \f.\x.f (f x)
+&gt; </code></pre>
+<p>Note that you will need to modify the Eval module to export some additional function besides <code>normalize</code>, which you can then call from <code>repl</code>.</p>
+<h2 id="different-evaluation-strategies">Different evaluation strategies</h2>
+<p>Add an option for selecting different evaluation strategies, such as <em>applicative order</em> (where the argument of an application is normalized before the function), or <em>random evaluation</em> (where beta-redices are chosen uniformly at random). Compare these with normal order (= leftmost outermost) reduction on some more computationally intensive examples (e.g., computing Fibonacci numbers, the factorial function, the Collatz sequence, ...), and describe your results.</p>
+<h2 id="loading-definitions-from-a-file">Loading definitions from a file</h2>
+<p>Add support for loading definitions of lambda expressions from a file. For example, suppose the file <code>church.lam</code> contains some definitions related to Church-encoded booleans...</p>
+<pre><code>true = \x.\y.x
+false = \x.\y.y
+not = \b.b false true
+and = \b1.\b2.b1 b2 false
+or = \b1.\b2.b1 true b2</code></pre>
+<p>...then we would like to load and use them in the interpreter, maybe with something like the following syntax:</p>
+<pre><code>&gt; :load church.lam
+&gt; or (not (and true false)) false
+\x.\y.x</code></pre>
+<h2 id="line-editing-with-history">Line-editing with history</h2>
+<p>Add support for editing the current line in the REPL using left/right arrow keys, backspace, etc., as well as support for navigating the history of commands using up/down arrow keys. Note that to do this you will need to replace the call to <code>getLine</code> in <code>repl</code> by appropriate processing of raw keyboard input, as described in <a href="https://stackoverflow.com/a/38553473">this Stackoverflow answer</a>.</p>
+<h2 id="syntax-extensions">Syntax extensions</h2>
+<p>Modify the parser to support alternative syntax or syntactic abbreviations. For example, you could add support for abbreviating a nested sequence of lambdas like <code>\f.\x.\y.f y x</code> by <code>\f x y . f y x</code>, or even the Haskell-like syntax <code>\f x y -&gt; f y x</code>.</p>
+<h2 id="type-checking">Type-checking</h2>
+<p>Integrate the interpreter with the bidirectional type checker you wrote for <a href="../Labs/Lab4.html">Lab 4</a>!</p>
+<h2 id="anything-else">Anything else</h2>
+<p>Feel free to ask me for feedback in advance if you have an idea for a possible extension to implement.</p>
+<h1 id="final-remarks">Final remarks</h1>
+<ul>
+<li><p>Submission of the final mini-project is done via Moodle, and should take the form of a zip file containing your code as well as a <code>README.md</code> file describing its global structure. Only one person from each team needs to make the Moodle submission.</p></li>
+<li><p>Needless to say you should submit working Haskell code. In particular, it should be possible to compile your code by running <code>ghc -O2 MyLambda.hs</code> on the lab machines. You can feel free to import anything from <a href="http://hackage.haskell.org/package/base">the standard library</a>, but if you want to use other external libraries please write me first to check this is okay.</p></li>
+<li><p>Please let me know if you run into any issues, at any stage.</p></li>
+</ul>
+</body>
+</html>

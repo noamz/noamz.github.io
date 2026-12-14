@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CSE301</title>
+  <style type="text/css">
+      code{white-space: pre-wrap;}
+      span.smallcaps{font-variant: small-caps;}
+      span.underline{text-decoration: underline;}
+      div.column{display: inline-block; vertical-align: top; width: 50%;}
+  </style>
+  <style type="text/css">
+a.sourceLine { display: inline-block; line-height: 1.25; }
+a.sourceLine { pointer-events: none; color: inherit; text-decoration: inherit; }
+a.sourceLine:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode { white-space: pre; position: relative; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+code.sourceCode { white-space: pre-wrap; }
+a.sourceLine { text-indent: -1em; padding-left: 1em; }
+}
+pre.numberSource a.sourceLine
+  { position: relative; left: -4em; }
+pre.numberSource a.sourceLine::before
+  { content: attr(title);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; pointer-events: all; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  }
+@media screen {
+a.sourceLine::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../common/style.css" />
+  <script src="/usr/share/javascript/mathjax/MathJax.js?config=TeX-AMS_CHTML-full" type="text/javascript"></script>
+</head>
+<body>
+<p><a href="https://noamz.org/teaching/CSE301/">CSE301</a></p>
+<h1 id="project-a-text-adventure-game-on-and-around-trees">Project: a text adventure game on and around trees</h1>
+<h1 id="contents">Contents</h1>
+<ul>
+<li><a href="#quick">Quick summary</a></li>
+<li><a href="#bintreeworld">Binary Tree World</a>
+<ul>
+<li><a href="#Bin">Bin.hs</a></li>
+<li><a href="#Cmd">Cmd.hs</a></li>
+<li><a href="#Parser">Parser.hs</a></li>
+<li><a href="#toplevel">BinTreeWorld.hs</a></li>
+</ul></li>
+<li><a href="#expectations">Expectations</a></li>
+</ul>
+<p><a name="quick"></a></p>
+<h1 id="quick-summary">Quick summary</h1>
+<p>The goal of this project is to write a single-player text adventure game on the broad theme of “trees”. Most of the design elements of the game are up to you, including its overall style and objectives. The only hard requirements are that</p>
+<ol type="1">
+<li><p>the game should involve navigating within a tree, which is either fixed or potentially evolves over time;</p></li>
+<li><p>the game must have a text-based interface, taking input from the user in (rudimentary) natural language;</p></li>
+<li><p>all or the majority of the code should be written in Haskell.</p></li>
+</ol>
+<p>An implementation of a very simple game, <em>Binary Tree World</em>, is provided for you as an example, and is explained in detail below. You are free to adapt any of this template code if you like (or write your game from scratch).</p>
+<p><a name="bintreeworld"></a></p>
+<h1 id="binary-tree-world">Binary Tree World</h1>
+<p>In <em>Binary Tree World</em>, you are a solitary character climbing up and down a binary tree, without any particular goal other than to gain a better understanding of your environment. At any point in time you can only see the node where you are located, and you never get a full view of the tree until you quit the game. Occasionally, you stop to meditate on your surroundings. A run of the game might look like this:</p>
+<pre><code>Welcome to Binary Tree World.
+
+You are at the root of an ancient binary tree.
+You see a binary node.
+&gt; climb left
+You see a binary node.
+&gt; climb left
+You see a leaf.
+&gt; climb down
+You see a binary node.
+&gt; meditate for three seconds
+You close your eyes and focus on your surroundings.
+You open your eyes.
+You see a binary node.
+&gt; climb right
+You see a leaf.
+&gt; quit
+Okay.
+You ended the game over here:
+
+B
+|
++- B
+|  |
+|  +- L
+|  |
+|  `- @ &lt;--you
+|
+`- B
+   |
+   +- L
+   |
+   `- L
+
+Goodbye.</code></pre>
+<p>The implementation of <em>Binary Tree World</em>, which may be downloaded <a href="BTW.zip">here</a>, consists of four Haskell files:</p>
+<ul>
+<li><code>Bin.hs</code>: in addition to the familiar data type of binary trees, this file defines a so-called “zipper” type with operations for navigating through and manipulating a binary tree, as well as some pretty-printing routines.</li>
+<li><code>Cmd.hs</code>: defines a very small data type of commands.</li>
+<li><code>Parser.hs</code>: contains simple routines for parsing English text as commands, based on monadic parsing.</li>
+<li><code>BinTreeWorld.hs</code>: the top-level interactive game loop.</li>
+</ul>
+<p>All of these are explained below.</p>
+<p><a name="Bin"></a></p>
+<h2 id="bin.hs">Bin.hs</h2>
+<p>At the very top of the file, we see</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb2-1" title="1"><span class="kw">module</span> <span class="dt">Bin</span> <span class="kw">where</span></a></code></pre></div>
+<p>which declares a module named “Bin”. Note that GHC requires the name of a module to match its file name. (“Bin” also happens to be the name of a data type defined in “Bin”, but there is no conflict since module names and types live in separate name spaces.)</p>
+<p>Next we have a library import:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb3-1" title="1"><span class="kw">import</span> <span class="dt">Data.Tree</span></a></code></pre></div>
+<p>Note that all library imports have to go at the top of the module, before any other definitions. Here we import Data.Tree because we are going to use it later for pretty-printing.</p>
+<p>After this prelude, the module begins with our usual data type of unlabelled binary trees.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb4-1" title="1"><span class="kw">data</span> <span class="dt">Bin</span> <span class="ot">=</span> <span class="dt">L</span> <span class="op">|</span> <span class="dt">B</span> <span class="dt">Bin</span> <span class="dt">Bin</span></a></code></pre></div>
+<p>And next it introduces a data type of <em>one-hole contexts</em> for binary trees.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb5-1" title="1"><span class="kw">data</span> <span class="dt">BinCxt</span> <span class="ot">=</span> <span class="dt">Hole</span></a>
+<a class="sourceLine" id="cb5-2" title="2">            <span class="op">|</span> <span class="dt">B0</span> <span class="dt">BinCxt</span> <span class="dt">Bin</span></a>
+<a class="sourceLine" id="cb5-3" title="3">            <span class="op">|</span> <span class="dt">B1</span> <span class="dt">Bin</span> <span class="dt">BinCxt</span></a></code></pre></div>
+<p>A one-hole context may be thought of as an inductive description of a binary tree with a “hole” into which another tree may be plugged. Plugging a one-hole context with a binary tree to produce a binary tree is accomplished by the following function.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb6-1" title="1"><span class="ot">plug ::</span> <span class="dt">BinCxt</span> <span class="ot">-&gt;</span> <span class="dt">Bin</span> <span class="ot">-&gt;</span> <span class="dt">Bin</span></a>
+<a class="sourceLine" id="cb6-2" title="2">plug <span class="dt">Hole</span>      t <span class="ot">=</span> t</a>
+<a class="sourceLine" id="cb6-3" title="3">plug (<span class="dt">B0</span> c t2) t <span class="ot">=</span> plug c (<span class="dt">B</span> t t2)</a>
+<a class="sourceLine" id="cb6-4" title="4">plug (<span class="dt">B1</span> t1 c) t <span class="ot">=</span> plug c (<span class="dt">B</span> t1 t)</a></code></pre></div>
+<p>Under this definition of the plugging function, values of type BinCxt are interpreted “inside-out” as describing paths from the hole to the root, recording whether we go down from a left child (<code>B0</code>) or a right child (<code>B1</code>), as well as the siblings we encounter along the path. Alternatively, we could interpret contexts “outside-in” as describing paths from the root to the hole, in which case we would use the following plugging function.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb7-1" title="1"><span class="ot">plug&#39; ::</span> <span class="dt">BinCxt</span> <span class="ot">-&gt;</span> <span class="dt">Bin</span> <span class="ot">-&gt;</span> <span class="dt">Bin</span></a>
+<a class="sourceLine" id="cb7-2" title="2">plug&#39; <span class="dt">Hole</span>      t <span class="ot">=</span> t</a>
+<a class="sourceLine" id="cb7-3" title="3">plug&#39; (<span class="dt">B0</span> c t2) t <span class="ot">=</span> <span class="dt">B</span> (plug&#39; c t) t2</a>
+<a class="sourceLine" id="cb7-4" title="4">plug&#39; (<span class="dt">B1</span> t1 c) t <span class="ot">=</span> <span class="dt">B</span> t1 (plug&#39; c t)</a></code></pre></div>
+<p>But we’re going to stick to the inside-out representation since it is more useful for navigating through trees using <a href="https://en.wikipedia.org/wiki/Zipper_(data_structure)">zippers</a>.</p>
+<p>A <strong>zipper</strong> is just a pair of a one-hole context and a tree.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb8-1" title="1"><span class="kw">type</span> <span class="dt">BinZip</span> <span class="ot">=</span> (<span class="dt">BinCxt</span>,<span class="dt">Bin</span>)</a></code></pre></div>
+<p>Intuitively, we can think of a zipper <code>(c,t)</code> as defining a (purely functional) pointer to <code>t</code> as a subtree of <code>u = plug c t</code>. The terminology comes from Gérard Huet’s classic paper, <a href="https://doi.org/10.1017%2Fs0956796897002864">“The Zipper”</a>.</p>
+<p>To illustrate the technique, let’s consider a small example of a binary tree,</p>
+<figure>
+<img src="ant.svg" alt="a small binary tree" /><figcaption>a small binary tree</figcaption>
+</figure>
+<p>which is represented by the value <code>u = B (B L L) L</code>. This tree has five subtrees, as indicated by the following diagram:</p>
+<figure>
+<img src="zip.svg" alt="its five subtrees" /><figcaption>its five subtrees</figcaption>
+</figure>
+<p>To be clear, here we are distinguishing between different <em>occurrences</em> of the same subtree, so even though the tree contains three identical copies of a leaf <code>L</code>, we consider them as different subtrees since they occur at different locations of the tree. Formally, we represent the five different subtrees by the following zippers:</p>
+<ol type="1">
+<li><code>(Hole, B (B L L) L)</code></li>
+<li><code>(B0 Hole L, B L L)</code></li>
+<li><code>(B0 (B0 Hole L) L, L)</code></li>
+<li><code>(B1 L (B0 Hole L), L)</code></li>
+<li><code>(B1 (B L L) Hole, L)</code></li>
+</ol>
+<p>The first component of type BinCxt may be seen as describing a path from the hole of the surrounding context of the subtree down to the root, while the second component describes the subtree itself. For example, zipper #2 points to a subtree of the form <code>B L L</code>, where the path to the root comes down from the left while grafting a leaf onto the right (<code>B0 Hole L</code>). Zipper #4 points to a leaf subtree <code>L</code>, where the path to the root comes down from the right and then from the left, grafting leaves both times (<code>B1 L (B0 Hole L)</code>). Finally, zipper #5 points to another leaf subtree <code>L</code>, where the path goes immediately from the right to the root, while grafting <code>B L L</code> to the left (<code>B1 (B L L) Hole</code>).</p>
+<p>The zipper type is perfectly designed for navigating through a tree in a purely functional way — the idea is that we just shift some values from the subtree into its surrounding context, or vice versa. The following functions implement moving the pointer up to the left child, up to the right child, or down to the parent of a subtree. (Note that these operations are only partial, i.e., return a Maybe type, since the subtree may not have a child or a parent.)</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb9-1" title="1"><span class="ot">go_left ::</span> <span class="dt">BinZip</span> <span class="ot">-&gt;</span> <span class="dt">Maybe</span> <span class="dt">BinZip</span></a>
+<a class="sourceLine" id="cb9-2" title="2">go_left (c,<span class="dt">B</span> t1 t2) <span class="ot">=</span> <span class="dt">Just</span> (<span class="dt">B0</span> c t2,t1)  <span class="co">-- focus on the left child</span></a>
+<a class="sourceLine" id="cb9-3" title="3">go_left (c,<span class="dt">L</span>)       <span class="ot">=</span> <span class="dt">Nothing</span>            <span class="co">-- (leaf =&gt; no left child)</span></a>
+<a class="sourceLine" id="cb9-4" title="4"></a>
+<a class="sourceLine" id="cb9-5" title="5"><span class="ot">go_right ::</span> <span class="dt">BinZip</span> <span class="ot">-&gt;</span> <span class="dt">Maybe</span> <span class="dt">BinZip</span></a>
+<a class="sourceLine" id="cb9-6" title="6">go_right (c,<span class="dt">B</span> t1 t2) <span class="ot">=</span> <span class="dt">Just</span> (<span class="dt">B1</span> t1 c,t2) <span class="co">-- focus on the right child</span></a>
+<a class="sourceLine" id="cb9-7" title="7">go_right (c,<span class="dt">L</span>)       <span class="ot">=</span> <span class="dt">Nothing</span>           <span class="co">-- (leaf =&gt; no right child)</span></a>
+<a class="sourceLine" id="cb9-8" title="8"></a>
+<a class="sourceLine" id="cb9-9" title="9"><span class="ot">go_down ::</span> <span class="dt">BinZip</span> <span class="ot">-&gt;</span> <span class="dt">Maybe</span> <span class="dt">BinZip</span></a>
+<a class="sourceLine" id="cb9-10" title="10">go_down (<span class="dt">B0</span> c t2,t) <span class="ot">=</span> <span class="dt">Just</span> (c,<span class="dt">B</span> t t2)    <span class="co">-- focus on parent *from* left child</span></a>
+<a class="sourceLine" id="cb9-11" title="11">go_down (<span class="dt">B1</span> t1 c,t) <span class="ot">=</span> <span class="dt">Just</span> (c,<span class="dt">B</span> t1 t)    <span class="co">-- focus on parent *from* right child</span></a>
+<a class="sourceLine" id="cb9-12" title="12">go_down (<span class="dt">Hole</span>,t)    <span class="ot">=</span> <span class="dt">Nothing</span>            <span class="co">-- (root =&gt; no parent)</span></a></code></pre></div>
+<p>For example, applying <code>go_right</code> to zipper #2 above yields (Just of) zipper #4.</p>
+<p>It is also easy to implement operations that perform simple edits, such as say grafting another tree off to the left or right of the subtree in focus.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb10-1" title="1">graft_left,<span class="ot"> graft_right ::</span> <span class="dt">Bin</span> <span class="ot">-&gt;</span> <span class="dt">BinZip</span> <span class="ot">-&gt;</span> <span class="dt">BinZip</span></a>
+<a class="sourceLine" id="cb10-2" title="2">graft_left  g (c,t) <span class="ot">=</span> (c,<span class="dt">B</span> g t)</a>
+<a class="sourceLine" id="cb10-3" title="3">graft_right g (c,t) <span class="ot">=</span> (c,<span class="dt">B</span> t g)</a></code></pre></div>
+<p>For example, we can construct the complete binary tree on four leaves by applying either <code>graft_left L</code> or <code>graft_right L</code> to zipper #5 above.</p>
+<p>Finally, we include some pretty-printing routines for binary trees and binary tree zippers.</p>
+<p>We make use of <code>drawTree :: Tree String -&gt; String</code> from the Data.Tree module, after first defining some conversion routines from <code>Bin</code>s and <code>BinZip</code>s to <code>Tree String</code>s, which also relies on interpreting a <code>BinCxt</code> as a function <code>Tree String -&gt; Tree String</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb11-1" title="1"><span class="ot">treeFromBin ::</span> <span class="dt">Bin</span> <span class="ot">-&gt;</span> <span class="dt">Tree</span> <span class="dt">String</span></a>
+<a class="sourceLine" id="cb11-2" title="2">treeFromBin <span class="dt">L</span>         <span class="ot">=</span> <span class="dt">Node</span> <span class="st">&quot;L&quot;</span> []</a>
+<a class="sourceLine" id="cb11-3" title="3">treeFromBin (<span class="dt">B</span> t1 t2) <span class="ot">=</span> <span class="dt">Node</span> <span class="st">&quot;B&quot;</span> [treeFromBin t1,treeFromBin t2]</a>
+<a class="sourceLine" id="cb11-4" title="4"></a>
+<a class="sourceLine" id="cb11-5" title="5"><span class="ot">treeCxtFromBinCxt ::</span> <span class="dt">BinCxt</span> <span class="ot">-&gt;</span> <span class="dt">Tree</span> <span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">Tree</span> <span class="dt">String</span></a>
+<a class="sourceLine" id="cb11-6" title="6">treeCxtFromBinCxt <span class="dt">Hole</span>      t <span class="ot">=</span> t</a>
+<a class="sourceLine" id="cb11-7" title="7">treeCxtFromBinCxt (<span class="dt">B0</span> c t2) t <span class="ot">=</span> treeCxtFromBinCxt c (<span class="dt">Node</span> <span class="st">&quot;B&quot;</span> [t, treeFromBin t2])</a>
+<a class="sourceLine" id="cb11-8" title="8">treeCxtFromBinCxt (<span class="dt">B1</span> t1 c) t <span class="ot">=</span> treeCxtFromBinCxt c (<span class="dt">Node</span> <span class="st">&quot;B&quot;</span> [treeFromBin t1, t])</a>
+<a class="sourceLine" id="cb11-9" title="9"></a>
+<a class="sourceLine" id="cb11-10" title="10"><span class="ot">treeFromBinZip ::</span> <span class="dt">BinZip</span> <span class="ot">-&gt;</span> <span class="dt">Tree</span> <span class="dt">String</span></a>
+<a class="sourceLine" id="cb11-11" title="11">treeFromBinZip (c,t) <span class="ot">=</span> treeCxtFromBinCxt c (t&#39;{rootLabel<span class="ot">=</span>marker})</a>
+<a class="sourceLine" id="cb11-12" title="12">  <span class="kw">where</span></a>
+<a class="sourceLine" id="cb11-13" title="13">    t&#39; <span class="ot">=</span> treeFromBin t</a>
+<a class="sourceLine" id="cb11-14" title="14">    marker <span class="ot">=</span> <span class="st">&quot;@ &lt;--you&quot;</span></a>
+<a class="sourceLine" id="cb11-15" title="15"></a>
+<a class="sourceLine" id="cb11-16" title="16"><span class="ot">drawBin ::</span> <span class="dt">Bin</span> <span class="ot">-&gt;</span> <span class="dt">String</span></a>
+<a class="sourceLine" id="cb11-17" title="17">drawBin <span class="ot">=</span> drawTree <span class="op">.</span> treeFromBin</a>
+<a class="sourceLine" id="cb11-18" title="18"></a>
+<a class="sourceLine" id="cb11-19" title="19"><span class="ot">drawBinZip ::</span> <span class="dt">BinZip</span> <span class="ot">-&gt;</span> <span class="dt">String</span></a>
+<a class="sourceLine" id="cb11-20" title="20">drawBinZip <span class="ot">=</span> drawTree <span class="op">.</span> treeFromBinZip</a></code></pre></div>
+<p><a name="Cmd"></a></p>
+<h2 id="cmd.hs">Cmd.hs</h2>
+<p>This file just contains a small data type of commands:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb12-1" title="1"><span class="kw">data</span> <span class="dt">Cmd</span> <span class="ot">=</span> <span class="dt">Go_Left</span> <span class="op">|</span> <span class="dt">Go_Right</span> <span class="op">|</span> <span class="dt">Go_Down</span> <span class="op">|</span> <span class="dt">Meditate</span> <span class="dt">Int</span> <span class="op">|</span> <span class="dt">Quit</span></a></code></pre></div>
+<p>These commands will be interpreted in the game’s top-level loop, after first being recognized by the parser which we now describe.</p>
+<p><a name="Parser"></a></p>
+<h2 id="parser.hs">Parser.hs</h2>
+<p>This module implements parsing of commands based on the technique of <strong>monadic parsing</strong>. It begins by defining the following type of parsers for values of an arbitrary type:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb13-1" title="1"><span class="kw">newtype</span> <span class="dt">Parser</span> tok a <span class="ot">=</span> <span class="dt">Parser</span> {<span class="ot"> runParser ::</span> [tok] <span class="ot">-&gt;</span> <span class="dt">Maybe</span> (a,[tok]) }</a></code></pre></div>
+<p>The idea is that a value of type <code>Parser tok a</code> is something that takes a string of tokens as input, and tries to parse a prefix of the input as a value of type <code>a</code>. If it succeeds, it returns “Just” of a value of type <code>(a,[tok])</code>, where the second component is the suffix of remaining tokens. Otherwise it returns “Nothing”.</p>
+<p>Or in other words, adapting a poem by Graham Hutton,</p>
+<blockquote>
+<p>A parser for things</p>
+</blockquote>
+<blockquote>
+<p>Is a function from strings</p>
+</blockquote>
+<blockquote>
+<p>To maybe a pair</p>
+</blockquote>
+<blockquote>
+<p>Of a thing and a string!</p>
+</blockquote>
+<p>Anyways, we will use the fact that for any type <code>tok</code> of tokens, <code>Parser tok</code> defines a monad.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb14-1" title="1"><span class="kw">instance</span> <span class="dt">Monad</span> (<span class="dt">Parser</span> tok) <span class="kw">where</span></a>
+<a class="sourceLine" id="cb14-2" title="2">  <span class="co">-- return :: a -&gt; Parser tok a</span></a>
+<a class="sourceLine" id="cb14-3" title="3">  <span class="fu">return</span> x <span class="ot">=</span> <span class="dt">Parser</span> (\ts <span class="ot">-&gt;</span> <span class="dt">Just</span> (x,ts))</a>
+<a class="sourceLine" id="cb14-4" title="4"></a>
+<a class="sourceLine" id="cb14-5" title="5">  <span class="co">-- (&gt;&gt;=) :: Parser a -&gt; (a -&gt; Parser tok b) -&gt; Parser tok b</span></a>
+<a class="sourceLine" id="cb14-6" title="6">  p <span class="op">&gt;&gt;=</span> f  <span class="ot">=</span> <span class="dt">Parser</span> (\ts <span class="ot">-&gt;</span> <span class="kw">case</span> runParser p ts <span class="kw">of</span></a>
+<a class="sourceLine" id="cb14-7" title="7">                             <span class="dt">Nothing</span> <span class="ot">-&gt;</span> <span class="dt">Nothing</span></a>
+<a class="sourceLine" id="cb14-8" title="8">                             <span class="dt">Just</span> (x,ts&#39;) <span class="ot">-&gt;</span> runParser (f x) ts&#39;)</a></code></pre></div>
+<p>We add some boilerplate code to derive Functor and Applicative instances from the Monad instance.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb15-1" title="1"><span class="kw">instance</span> <span class="dt">Functor</span> (<span class="dt">Parser</span> tok) <span class="kw">where</span></a>
+<a class="sourceLine" id="cb15-2" title="2">  <span class="fu">fmap</span> f p <span class="ot">=</span> p <span class="op">&gt;&gt;=</span> \x <span class="ot">-&gt;</span> <span class="fu">return</span> (f x)</a>
+<a class="sourceLine" id="cb15-3" title="3"></a>
+<a class="sourceLine" id="cb15-4" title="4"><span class="kw">instance</span> <span class="dt">Applicative</span> (<span class="dt">Parser</span> tok) <span class="kw">where</span></a>
+<a class="sourceLine" id="cb15-5" title="5">  <span class="fu">pure</span> <span class="ot">=</span> <span class="fu">return</span></a>
+<a class="sourceLine" id="cb15-6" title="6">  pf <span class="op">&lt;*&gt;</span> p <span class="ot">=</span> pf <span class="op">&gt;&gt;=</span> \f <span class="ot">-&gt;</span> p <span class="op">&gt;&gt;=</span> \x <span class="ot">-&gt;</span> <span class="fu">return</span> (f x)</a></code></pre></div>
+<p>Note that the type <code>Parser tok a</code> is isomorphic to <code>StateT [tok] Maybe a</code>, and we could have defined it that way to automatically derive all these type class instances. But we prefer to do it for ourselves.</p>
+<p>We also define an Alternative instance, which makes it convenient to write backtracking parsers.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb16-1" title="1"><span class="kw">instance</span> <span class="dt">Alternative</span> (<span class="dt">Parser</span> tok) <span class="kw">where</span></a>
+<a class="sourceLine" id="cb16-2" title="2">  <span class="co">-- empty :: Parser tok a</span></a>
+<a class="sourceLine" id="cb16-3" title="3">  empty <span class="ot">=</span> <span class="dt">Parser</span> (\ts <span class="ot">-&gt;</span> <span class="dt">Nothing</span>)</a>
+<a class="sourceLine" id="cb16-4" title="4"></a>
+<a class="sourceLine" id="cb16-5" title="5">  <span class="co">-- (&lt;|&gt;) :: Parser tok a -&gt; Parser tok a -&gt; Parser tok a</span></a>
+<a class="sourceLine" id="cb16-6" title="6">  p1 <span class="op">&lt;|&gt;</span> p2 <span class="ot">=</span> <span class="dt">Parser</span> (\ts <span class="ot">-&gt;</span> <span class="kw">case</span> runParser p1 ts <span class="kw">of</span></a>
+<a class="sourceLine" id="cb16-7" title="7">                               <span class="dt">Just</span> (x,ts&#39;) <span class="ot">-&gt;</span> <span class="dt">Just</span> (x,ts&#39;)</a>
+<a class="sourceLine" id="cb16-8" title="8">                               <span class="dt">Nothing</span> <span class="ot">-&gt;</span> runParser p2 ts)</a></code></pre></div>
+<p>The idea is that <code>empty</code> is a parser that always fails, while <code>p1 &lt;|&gt; p2</code> is a parser that first tries to parse a string of tokens using <code>p1</code>, and if that fails tries parsing the same string using <code>p2</code>.</p>
+<p>Now we define parsers for various kinds of basic stuff.</p>
+<p>The <code>token</code> parser just reads one token of the input and returns it. Note there must be at least one token in the list for it to succeed.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb17-1" title="1"><span class="ot">token ::</span> <span class="dt">Parser</span> tok tok</a>
+<a class="sourceLine" id="cb17-2" title="2">token <span class="ot">=</span> <span class="dt">Parser</span> <span class="op">$</span> \ts <span class="ot">-&gt;</span> <span class="kw">case</span> ts <span class="kw">of</span></a>
+<a class="sourceLine" id="cb17-3" title="3">                          []     <span class="ot">-&gt;</span> <span class="dt">Nothing</span></a>
+<a class="sourceLine" id="cb17-4" title="4">                          (t<span class="op">:</span>ts&#39;) <span class="ot">-&gt;</span> <span class="dt">Just</span> (t,ts&#39;)</a></code></pre></div>
+<p>The <code>sat p</code> parser matches a token satisfying the predicate <code>p</code>.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb18-1" title="1"><span class="ot">sat ::</span> (tok <span class="ot">-&gt;</span> <span class="dt">Bool</span>) <span class="ot">-&gt;</span> <span class="dt">Parser</span> tok tok</a>
+<a class="sourceLine" id="cb18-2" title="2">sat p <span class="ot">=</span> <span class="kw">do</span></a>
+<a class="sourceLine" id="cb18-3" title="3">  t <span class="ot">&lt;-</span> token</a>
+<a class="sourceLine" id="cb18-4" title="4">  <span class="kw">if</span> p t <span class="kw">then</span> <span class="fu">return</span> t <span class="kw">else</span> empty</a></code></pre></div>
+<p>Now we move onto our actual example of interest.</p>
+<p>Our parsers will assume that the input string has already been split up into a space-separated list of words, and thus use <code>String</code> as the basic token type from now on.</p>
+<p>It will be useful to have a parser that consumes a token matching a specific string and ignoring case. This is achieved by <code>match s</code>.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb19-1" title="1"><span class="ot">match ::</span> <span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">Parser</span> <span class="dt">String</span> <span class="dt">String</span></a>
+<a class="sourceLine" id="cb19-2" title="2">match s <span class="ot">=</span> sat (\s&#39; <span class="ot">-&gt;</span> <span class="fu">map</span> <span class="fu">toLower</span> s <span class="op">==</span> <span class="fu">map</span> <span class="fu">toLower</span> s&#39;)</a></code></pre></div>
+<p>We can parse English number words as numbers, although our parser is restricted to numbers between one and nine.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb20-1" title="1"><span class="ot">number ::</span> <span class="dt">Parser</span> <span class="dt">String</span> <span class="dt">Int</span></a>
+<a class="sourceLine" id="cb20-2" title="2">number <span class="ot">=</span> <span class="kw">do</span></a>
+<a class="sourceLine" id="cb20-3" title="3">  (match <span class="st">&quot;one&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dv">1</span>)    <span class="op">&lt;|&gt;</span> (match <span class="st">&quot;two&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dv">2</span>) <span class="op">&lt;|&gt;</span></a>
+<a class="sourceLine" id="cb20-4" title="4">   (match <span class="st">&quot;three&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dv">3</span>) <span class="op">&lt;|&gt;</span> (match <span class="st">&quot;four&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dv">4</span>) <span class="op">&lt;|&gt;</span></a>
+<a class="sourceLine" id="cb20-5" title="5">   (match <span class="st">&quot;five&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dv">5</span>)  <span class="op">&lt;|&gt;</span> (match <span class="st">&quot;six&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dv">6</span>) <span class="op">&lt;|&gt;</span></a>
+<a class="sourceLine" id="cb20-6" title="6">   (match <span class="st">&quot;seven&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dv">7</span>) <span class="op">&lt;|&gt;</span> (match <span class="st">&quot;eight&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dv">8</span>) <span class="op">&lt;|&gt;</span></a>
+<a class="sourceLine" id="cb20-7" title="7">   (match <span class="st">&quot;nine&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dv">9</span>)</a></code></pre></div>
+<p>Observe the use of the alternative operator <code>&lt;|&gt;</code> to try matching different number words, as well as the monadic sequencing operator <code>&gt;&gt;</code> to return a value in the case of a match.</p>
+<p><code>parseCmd</code> is our general-purpose parser for commands, which can be either climbing commands, meditation commands, or quitting.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb21-1" title="1"><span class="ot">parseCmd ::</span> <span class="dt">Parser</span> <span class="dt">String</span> <span class="dt">Cmd</span></a>
+<a class="sourceLine" id="cb21-2" title="2">parseCmd <span class="ot">=</span> parseClimb <span class="op">&lt;|&gt;</span> parseMeditate <span class="op">&lt;|&gt;</span> parseQuit</a></code></pre></div>
+<p>Again observe the use of <code>&lt;|&gt;</code> to directly combine parsers handling the different possibilities.</p>
+<p>Here is how we parse a climbing command:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb22-1" title="1"><span class="ot">parseClimb ::</span> <span class="dt">Parser</span> <span class="dt">String</span> <span class="dt">Cmd</span></a>
+<a class="sourceLine" id="cb22-2" title="2">parseClimb <span class="ot">=</span> <span class="kw">do</span></a>
+<a class="sourceLine" id="cb22-3" title="3">  match <span class="st">&quot;climb&quot;</span> <span class="op">&lt;|&gt;</span> match <span class="st">&quot;go&quot;</span></a>
+<a class="sourceLine" id="cb22-4" title="4">  (match <span class="st">&quot;down&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dt">Go_Down</span>) <span class="op">&lt;|&gt;</span></a>
+<a class="sourceLine" id="cb22-5" title="5">   (match <span class="st">&quot;left&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dt">Go_Left</span>) <span class="op">&lt;|&gt;</span></a>
+<a class="sourceLine" id="cb22-6" title="6">   (match <span class="st">&quot;right&quot;</span> <span class="op">&gt;&gt;</span> <span class="fu">return</span> <span class="dt">Go_Right</span>)</a></code></pre></div>
+<p>Here is how we parse a meditation command:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb23-1" title="1"><span class="ot">parseMeditate ::</span> <span class="dt">Parser</span> <span class="dt">String</span> <span class="dt">Cmd</span></a>
+<a class="sourceLine" id="cb23-2" title="2">parseMeditate <span class="ot">=</span> <span class="kw">do</span></a>
+<a class="sourceLine" id="cb23-3" title="3">  match <span class="st">&quot;meditate&quot;</span></a>
+<a class="sourceLine" id="cb23-4" title="4">  match <span class="st">&quot;for&quot;</span></a>
+<a class="sourceLine" id="cb23-5" title="5">  n <span class="ot">&lt;-</span> number</a>
+<a class="sourceLine" id="cb23-6" title="6">  <span class="kw">if</span> n <span class="op">==</span> <span class="dv">1</span> <span class="kw">then</span> match <span class="st">&quot;second&quot;</span> <span class="kw">else</span> match <span class="st">&quot;seconds&quot;</span></a>
+<a class="sourceLine" id="cb23-7" title="7">  <span class="fu">return</span> (<span class="dt">Meditate</span> n)</a></code></pre></div>
+<p>And here is how we parse a quit command:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb24-1" title="1"><span class="ot">parseQuit ::</span> <span class="dt">Parser</span> <span class="dt">String</span> <span class="dt">Cmd</span></a>
+<a class="sourceLine" id="cb24-2" title="2">parseQuit <span class="ot">=</span> <span class="kw">do</span></a>
+<a class="sourceLine" id="cb24-3" title="3">  match <span class="st">&quot;quit&quot;</span> <span class="op">&lt;|&gt;</span> match <span class="st">&quot;q&quot;</span></a>
+<a class="sourceLine" id="cb24-4" title="4">  <span class="fu">return</span> <span class="dt">Quit</span></a></code></pre></div>
+<p>Finally, we export a function that runs a parser on the entire input string, broken up into words. This function runs in any MonadFail monad, to deal with the possiblity of failure.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb25-1" title="1"><span class="ot">parseInput ::</span> <span class="dt">MonadFail</span> m <span class="ot">=&gt;</span> <span class="dt">Parser</span> <span class="dt">String</span> a <span class="ot">-&gt;</span> <span class="dt">String</span> <span class="ot">-&gt;</span> m a</a>
+<a class="sourceLine" id="cb25-2" title="2">parseInput p s <span class="ot">=</span> <span class="kw">case</span> runParser p (<span class="fu">words</span> s) <span class="kw">of</span></a>
+<a class="sourceLine" id="cb25-3" title="3">                   <span class="dt">Just</span> (x,ts&#39;) <span class="ot">-&gt;</span> <span class="kw">if</span> <span class="fu">null</span> ts&#39; <span class="kw">then</span> <span class="fu">return</span> x <span class="kw">else</span> <span class="fu">fail</span> <span class="st">&quot;runParserInput: some tokens left&quot;</span></a>
+<a class="sourceLine" id="cb25-4" title="4">                   <span class="dt">Nothing</span> <span class="ot">-&gt;</span> <span class="fu">fail</span> <span class="st">&quot;runParserInput: failed to parse&quot;</span></a></code></pre></div>
+<p>If you want to get a better feel for monadic parsing in order to adapt it to your own game, besides reading through the code and comments above, you can read Chapter 13 of Hutton’s <em>Programming in Haskell</em>, 2nd edition (available in the BCX library), or watch the video Hutton produced for Computerphile <a href="https://www.youtube.com/watch?v=dDtZLm7HIJs">on functional parsing</a>.</p>
+<p><a name="toplevel"></a></p>
+<h2 id="bintreeworld.hs">BinTreeWorld.hs</h2>
+<p>This file implements the top-level interactive game loop, and can be compiled by running <code>ghc BinTreeWorld</code> to produce an executable. We leave the commented code below for inspection.</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb26-1" title="1"><span class="kw">import</span> <span class="dt">Bin</span></a>
+<a class="sourceLine" id="cb26-2" title="2"><span class="kw">import</span> <span class="dt">Cmd</span></a>
+<a class="sourceLine" id="cb26-3" title="3"><span class="kw">import</span> <span class="dt">Parser</span></a>
+<a class="sourceLine" id="cb26-4" title="4"></a>
+<a class="sourceLine" id="cb26-5" title="5"><span class="kw">import</span> <span class="dt">System.IO</span></a>
+<a class="sourceLine" id="cb26-6" title="6"><span class="kw">import</span> <span class="dt">Control.Concurrent</span> (threadDelay)</a>
+<a class="sourceLine" id="cb26-7" title="7"></a>
+<a class="sourceLine" id="cb26-8" title="8"><span class="co">-- a small binary tree</span></a>
+<a class="sourceLine" id="cb26-9" title="9"><span class="ot">a_tree ::</span> <span class="dt">Bin</span></a>
+<a class="sourceLine" id="cb26-10" title="10">a_tree <span class="ot">=</span> <span class="dt">B</span> (<span class="dt">B</span> <span class="dt">L</span> <span class="dt">L</span>) (<span class="dt">B</span> <span class="dt">L</span> <span class="dt">L</span>)</a>
+<a class="sourceLine" id="cb26-11" title="11"></a>
+<a class="sourceLine" id="cb26-12" title="12"><span class="co">-- the top-level interactive loop</span></a>
+<a class="sourceLine" id="cb26-13" title="13"><span class="ot">repl ::</span> <span class="dt">IO</span> ()</a>
+<a class="sourceLine" id="cb26-14" title="14">repl <span class="ot">=</span> <span class="kw">do</span></a>
+<a class="sourceLine" id="cb26-15" title="15">  <span class="fu">putStrLn</span> <span class="st">&quot;You are at the root of an ancient binary tree.&quot;</span></a>
+<a class="sourceLine" id="cb26-16" title="16">  go (<span class="dt">Hole</span>,a_tree)</a>
+<a class="sourceLine" id="cb26-17" title="17">  <span class="kw">where</span></a>
+<a class="sourceLine" id="cb26-18" title="18"><span class="ot">    go ::</span> <span class="dt">BinZip</span> <span class="ot">-&gt;</span> <span class="dt">IO</span> ()</a>
+<a class="sourceLine" id="cb26-19" title="19">    go z <span class="ot">=</span> <span class="kw">do</span>                                          <span class="co">-- give the player some information</span></a>
+<a class="sourceLine" id="cb26-20" title="20">      <span class="kw">case</span> z <span class="kw">of</span>                                        <span class="co">-- about the current position in the tree</span></a>
+<a class="sourceLine" id="cb26-21" title="21">        (_,<span class="dt">L</span>)     <span class="ot">-&gt;</span> <span class="fu">putStrLn</span> <span class="st">&quot;You see a leaf.&quot;</span></a>
+<a class="sourceLine" id="cb26-22" title="22">        (_,<span class="dt">B</span> _ _) <span class="ot">-&gt;</span> <span class="fu">putStrLn</span> <span class="st">&quot;You see a binary node.&quot;</span></a>
+<a class="sourceLine" id="cb26-23" title="23">      <span class="fu">putStr</span> <span class="st">&quot;&gt; &quot;</span>                                      <span class="co">-- print the prompt</span></a>
+<a class="sourceLine" id="cb26-24" title="24">      hFlush stdout                                    <span class="co">-- flush standard output</span></a>
+<a class="sourceLine" id="cb26-25" title="25">      line <span class="ot">&lt;-</span> <span class="fu">getLine</span>                                  <span class="co">-- get a line of input</span></a>
+<a class="sourceLine" id="cb26-26" title="26">      <span class="kw">case</span> runParserInput parseCmd line <span class="kw">of</span>             <span class="co">-- parse the input</span></a>
+<a class="sourceLine" id="cb26-27" title="27">          <span class="dt">Nothing</span> <span class="ot">-&gt;</span> <span class="kw">do</span></a>
+<a class="sourceLine" id="cb26-28" title="28">            <span class="fu">putStrLn</span> <span class="st">&quot;I&#39;m sorry, I do not understand.&quot;</span></a>
+<a class="sourceLine" id="cb26-29" title="29">            go z</a>
+<a class="sourceLine" id="cb26-30" title="30"></a>
+<a class="sourceLine" id="cb26-31" title="31">          <span class="dt">Just</span> <span class="dt">Go_Left</span> <span class="ot">-&gt;</span></a>
+<a class="sourceLine" id="cb26-32" title="32">            <span class="kw">case</span> z <span class="kw">of</span></a>
+<a class="sourceLine" id="cb26-33" title="33">              (c,<span class="dt">B</span> t1 t2) <span class="ot">-&gt;</span> go (<span class="dt">B0</span> c t2,t1)           <span class="co">-- climb up to the left</span></a>
+<a class="sourceLine" id="cb26-34" title="34">              (c,<span class="dt">L</span>) <span class="ot">-&gt;</span> <span class="kw">do</span></a>
+<a class="sourceLine" id="cb26-35" title="35">                <span class="fu">putStrLn</span> <span class="st">&quot;You cannot climb any further.&quot;</span></a>
+<a class="sourceLine" id="cb26-36" title="36">                go z</a>
+<a class="sourceLine" id="cb26-37" title="37"></a>
+<a class="sourceLine" id="cb26-38" title="38">          <span class="dt">Just</span> <span class="dt">Go_Right</span> <span class="ot">-&gt;</span></a>
+<a class="sourceLine" id="cb26-39" title="39">            <span class="kw">case</span> z <span class="kw">of</span></a>
+<a class="sourceLine" id="cb26-40" title="40">              (c,<span class="dt">B</span> t1 t2) <span class="ot">-&gt;</span> go (<span class="dt">B1</span> t1 c,t2)           <span class="co">-- climb up to the right</span></a>
+<a class="sourceLine" id="cb26-41" title="41">              (c,<span class="dt">L</span>) <span class="ot">-&gt;</span> <span class="kw">do</span></a>
+<a class="sourceLine" id="cb26-42" title="42">                <span class="fu">putStrLn</span> <span class="st">&quot;You cannot climb any further.&quot;</span></a>
+<a class="sourceLine" id="cb26-43" title="43">                go z</a>
+<a class="sourceLine" id="cb26-44" title="44"></a>
+<a class="sourceLine" id="cb26-45" title="45">          <span class="dt">Just</span> <span class="dt">Go_Down</span> <span class="ot">-&gt;</span></a>
+<a class="sourceLine" id="cb26-46" title="46">            <span class="kw">case</span> z <span class="kw">of</span></a>
+<a class="sourceLine" id="cb26-47" title="47">              (<span class="dt">B0</span> c t2,t) <span class="ot">-&gt;</span> go (c,<span class="dt">B</span> t t2)             <span class="co">-- climb down from the left, or</span></a>
+<a class="sourceLine" id="cb26-48" title="48">              (<span class="dt">B1</span> t1 c,t) <span class="ot">-&gt;</span> go (c,<span class="dt">B</span> t1 t)             <span class="co">-- climb down from the right, or</span></a>
+<a class="sourceLine" id="cb26-49" title="49">              (<span class="dt">Hole</span>,t) <span class="ot">-&gt;</span> <span class="kw">do</span>                           <span class="co">-- already at the root</span></a>
+<a class="sourceLine" id="cb26-50" title="50">                <span class="fu">putStrLn</span> <span class="st">&quot;You are already at the root.&quot;</span></a>
+<a class="sourceLine" id="cb26-51" title="51">                <span class="fu">putStrLn</span> <span class="st">&quot;You cannot climb down any further.&quot;</span></a>
+<a class="sourceLine" id="cb26-52" title="52">                go z</a>
+<a class="sourceLine" id="cb26-53" title="53"></a>
+<a class="sourceLine" id="cb26-54" title="54">          <span class="dt">Just</span> (<span class="dt">Meditate</span> n) <span class="ot">-&gt;</span> <span class="kw">do</span></a>
+<a class="sourceLine" id="cb26-55" title="55">            <span class="fu">putStrLn</span> <span class="st">&quot;You close your eyes and focus on your surroundings.&quot;</span></a>
+<a class="sourceLine" id="cb26-56" title="56">            threadDelay (n <span class="op">*</span> <span class="dv">1000000</span>)</a>
+<a class="sourceLine" id="cb26-57" title="57">            <span class="fu">putStrLn</span> <span class="st">&quot;You open your eyes.&quot;</span></a>
+<a class="sourceLine" id="cb26-58" title="58">            go z</a>
+<a class="sourceLine" id="cb26-59" title="59"></a>
+<a class="sourceLine" id="cb26-60" title="60">          <span class="dt">Just</span> <span class="dt">Quit</span> <span class="ot">-&gt;</span> <span class="kw">do</span></a>
+<a class="sourceLine" id="cb26-61" title="61">            <span class="fu">putStrLn</span> <span class="st">&quot;Okay.&quot;</span></a>
+<a class="sourceLine" id="cb26-62" title="62">            <span class="fu">putStrLn</span> <span class="st">&quot;You ended the game over here:\n&quot;</span></a>
+<a class="sourceLine" id="cb26-63" title="63">            <span class="fu">putStrLn</span> (drawBinZip z)</a>
+<a class="sourceLine" id="cb26-64" title="64">            <span class="fu">putStrLn</span> <span class="st">&quot;Goodbye.&quot;</span></a>
+<a class="sourceLine" id="cb26-65" title="65">            <span class="fu">return</span> ()</a>
+<a class="sourceLine" id="cb26-66" title="66"></a>
+<a class="sourceLine" id="cb26-67" title="67">main <span class="ot">=</span> repl</a></code></pre></div>
+<p>As you can see, the game state consists of a single zipper pointing into a pre-defined tree. At each stage, the user is told whether the current subtree in focus is a <code>L</code> node or a <code>B</code> node and then prompted for input, which is parsed as a command by calling <code>parseInput parseCmd</code> and interpreted as an operation on the zipper, or as a meditation session (with a call to <code>threadDelay</code> for <span class="math inline">\(n\)</span>-million microseconds). The final state of the zipper is printed after the user quits.</p>
+<p><a name="expectations"></a></p>
+<h1 id="expectations">Expectations</h1>
+<h2 id="game-design">Game design</h2>
+<p>The high-level design of your game is entirely up to you, as long as it incorporates the theme of “trees” and the three <a href="#quick">hard requirements</a> listed above. For example, you are free to decide whether your game incorporates elements of <a href="https://en.wikipedia.org/wiki/Interactive_fiction">interactive fiction</a> or <a href="https://en.wikipedia.org/wiki/Puzzle_video_game">puzzles</a>, and whether it is turn-based or real-time. It can be a game of incomplete information (like <em>Binary Tree World</em>) where the player only has limited knowledge about the game state, or it can be a game of complete information where the player just has to figure out an appropriate strategy.</p>
+<p>Keep in mind that you only have roughly one month to complete the project, and so you probably should not set out to design a game requiring very sophisticated graphics or multiple programmer-years of coding.</p>
+<p>Some examples of suitable project topics include</p>
+<ul>
+<li><em>a <a href="https://en.wikipedia.org/wiki/Zork">Zork-like</a> adventure game, but where the adventure takes place on a tree</em></li>
+<li><em>a birding adventure game, where you hop between the branches of different trees in a forest, in search of a very rare bird</em></li>
+<li><em>an abstract puzzle game, where the goal is to transform a random tree into one satisfing some special property (e.g., a binary search tree)</em></li>
+<li><em>an implementation of Bret Victor’s <a href="http://worrydream.com/AlligatorEggs/">Alligator Eggs</a>, where the alligators and their eggs live on trees</em></li>
+</ul>
+<h2 id="natural-language-interface">Natural language interface</h2>
+<p>Your game should have a primitive natural language interface, like <em>Binary Tree World</em>. For this project, your easiest path will probably be to adapt the monadic parsing code for your specific world. Alternatively, you might implement a general-purpose parsing algorithm for context-free grammars, such as the <a href="https://en.wikipedia.org/wiki/CYK_algorithm">CYK algorithm</a> or <a href="https://en.wikipedia.org/wiki/Earley_parser">Earley’s algorithm</a>, in order to gain flexibility for describing the game language by a CFG without worrying about the problem of <a href="https://en.wikipedia.org/wiki/Left_recursion">left recursion</a>. (You can find examples of some CFGs for generating simple English sentences in <a href="https://web.stanford.edu/~jurafsky/slp3/17.pdf">Chapter 17</a> of Jurafsky and Martin’s <em><a href="https://web.stanford.edu/~jurafsky/slp3/">Speech and Language Processing (3rd ed. draft)</a></em>.)</p>
+<p>You can use any natural language that you wish for the game interface, as long as you document the project clearly in English.</p>
+<p>You should <em>not</em> use an outsourced <a href="https://en.wikipedia.org/wiki/Large_language_model">LLM</a>!</p>
+<h2 id="teamwork-deadlines-and-short-presentation">Teamwork, deadlines, and short presentation</h2>
+<p>For this project, you may work either individually or in teams of 2-3 people.</p>
+<p>I would like every individual or group to <em>send me an <a href="mailto:noam.zeilberger@polytechnique.edu">email</a> by the end of the day on</em> <strong>Monday, 16 October</strong>, including both the composition of your group as well as a high-level (one paragraph) description of the game that you aim to produce. (It is okay if you eventually decide to modify the design, but I would like to know that you are attempting something feasible.)</p>
+<p>The deadline for completing the project is <strong>Monday, 6 November at 12h00</strong>, with submission via Moodle.</p>
+<p>Each team will also be expected to give a short (~20 minute) live presentation, showcasing the game and explaining the design and programming choices that you made, as well as your overall experience with the project. We will try to schedule the presentations within the weeks of 6-10 Nov and 13-17 Nov.</p>
+<h2 id="assessment">Assessment</h2>
+<p>The primary criterion used for evaluating your project will be that it demonstrates mastery of functional programming. One way that you can demonstrate mastery is by incorporating different concepts and techniques we learned (or will learn) in class, including first-order data types, higher-order functions, lambda calculus, side-effects, laziness, and zippers — of course you can incorporate such elements into the coding of the project, or into the game itself.</p>
+<p>It is also important to include clear documentation, with precise specifications of the different components of your project, and these components should correctly meet their specifications.</p>
+<p>Finally, a portion of your grade will be based on your presentation.</p>
+<p>It is not super important that your game be <em>fun</em>, although fun is considered to be a harmless side-effect. ;-)</p>
+<p>It goes without saying that all team members are expected to contribute to the design, the coding, and the presentation, and barring exceptional circumstances, all members of a team will receive the same grade.</p>
+<h1 id="final-remarks">Final remarks</h1>
+<ul>
+<li><p>Submission of the final project is done via Moodle, and should take the form of a zip file containing your code as well as a <code>README.md</code> file describing its global structure. Only one person from each team needs to make the Moodle submission.</p></li>
+<li><p>Needless to say you should submit working Haskell code. In particular, it should be possible to compile your code using <code>ghc</code> on the lab machines. You can feel free to import anything from <a href="http://hackage.haskell.org/package/base">the standard library</a>, but if you want to use other external libraries please write me first to check this is okay.</p></li>
+<li><p>Please let me know if you run into any issues, at any stage.</p></li>
+</ul>
+</body>
+</html>

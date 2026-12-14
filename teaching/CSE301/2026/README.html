@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CSE301</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="common/style.css" />
+</head>
+<body>
+<h1 id="cse301-csc_3f001_ep-functional-programming">CSE301 /
+CSC_3F001_EP: Functional Programming</h1>
+<h2 id="course-description">Course description</h2>
+<p>This course gives a theoretical and practical introduction to
+functional programming in modern strongly typed languages. We will study
+in depth the notions of algebraic data types, higher-order functions,
+polymorphism, and side-effects. Projects are realized in Haskell, but
+concepts presented in the course can be applied in many other languages
+including OCaml and Python.</p>
+<p>Prerequisites: CSE201 and CSE203</p>
+<h2 id="general-information">General information</h2>
+<p>Fall 2026 Schedule:</p>
+<ul>
+<li>Lecture: Wednesdays 14h15-15h45 (9 September - 21 October), in
+BEM-4007</li>
+<li>Lab: Mondays 15h30-17h30 (7 September - 19 October), in Salles Info
+30 &amp; 31 <b>(except for first 30 minutes on 7 September, in Salle
+66)</b></li>
+</ul>
+<p>Instructors:</p>
+<ul>
+<li><a href="https://noamz.org/">Noam Zeilberger</a> (email: <a
+href="mailto:noam.zeilberger@polytechnique.edu">noam.zeilberger@polytechnique.edu</a>,
+office: 2052 Alan Turing Building)</li>
+<li>Lydia Bakiri (email: <a
+href="mailto:lydia.bakiri@polytechnique.edu">lydia.bakiri@polytechnique.edu</a>)</li>
+</ul>
+<p><a href="#labs">Labs</a> <a href="#lectures">Lectures</a> <a
+href="#project">Project</a></p>
+<hr />
+<h2 id="assessment-and-lab-exercises">Assessment and lab exercises</h2>
+<p>Your grade is computed based on:</p>
+<ul>
+<li><p>a final exam (50%)</p></li>
+<li><p>a final project (40%)</p></li>
+<li><p>participation (10%)</p></li>
+</ul>
+<p>The final exam will be a two-hour on paper exam with both theoretical
+questions and programming problems, held during exam week. The final
+project will require you, working in a group of 2 or 3, to write and
+explain some more significant functional code on a topic that will be
+introduced later in the semester. The project will be due after the
+holiday break, and each group will give a presentation to be scheduled
+in November.</p>
+<p>Lab exercises are ungraded, but failure to engage actively during the
+labs can contributely negatively to your participation grade —
+conversely, regularly asking questions during labs and lectures can
+contribute positively to your participation grade, and more importantly
+contribute positively to your experience of the course.</p>
+<p>For most of the lab exercises, the code that we expect you to write
+is short but not necessarily easy to find. Use of AI tools to complete
+the exercises during the labs is strongly discouraged, as this prevents
+you from thinking about the problems and trying to find your own
+solutions. Learning sometimes requires struggling. You may be interested
+in reading <a
+href="http://ozark.hendrix.edu/~yorgey/forest/00FD/index.xml">Professor
+Brent Yorgey’s letter to his students</a> and his <a
+href="http://ozark.hendrix.edu/~yorgey/forest/009L/index.xml">statement
+on LLMs</a>.</p>
+<h2 id="getting-up-and-running-with-haskell">Getting up and running with
+Haskell</h2>
+<p>The <a href="https://www.haskell.org/ghc/">Glasgow Haskell
+Compiler</a> (GHC) is an open source compiler and interpreter for
+Haskell. It includes the following programs that may be run from the
+command line:</p>
+<ul>
+<li><p><code>ghci</code>: the <a
+href="https://en.wikipedia.org/wiki/Interpreter_(computing)">interpreter</a>.
+The main way of interacting with the interpreter is to enter Haskell
+expressions at the <code>&gt;</code> prompt, which will then be
+evaluated and printed. Here is an example:</p>
+<pre><code>&gt; 2 + 2
+4
+&gt; let x = 2 in x + x
+4</code></pre>
+<p>There are many other more specialized commands; for example, two
+important ones are <a
+href="https://downloads.haskell.org/ghc/latest/docs/html/users_guide/ghci.html#ghci-cmd-:load"><code>:load</code></a>
+(or <code>:l</code>) for loading a file, and <a
+href="https://downloads.haskell.org/ghc/latest/docs/html/users_guide/ghci.html#ghci-cmd-:load"><code>:type</code></a>
+(or <code>:t</code>) to find out the type of an expression.</p></li>
+<li><p><code>ghc</code>: the <a
+href="https://en.wikipedia.org/wiki/Compiler">compiler</a>. You can use
+this to produce stand-alone executables from Haskell source.</p></li>
+<li><p><code>runghc</code> (or <code>runhaskell</code>). This allows you
+to run Haskell programs <em>without</em> having to compile them
+first.</p></li>
+</ul>
+<p>Documentation on all of these programs and more is available at the
+<a
+href="https://downloads.haskell.org/ghc/latest/docs/html/users_guide/index.html">GHC
+User’s Guide</a>.</p>
+<p>GHC 9.6.6 is already installed on the <a
+href="https://portail.polytechnique.edu/dsi/salles-informatiques">lab
+machines</a>. You can verify this by running</p>
+<pre><code>$ ghc --version</code></pre>
+<p>in a terminal. We will be using the interpreter <code>ghci</code>
+more often than the compiler <code>ghc</code>. You can run it as
+follows:</p>
+<pre><code>$ ghci
+GHCi, version 9.6.6: https://www.haskell.org/ghc/  :? for help
+ghci&gt; </code></pre>
+<p>To install GHC for yourself (e.g., on your laptop), visit <a
+href="https://www.haskell.org/downloads/">Haskell downloads</a>.</p>
+<p>In any case, make sure that you install a stable release of GHC,
+version 9.6.6 or higher.</p>
+<p>You will also need some editor to edit Haskell source files. (VS Code
+is a popular choice, personally I use Emacs.)</p>
+<h2 id="lecture-notes-textbooks-and-online-resources">Lecture notes,
+textbooks, and online resources</h2>
+<p>Whereas labs are designed to provide more practical programming
+experience, lectures cover the theoretical foundations of functional
+programming. I will attempt to provide <a href="#lectures">lecture
+notes</a> reasonably in advance of (or eventually after) the lectures,
+with the understanding that they may not be an exact transcript of what
+happened during lecture, and that I reserve the right to modify them at
+any point to incorporate corrections/improvements/additions. I will also
+post a copy of any slides that I use, eventually incorporating bug
+fixes. Of course you are welcome to take your own notes during
+lectures!</p>
+<p>Although there is no course textbook, the following books may be
+helpful to complement the lectures:</p>
+<ul>
+<li><p><a href="http://www.cs.nott.ac.uk/~pszgmh/pih.html">Programming
+in Haskell, 2nd edition</a> by Graham Hutton.</p></li>
+<li><p><a
+href="https://www.cs.ox.ac.uk/publications/books/functional/">Thinking
+Functionally with Haskell</a> by Richard Bird.</p></li>
+</ul>
+<p>Copies of both books are available on reserve at the <a
+href="https://www.polytechnique.edu/bibliotheque/fr">Bibliothèque
+Centrale</a>. (The <a
+href="http://www.cs.nott.ac.uk/~pszgmh/pih.html">book webpage</a> for
+<em>Programming in Haskell</em> also provides links to slides and videos
+based on Hutton’s Functional Programming course at Nottingham
+University.)</p>
+<p>There are also several good books on Haskell that are freely
+available online:</p>
+<ul>
+<li><p><a href="http://learnyouahaskell.com/">Learn you a Haskell for
+Great Good!</a> A colorful introduction to the language.</p></li>
+<li><p><a href="https://en.wikibooks.org/wiki/Haskell">Haskell
+WikiBook</a>. Includes a Beginner’s Track as well as an Advanced Track
+with lots of more advanced material.</p></li>
+<li><p><a href="http://book.realworldhaskell.org/read/">Real World
+Haskell</a>. Includes extended examples of practical
+applications.</p></li>
+</ul>
+<p>The search engine <a href="https://hoogle.haskell.org/">Hoogle</a>
+allows you to search for functions in the Haskell library by entering
+their type.</p>
+<p>Finally, if you enjoy this course and want to go further, you may be
+interested in:</p>
+<ul>
+<li><p>Samuel Mimram’s <a
+href="https://www.lix.polytechnique.fr/Labo/Samuel.Mimram/teaching/INF551/">graduate
+course</a> and associated book <a
+href="http://www.lix.polytechnique.fr/Labo/Samuel.Mimram/teaching/INF551/course.pdf">Program
+= Proof</a>, which works all the way up to an introduction to homotopy
+type theory.</p></li>
+<li><p>David Thrane Christiansen’s introduction to <a
+href="https://lean-lang.org/functional_programming_in_lean/">Functional
+Programming in Lean</a>, which is a dependently typed functional
+programming language and proof assistant of increasing popularity in the
+mathematics community.</p></li>
+<li><p><a
+href="https://www.cs.ox.ac.uk/publications/books/adwh/">Algorithm Design
+with Haskell</a> by Richard Bird and Jeremy Gibbons, which goes deep
+into the design, implementation, and analysis of various classical
+algorithms from a functional programming perspective.</p></li>
+</ul>
+<hr />
+<p><a name="labs"></a></p>
+<h2 id="labs">Labs</h2>
+<p>Since the first lab is scheduled before the first lecture, lab
+exercises are staggered over two weeks, and you should try to complete
+the “non-optional” exercises by the end of the lab following the
+associated lecture.</p>
+<ul>
+<li>07 Sep [<a href="Labs/Lab0/Lab0.html">Lab 0</a>]: getting started
+with Haskell</li>
+<li>07 Sep &amp; 14 Sep [<a href="Labs/Lab1/Lab1.html">Lab 1</a>]:
+first-order data types</li>
+<li>14 Sep &amp; 21 Sep [<a href="Labs/Lab2/Lab2.html">Lab 2</a>]:
+higher-order functions and type classes</li>
+<li>21 Sep &amp; 28 Sep [<a href="Labs/Lab3/Lab3.html">Lab 3</a>]:
+lambda calculus and typing</li>
+<li>28 Sep &amp; 05 Oct [<a href="Labs/Lab4/Lab4.html">Lab 4</a>]:
+side-effects and monads</li>
+<li>05 Oct &amp; 12 Oct [<a href="Labs/Lab5/Lab5.html">Lab 5</a>]:
+laziness and infinite objects</li>
+<li>12 Oct &amp; 19 Oct [Lab 6]: working on <a
+href="Labs/Lab5/Lab5.html">Lab 5</a> and on the <a
+href="Project/README.html">final project</a>.</li>
+<li>19 Oct [Lab 7]: working on the <a href="Project/README.html">final
+project</a>.</li>
+</ul>
+<hr />
+<p><a name="lectures"></a></p>
+<h2 id="lectures">Lectures</h2>
+<ul>
+<li>07/09/2026 Lecture 0: Introduction to functional programming <a
+href="Slides/IntroSlides.pdf">(slides)</a> <a
+href="Notes/IntroNotes.pdf">(notes)</a> <a
+href="Code/IntroCode.hs">(code)</a></li>
+<li>09/09/2026 Lecture 1: First-order data types <a
+href="Slides/DataSlides.pdf">(slides)</a> <a
+href="Notes/DataNotes.pdf">(notes)</a> <a
+href="Code/DataCode.hs">(code)</a></li>
+<li>16/09/2026 Lecture 2: Higher-order functions and type classes <a
+href="Slides/HOSlides.pdf">(slides)</a> <a
+href="Notes/HONotes.pdf">(notes)</a> <a
+href="Code/HOCode.hs">(code)</a></li>
+<li>23/09/2026 Lecture 3: Lambda calculus and typing <a
+href="Slides/LambdaSlides.pdf">(slides)</a> <a
+href="Notes/LambdaNotes.pdf">(notes)</a> see also: <a
+href="https://arxiv.org/pdf/0804.3434.pdf">(Peter Selinger’s Lecture
+Notes on the Lambda Calculus)</a> <a
+href="https://www.georgejkaye.com/lamviz/visualiser/">(George Kaye’s
+λ-term visualiser)</a></li>
+<li>30/09/2026 Lecture 4: Side-effects and monads <a
+href="Slides/EffectsSlides.pdf">(slides)</a> <a
+href="Notes/EffectsNotes.pdf">(notes)</a> <a
+href="Code/effects.py">(python code)</a> <a
+href="Code/EffectsCode.hs">(haskell code)</a></li>
+<li>07/10/2026 Lecture 5: Introduction to category theory. Reading
+material: <a href="https://arxiv.org/pdf/2209.01259">Category Theory for
+Programming</a> by Benedikt Ahrens and Kobe Wullaert</li>
+<li>14/10/2026 Lecture 6: Lazy evaluation and infinite objects <a
+href="Slides/LazySlides.pdf">(slides)</a> <a
+href="Code/LazyCode.hs">(code)</a></li>
+<li>21/10/2026 Lecture 7: Derivatives of data types and zippers <a
+href="Slides/ZipperSlides.pdf">(slides)</a> <a
+href="Code/ZipperCode.hs">(code)</a> <a href="Code/bb5.hs">(little
+turing machine simulator)</a> <a
+href="https://en.wikibooks.org/wiki/Haskell/Zippers">(Haskell Wikibook
+on Zippers)</a> <a
+href="https://www.st.cs.uni-saarland.de/edu/seminare/2005/advanced-fp/docs/huet-zipper.pdf">(Gérard
+Huet’s “The Zipper”)</a> <a
+href="http://strictlypositive.org/diff.pdf">(Conor McBride’s “The
+Derivative of a Regular Type is its Type of One-Hole Contexts”)</a></li>
+</ul>
+<hr />
+<p><a name="project"></a></p>
+<h2 id="project">Project</h2>
+<p>This year’s project is to build <a href="Project/README.html">a
+natural language interface based on Lambek calculus</a>.</p>
+<p>You can have a look at the project pages from previous years:</p>
+<ul>
+<li>2025: <a href="../2025/Project/README.html">a natural language
+interface based on Lambek calculus</a></li>
+<li>2024: <a href="../2024/Project/README.html">a text adventure game on
+and around trees</a></li>
+<li>2023: <a href="../2023/Project/README.html">a text adventure game on
+and around trees</a></li>
+<li>2022: <a href="../2022/Project/Project.html">an interpreter for
+untyped lambda calculus</a></li>
+<li>2021: <a href="../2021/MySAT/README.html">a SAT solver</a></li>
+</ul>
+</body>
+</html>

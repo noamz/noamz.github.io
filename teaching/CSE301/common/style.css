@@ -1,0 +1,16 @@
+@import 'styling.css';
+
+div.mandatory {
+    border: 3px solid dodgerblue;
+    padding: 10px;
+}
+
+div.optional {
+    border: 3px solid salmon;
+    padding: 10px;
+}
+
+div.mixed {
+    border: 3px solid purple;
+    padding: 10px;
+}

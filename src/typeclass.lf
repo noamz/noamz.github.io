@@ -1,0 +1,248 @@
+%% A call-by-value language, with typeclasses
+%% Note: to run in Twelf CVS, auto-freezing must be turned off
+%% (in emacs, "C-c < autoFreeze false").
+
+tp : type.                      % types
+
+val : tp -> type.               % values
+kon : tp -> tp -> type.         % (delimited) continuations
+exp : tp -> type.               % expressions
+
+! : val A -> exp A.             %prefix 10 !.
+$ : kon A B -> exp A -> exp B.  %infix right 11 $.
+
+%% "apply" function defining defunctionalized continuations
+%% Since Twelf does coverage checking right to left, we have
+%% to give the arguments in the reverse order.
+
+apply' : val A -> kon A B -> exp B -> type.
+%mode apply' +V +K -E.
+%worlds () (apply' _ _ _).
+%abbrev apply : kon A B -> val A -> exp B -> type
+ = [K] [V] [E] apply' V K E.
+
+%% generic big-step operational semantics
+
+eval : exp A -> val A -> type.
+%mode eval +E -V.
+- : eval (! V) V.
+- : eval (F $ E) VR
+        <- eval E V
+        <- apply F V E'
+        <- eval E' VR.
+
+%% Note that Twelf will discharge the following covers check
+%% vacuously, because exp A is uninhabited.  We could move it to a
+%% later point, though it would be nice if we could tell Twelf not to
+%% take advantage of the fact that exp A is currently uninhabited.
+%% And of course we want %partial rather than %covers...
+%worlds () (eval _ _).
+%covers eval +E -V.
+
+%% some types, defined by value constructors
+
+1 : tp.
+<> : val 1.
+
+0 : tp.
+
+* : tp -> tp -> tp.
+        %infix right 12 *.
+pair : val A -> val B -> val (A * B).
+
++ : tp -> tp -> tp.
+        %infix right 11 +.
+inl : val A -> val (A + B).
+inr : val B -> val (A + B).
+
+=> : tp -> tp -> tp.
+        %infix right 10 =>.
+fn : kon A B -> val (A => B).
+
+∀ : (tp -> tp) -> tp.
+Λ : ({x}val (A x)) -> val (∀ A).
+
+rec : (tp -> tp) -> tp.
+fold : val (A* (rec A*)) -> val (rec A*).
+
+bool = 1 + 1.
+true = inl <>.
+false = inr <>.
+
+maybe = [A] A + 1.
+nothing : val (maybe A) = inr <>.
+just : val A -> val (maybe A) = [V] inl V.
+
+nat = rec [X] 1 + X.
+z : val nat = fold (inl <>).
+s : val nat -> val nat = [V] fold (inr V).
+
+list = [A] rec [X] 1 + A * X.
+nil : val (list A) = fold (inl <>).
+cons : val A -> val (list A) -> val (list A) =
+        [V] [Vs] fold (inr (pair V Vs)).
+
+%% some continuation combinators, defined by pattern-matching
+
+and : kon (bool * bool) bool.
+- : apply and (pair true true) (! true).
+- : apply and (pair true false) (! false).
+- : apply and (pair false _) (! false).
+
+or : kon (bool * bool) bool.
+- : apply or (pair false false) (! false).
+- : apply or (pair false true) (! true).
+- : apply or (pair true _) (! true).
+
+λ : (val A -> exp B) -> kon A B.
+- : apply (λ F) V (F V).
+
+%% useful syntactic sugar
+let : exp A -> (val A -> exp B) -> exp B = [E] [F] λ F $ E.
+
+id : kon A A = λ [x] ! x.
+
+split : (val A -> val B -> exp C) -> kon (A * B) C.
+- : apply (split E*) (pair V1 V2) (E* V1 V2).
+
+fst : kon (A * B) A = split [x] [y] ! x.
+snd : kon (A * B) B = split [x] [y] ! y.
+
+case : kon A C -> kon B C -> kon (A + B) C.
+- : apply (case K1 K2) (inl V) E
+        <- apply K1 V E.
+- : apply (case K1 K2) (inr V) E
+        <- apply K2 V E.
+
+funsplit : (kon A B -> exp C) -> kon (A => B) C.
+- : apply (funsplit E*) (fn F) (E* F).
+
+gensplit : (({x}val (A x)) -> exp C) -> kon (∀ A) C.
+- : apply (gensplit E*) (Λ V) (E* V).
+
+unfold : kon (A* (rec A*)) C -> kon (rec A*) C.
+- : apply (unfold K) (fold V) E
+        <- apply K V E.
+
+append : kon (list A * list A) (list A).
+- : apply append (pair nil L2) (! L2).
+- : apply append (pair (cons V L1) L2)
+     (let (append $ ! pair L1 L2) [L'] ! cons V L').
+
+%total K (apply' _ K _). %unique apply' +V +K -E.
+
+%% TYPECLASSES
+
+%% the EQ typeclass
+
+EQ : tp -> type.
+eq : EQ A -> kon (A * A) bool.
+
+%% the FUNCTOR typeclass
+
+FUNCTOR : (tp -> tp) -> type.
+fmap : FUNCTOR F -> kon A B -> kon (F A) (F B).
+
+%% the MONAD typeclass
+
+MONAD : (tp -> tp) -> type.
+eta : MONAD T -> kon A (T A).
+ext : MONAD T -> kon A (T B) -> kon (T A) (T B).
+return : MONAD T -> exp A -> exp (T A) = [M] [E] eta M $ E.
+bind : MONAD T -> exp (T A) -> kon A (T B) -> exp (T B) = [M] [E] [K] ext M K $ E.
+
+%% various EQs
+
+1eq : EQ 1.
+- : apply (eq 1eq) (pair <> <>) (! true).
+
+sumeq : EQ A -> EQ B -> EQ (A + B).
+- : apply (eq (sumeq EqA EqB)) (pair (inl Va1) (inl Va2))
+	(eq EqA $ ! pair Va1 Va2).
+- : apply (eq (sumeq EqA EqB)) (pair (inl Va1) (inr Vb2))
+	(! false).
+- : apply (eq (sumeq EqA EqB)) (pair (inr Vb1) (inl Va2))
+	(! false).
+- : apply (eq (sumeq EqA EqB)) (pair (inr Vb1) (inr Vb2))
+	(eq EqB $ ! pair Vb1 Vb2).
+
+paireq : EQ A -> EQ B -> EQ (A * B).
+- : apply (eq (paireq EqA EqB)) (pair (pair Va1 Vb1) (pair Va2 Vb2))
+       (let (eq EqA $ ! pair Va1 Va2) [x]
+          let (eq EqB $ ! pair Vb1 Vb2) [y]
+          and $ ! pair x y).
+
+nateq : EQ nat.
+- : apply (eq nateq) (pair z z) (! true).
+- : apply (eq nateq) (pair z (s _)) (! false).
+- : apply (eq nateq) (pair (s _) z) (! false).
+- : apply (eq nateq) (pair (s N1) (s N2)) (eq nateq $ ! pair N1 N2).
+
+%total K (apply' _ K _). %unique apply' +V +K -E.
+
+%% various FUNCTORs
+
+idf : FUNCTOR ([A]A).
+- : apply (fmap idf K) V E
+     <- apply K V E.
+
+prodf : FUNCTOR F -> FUNCTOR G -> FUNCTOR ([A] F A * G A).
+- : apply (fmap (prodf F G) K) (pair V1 V2)
+     (let (fmap F K $ ! V1) [x] let (fmap G K $ ! V2) [y] ! pair x y).
+
+expf : FUNCTOR ([A]B => A).
+- : apply (fmap expf K) (fn K') (! fn (λ [x] K $ K' $ ! x)).
+
+listf : FUNCTOR ([A]list A).
+- : apply (fmap listf K) nil (! nil).
+- : apply (fmap listf K) (cons V VS) (let (K $ ! V) [x]
+                                  let (fmap listf K $ ! VS) [xs]
+                                  ! cons x xs).
+
+%total K (apply' _ K _). %unique apply' +V +K -E.
+
+%% various MONADs
+
+idm : MONAD ([a]a).
+- : apply (eta idm) V (! V).
+- : apply (ext idm K) V E
+     <- apply K V E.
+
+maybem : MONAD ([a]maybe a).
+- : apply (eta maybem) V (! just V).
+- : apply (ext maybem K) V (case K (λ [_] ! nothing) $ ! V).
+
+%total K (apply' _ K _). %unique apply' +V +K -E.
+
+%% an example
+
+%query 1 *
+  eval (fmap F (λ [x] ! s x) $
+            ! pair (cons z (cons z nil)) (cons (s z) (cons (s z) nil))) R.
+% ---------- Solution 1 ----------
+% R = pair (cons (s z) (cons (s z) nil)) (cons (s (s z)) (cons (s (s z)) nil));
+% F = prodf listf listf.
+% ____________________________________________
+
+cond : exp C -> exp C -> kon bool C =
+    [E1] [E2] case (λ [_] E1) (λ [_] E2).
+
+lookup : EQ A -> val A -> kon (list (A * B)) (maybe B).
+- : apply (lookup Eq V) nil (! nothing).
+- : apply (lookup Eq V) (cons (pair V' VE) Vs)
+     (cond (! just VE) (lookup Eq V $ ! Vs) $ 
+        (eq Eq $ ! pair V V')).
+
+%total K (apply' _ K _). %unique apply' +V +K -E.
+
+one = s z. two = s one. three = s two. four = s three.
+
+%query 1 *
+  eval (bind _ (lookup _ one $ ! cons (pair z three)
+                  (cons (pair one four) (cons (pair two z) nil)))
+          (λ [x] return _ (! s x))) R.
+% ---------- Solution 1 ----------
+% R = just (s four).
+% ____________________________________________
+
+

@@ -1,0 +1,398 @@
+ <!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title></title>
+  <style type="text/css">code{white-space: pre;}</style>
+  <style type="text/css">
+div.sourceCode { overflow-x: auto; }
+table.sourceCode, tr.sourceCode, td.lineNumbers, td.sourceCode {
+  margin: 0; padding: 0; vertical-align: baseline; border: none; }
+table.sourceCode { width: 100%; line-height: 100%; }
+td.lineNumbers { text-align: right; padding-right: 4px; padding-left: 4px; color: #aaaaaa; border-right: 1px solid #aaaaaa; }
+td.sourceCode { padding-left: 5px; }
+code > span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code > span.dt { color: #902000; } /* DataType */
+code > span.dv { color: #40a070; } /* DecVal */
+code > span.bn { color: #40a070; } /* BaseN */
+code > span.fl { color: #40a070; } /* Float */
+code > span.ch { color: #4070a0; } /* Char */
+code > span.st { color: #4070a0; } /* String */
+code > span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code > span.ot { color: #007020; } /* Other */
+code > span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code > span.fu { color: #06287e; } /* Function */
+code > span.er { color: #ff0000; font-weight: bold; } /* Error */
+code > span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+code > span.cn { color: #880000; } /* Constant */
+code > span.sc { color: #4070a0; } /* SpecialChar */
+code > span.vs { color: #4070a0; } /* VerbatimString */
+code > span.ss { color: #bb6688; } /* SpecialString */
+code > span.im { } /* Import */
+code > span.va { color: #19177c; } /* Variable */
+code > span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code > span.op { color: #666666; } /* Operator */
+code > span.bu { } /* BuiltIn */
+code > span.ex { } /* Extension */
+code > span.pp { color: #bc7a00; } /* Preprocessor */
+code > span.at { color: #7d9029; } /* Attribute */
+code > span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code > span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code > span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code > span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+  </style>
+  <link rel="stylesheet" href="../style.css">
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<p><a href="https://www.lix.polytechnique.fr/Labo/Noam.ZEILBERGER/teaching/CSE301/">CSE301</a></p>
+<h1 id="lab-6-laziness-and-infinite-objects">Lab 6 (laziness and infinite objects)</h1>
+<h2 id="general-instructions">General instructions</h2>
+<ul>
+<li><p>The exercises below can be done in any order. You should try to complete the non-optional exercises, although it is okay if you do not manage to finish them all before the deadline. Sections containing mandatory exercises are indicated in blue, sections containing optional ones in red, and sections containing a mix of both in purple.</p></li>
+<li><p>Download the archive <a href="Lab6files.zip" class="uri">Lab6files.zip</a>, which contains three files:</p>
+<ul>
+<li>Lab6.hs: the template file for this lab</li>
+<li>Types.hs: includes type definitions and a few utility functions, imported from Lab6.hs</li>
+<li>DomViz.hs: contains some visualization procedures based on the <a href="https://archives.haskell.org/projects.haskell.org/diagrams/">diagrams library</a></li>
+</ul></li>
+<li><p>You should <strong>not</strong> modify <code>Types.hs</code>. Any data or types that you define yourself should go in <code>Lab6.hs</code>.</p></li>
+<li><p>If you want to use the visualization routines, you will need to uncomment the <code>import DomViz</code> statement in the template, and also have the diagrams library installed. On the lab machines, installing the library should be as simple as running</p>
+<pre><code>cabal install --lib diagrams diagrams-contrib diagrams-lib diagrams-svg</code></pre>
+<p>from a terminal, but if you have trouble, please ask for help.</p></li>
+<li><p>If you wish to import additional modules, then you may only import libraries from <a href="http://hackage.haskell.org/package/base">the standard library</a>. Additionally, all modules you import must be &quot;Safe&quot; on Hackage.</p></li>
+<li><p>When you are finished, upload your file <code>Lab6.hs</code> to Moodle before the deadline. Make sure that you submit a working Haskell file!</p></li>
+</ul>
+<h2 id="some-header-magic">Some header magic</h2>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- setting the &quot;warn-incomplete-patterns&quot; flag asks GHC to warn you</span>
+<span class="co">-- about possible missing cases in pattern-matching definitions</span>
+<span class="ot">{-# OPTIONS_GHC -fwarn-incomplete-patterns #-}</span>
+
+<span class="co">-- see https://wiki.haskell.org/Safe_Haskell</span>
+<span class="ot">{-# LANGUAGE Safe #-}</span>
+
+<span class="kw">module</span> <span class="dt">Lab6</span> <span class="kw">where</span>
+
+<span class="kw">import </span><span class="dt">Data.List</span>
+<span class="kw">import </span><span class="dt">Data.Tree</span>
+
+<span class="kw">import </span><span class="dt">System.Random</span>
+
+<span class="kw">import </span><span class="dt">Types</span>
+<span class="co">-- import DomViz</span>
+<span class="co">{- Uncomment the previous line if you want to use the visualization routines. -}</span></code></pre></div>
+<h2 id="background">Background</h2>
+<h3 id="the-game-of-domineering">The game of Domineering</h3>
+<p><strong>Domineering</strong> is a two-player strategy game that can be played over any shape board composed out of some collection of squares. Players alternate taking turns placing dominoes on the board to cover up a pair of squares, with one player (which we will refer to as &quot;H&quot;) always placing them horizontally, and the other player (&quot;V&quot;) always placing them vertically. The first player who cannot make a move loses.</p>
+<p>For example, below is the full record of a game played on a 4x4 board, with H playing first in round 1 and winning in round 8, since V has nowhere left to place a domino.</p>
+<table>
+<tr>
+<td>
+<img src="diagrams/board4x4-1.svg"/>
+</td>
+<td>
+<img src="diagrams/board4x4-2.svg"/>
+</td>
+<td>
+<img src="diagrams/board4x4-3.svg"/>
+</td>
+<td>
+<img src="diagrams/board4x4-4.svg"/>
+</td>
+</tr>
+<tr>
+<td>
+<img src="diagrams/board4x4-5.svg"/>
+</td>
+<td>
+<img src="diagrams/board4x4-6.svg"/>
+</td>
+<td>
+<img src="diagrams/board4x4-7.svg"/>
+</td>
+<td>
+<img src="diagrams/board4x4-8.svg"/>
+</td>
+</tr>
+</table>
+<p>Here is another example of a game on a 5x5 board, where this time H loses in round 13. (We give only the abbreviated transcript of the game, showing the final position and the labelling of the moves by round.)</p>
+<p><img src="diagrams/board5x5.svg" /></p>
+<p>A Domineering board does not necessarily have to be square. For example, here we see the transcript of a game on a board with two columns and nine rows.</p>
+<p><img src="diagrams/board2x9.svg" /></p>
+<p>Nor does the board have to be contiguous. Here are some games played on crosshatch-shaped boards of different sizes:</p>
+<table>
+<tr>
+<td>
+<img src="diagrams/hatch2.svg"/>
+</td>
+<td>
+<img src="diagrams/hatch3.svg"/>
+</td>
+</tr>
+</table>
+<h3 id="recent-developments">Recent developments</h3>
+<p>In 2019, one of the most remarkable games in Domineering history was played between Alpha Dom and Lee Sedom (as recounted in this <a href="https://www.youtube.com/watch?v=WXuK6gekU1Y">award-winning documentary</a>). Below we show the transcript of this historic game (where Alpha Dom claimed victory in round 28), as well as the transcript of another game demonstrating Alpha Dom's mastery over a much lower-skilled opponent.</p>
+<p><em>Alpha Dom vs Lee Sedom</em> (2019):</p>
+<p><img src="diagrams/alphadom-vs-leesedom.svg"/></p>
+<p><em>Alpha Dom vs Ran Dom</em> (2019):</p>
+<p><img src="diagrams/alphadom-vs-random.svg"/></p>
+<h3 id="representing-the-game">Representing the game</h3>
+<p>In this lab, you will be tasked with writing various functions related to playing the game of Domineering.</p>
+<p>Let's begin by establishing the basic representation for players, moves, and boards.</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="kw">data</span> <span class="dt">Player</span> <span class="fu">=</span> <span class="dt">H</span> <span class="fu">|</span> <span class="dt">V</span>
+  <span class="kw">deriving</span> (<span class="dt">Eq</span>, <span class="dt">Ord</span>, <span class="dt">Show</span>)
+
+<span class="kw">type</span> <span class="dt">Cell</span> <span class="fu">=</span> (<span class="dt">Int</span>, <span class="dt">Int</span>)
+
+<span class="kw">data</span> <span class="dt">Board</span> <span class="fu">=</span> <span class="dt">Board</span> {<span class="ot"> turn ::</span> <span class="dt">Player</span>,<span class="ot"> free ::</span> [<span class="dt">Cell</span>],<span class="ot"> hist ::</span> [<span class="dt">Cell</span>] }
+  <span class="kw">deriving</span> (<span class="dt">Eq</span>, <span class="dt">Show</span>)</code></pre></div>
+<p>A board is represented by a record containing three fields:</p>
+<ul>
+<li><code>turn</code> specifies the player whose turn it is to play;</li>
+<li><code>free</code> specifies the list of unoccupied squares (the order does not matter);</li>
+<li><code>hist</code> specifies the list of previous moves played over the course of the game, <em>in reverse order.</em></li>
+</ul>
+<p>We do not make any type distinction between &quot;squares&quot; and &quot;moves&quot;: both are represented by values of type <code>Cell</code>, this being a synonym for the type <code>(Int, Int)</code> of two-dimensional integer coordinates. However, when we indicate a move by a cell, this is always interpreted as referring to the coordinate of the <em>lower left corner</em> of the domino.</p>
+<p>For example, consider this board:</p>
+<p><img src="diagrams/board4x4-3.svg"/></p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell">board4x4_3 <span class="fu">=</span> <span class="dt">Board</span> { turn <span class="fu">=</span> <span class="dt">H</span>,
+                     free <span class="fu">=</span> [(<span class="dv">1</span>,<span class="dv">1</span>),(<span class="dv">1</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">3</span>),(<span class="dv">2</span>,<span class="dv">4</span>),(<span class="dv">3</span>,<span class="dv">2</span>),(<span class="dv">3</span>,<span class="dv">3</span>),(<span class="dv">3</span>,<span class="dv">4</span>),(<span class="dv">4</span>,<span class="dv">1</span>),(<span class="dv">4</span>,<span class="dv">2</span>),(<span class="dv">4</span>,<span class="dv">3</span>),(<span class="dv">4</span>,<span class="dv">4</span>)],
+                     hist <span class="fu">=</span> [(<span class="dv">1</span>,<span class="dv">3</span>),(<span class="dv">2</span>,<span class="dv">1</span>)] }</code></pre></div>
+<p>Here we have assigned coordinates to the cells ranging from (1,1) for the lower left square to (4,4) for the upper right square. In round 1, H plays a horizontal domino at (2,1), which also occupies the cell (3,1). In round 2, V plays a vertical domino at (1,3), which also occupies the cell (1,4). (Note our visualization conventions are that the x coordinate increases as we move rightwards across the board, and the y coordinate increases as we move upwards across the board.)</p>
+<p>The following utility functions will be useful:</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- given a cell c and a player p, compute the adjacent cell c&#39;</span>
+<span class="co">-- that is also occupied if p plays a domino at c</span>
+<span class="ot">adjCell ::</span> <span class="dt">Cell</span> <span class="ot">-&gt;</span> <span class="dt">Player</span> <span class="ot">-&gt;</span> <span class="dt">Cell</span>
+adjCell (x,y) <span class="dt">H</span> <span class="fu">=</span> (x<span class="fu">+</span><span class="dv">1</span>,y)
+adjCell (x,y) <span class="dt">V</span> <span class="fu">=</span> (x,y<span class="fu">+</span><span class="dv">1</span>)
+
+<span class="co">-- compute the opponent of a player</span>
+<span class="ot">opp ::</span> <span class="dt">Player</span> <span class="ot">-&gt;</span> <span class="dt">Player</span>
+opp <span class="dt">H</span> <span class="fu">=</span> <span class="dt">V</span>
+opp <span class="dt">V</span> <span class="fu">=</span> <span class="dt">H</span>
+
+<span class="co">-- determine whether a move is valid in a given board</span>
+<span class="ot">valid ::</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> <span class="dt">Cell</span> <span class="ot">-&gt;</span> <span class="dt">Bool</span>
+valid b c <span class="fu">=</span> c <span class="ot">`elem`</span> free b <span class="fu">&amp;&amp;</span> adjCell c (turn b) <span class="ot">`elem`</span> free b</code></pre></div>
+<p>You may also wish to experiment using the following functions that construct boards of different shapes.</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- create an empty board from an arbitrary list of cells</span>
+<span class="ot">empty ::</span> [<span class="dt">Cell</span>] <span class="ot">-&gt;</span> <span class="dt">Board</span>
+empty cs <span class="fu">=</span> <span class="dt">Board</span> { turn <span class="fu">=</span> <span class="dt">H</span>, free <span class="fu">=</span> cs, hist <span class="fu">=</span> [] }
+
+<span class="co">-- create a rectangular board of arbitrary dimensions</span>
+<span class="ot">board ::</span> <span class="dt">Int</span> <span class="ot">-&gt;</span> <span class="dt">Int</span> <span class="ot">-&gt;</span> <span class="dt">Board</span>
+board maxx maxy <span class="fu">=</span> empty [(x,y) <span class="fu">|</span> x <span class="ot">&lt;-</span> [<span class="dv">1</span><span class="fu">..</span>maxx], y <span class="ot">&lt;-</span> [<span class="dv">1</span><span class="fu">..</span>maxy]]
+
+<span class="co">-- create a crosshatch-shaped square board of arbitrary dimension</span>
+<span class="ot">hatch ::</span> <span class="dt">Int</span> <span class="ot">-&gt;</span> <span class="dt">Board</span>
+hatch n <span class="fu">=</span> empty [(x,y) <span class="fu">|</span> x <span class="ot">&lt;-</span> [<span class="dv">1</span><span class="fu">..</span><span class="dv">2</span><span class="fu">*</span>n<span class="fu">+</span><span class="dv">1</span>], y <span class="ot">&lt;-</span> [<span class="dv">1</span><span class="fu">..</span><span class="dv">2</span><span class="fu">*</span>n<span class="fu">+</span><span class="dv">1</span>], odd y <span class="fu">||</span> x <span class="fu">==</span> <span class="dv">1</span> <span class="fu">||</span> x <span class="fu">==</span> (<span class="dv">2</span><span class="fu">*</span>n<span class="fu">+</span><span class="dv">1</span>) <span class="fu">||</span> odd x]</code></pre></div>
+<h3 id="visualization">Visualization</h3>
+<p>As already mentioned, you can uncomment the line <code>import DomViz</code> in order to get some functions for visualizing Domineering games, which were programmed using the <a href="https://archives.haskell.org/projects.haskell.org/diagrams/">diagrams library</a> for Haskell. You are not obligated to use this module, but what follows is a description. The file DomViz.hs begins with the following lines:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="ot">{-# LANGUAGE Trustworthy #-}</span>
+
+<span class="kw">module</span> <span class="dt">DomViz</span> (boardSVG, boardSVG&#39;, gametreeSVG, gametreeSVG&#39;) <span class="kw">where</span></code></pre></div>
+<p>The first line is just a <a href="https://wiki.haskell.org/Language_Pragmas">language pragma</a> asserting that it is okay to import this module in <a href="https://wiki.haskell.org/Safe_Haskell">Safe Haskell</a>. The second (non-empty) line is more important: it gives a name to the module and tells the compiler to export four of the definitions from the file. If we had instead written</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">module</span> <span class="dt">DomViz</span> <span class="kw">where</span></code></pre></div>
+<p>then the compiler would export <em>all</em> of the definitions in the file, and we would see them whenever we do an <code>import DomViz</code>. Thus, giving an explicit list of exports when defining a module helps to provide a bit of encapsulation.</p>
+<p>Anyways, the pair of functions</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="ot">boardSVG ::</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> FilePath <span class="ot">-&gt;</span> <span class="dt">IO</span> ()
+<span class="ot">gametreeSVG ::</span> <span class="dt">Tree</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> FilePath <span class="ot">-&gt;</span> <span class="dt">IO</span> ()</code></pre></div>
+<p>behave as follows. Given a board <code>b</code> and a file path (= string) <code>basename</code>, the command <code>boardSVG b basename</code> creates an SVG file named <code>basename ++ &quot;.svg&quot;</code> containing a graphical representation of <code>b</code>. For example, after introducing the definitions:</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell">alphaDom_vs_LeeSedom <span class="fu">=</span>
+  <span class="dt">Board</span> { turn <span class="fu">=</span> <span class="dt">V</span>,
+          free <span class="fu">=</span> [(<span class="fu">-</span><span class="dv">4</span>,<span class="dv">1</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="dv">3</span>),(<span class="fu">-</span><span class="dv">2</span>,<span class="dv">0</span>),(<span class="fu">-</span><span class="dv">2</span>,<span class="dv">4</span>),(<span class="dv">2</span>,<span class="dv">1</span>),(<span class="dv">2</span>,<span class="dv">4</span>),(<span class="dv">3</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="dv">3</span>,<span class="dv">4</span>),(<span class="dv">4</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="dv">4</span>,<span class="dv">0</span>)],
+          hist <span class="fu">=</span> [(<span class="dv">0</span>,<span class="dv">4</span>),(<span class="dv">4</span>,<span class="dv">1</span>),(<span class="dv">0</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="fu">-</span><span class="dv">3</span>),(<span class="fu">-</span><span class="dv">1</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="dv">2</span>,<span class="fu">-</span><span class="dv">1</span>),(<span class="fu">-</span><span class="dv">2</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="fu">-</span><span class="dv">1</span>),(<span class="fu">-</span><span class="dv">1</span>,<span class="dv">2</span>),(<span class="dv">4</span>,<span class="dv">3</span>),(<span class="dv">1</span>,<span class="dv">2</span>),(<span class="fu">-</span><span class="dv">2</span>,<span class="dv">2</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="fu">-</span><span class="dv">2</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="dv">2</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="dv">4</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="fu">-</span><span class="dv">3</span>,<span class="dv">1</span>),(<span class="dv">2</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="dv">4</span>),(<span class="fu">-</span><span class="dv">1</span>,<span class="dv">3</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="dv">2</span>),(<span class="fu">-</span><span class="dv">3</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="dv">3</span>,<span class="fu">-</span><span class="dv">1</span>),(<span class="dv">1</span>,<span class="fu">-</span><span class="dv">3</span>),(<span class="fu">-</span><span class="dv">2</span>,<span class="fu">-</span><span class="dv">3</span>),(<span class="dv">3</span>,<span class="dv">1</span>),(<span class="dv">1</span>,<span class="dv">3</span>)] }
+
+alphaDom_vs_RanDom <span class="fu">=</span>
+  <span class="dt">Board</span> { turn <span class="fu">=</span> <span class="dt">V</span>,
+          free <span class="fu">=</span> [(<span class="fu">-</span><span class="dv">4</span>,<span class="fu">-</span><span class="dv">3</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="dv">0</span>),(<span class="fu">-</span><span class="dv">2</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="fu">-</span><span class="dv">2</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="fu">-</span><span class="dv">1</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="fu">-</span><span class="dv">1</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="fu">-</span><span class="dv">1</span>,<span class="dv">2</span>),(<span class="fu">-</span><span class="dv">1</span>,<span class="dv">4</span>),(<span class="dv">0</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="dv">0</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="dv">0</span>,<span class="dv">2</span>),(<span class="dv">0</span>,<span class="dv">4</span>),(<span class="dv">1</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="dv">1</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="dv">1</span>,<span class="dv">2</span>),(<span class="dv">1</span>,<span class="dv">4</span>),(<span class="dv">2</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="dv">2</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">4</span>),(<span class="dv">3</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="dv">4</span>,<span class="dv">0</span>),(<span class="dv">4</span>,<span class="dv">3</span>)],
+          hist <span class="fu">=</span> [(<span class="fu">-</span><span class="dv">3</span>,<span class="dv">4</span>),(<span class="dv">2</span>,<span class="fu">-</span><span class="dv">1</span>),(<span class="fu">-</span><span class="dv">3</span>,<span class="dv">2</span>),(<span class="dv">4</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="dv">3</span>),(<span class="dv">3</span>,<span class="dv">4</span>),(<span class="dv">2</span>,<span class="dv">1</span>),(<span class="fu">-</span><span class="dv">3</span>,<span class="dv">1</span>),(<span class="dv">3</span>,<span class="dv">1</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="fu">-</span><span class="dv">1</span>),(<span class="fu">-</span><span class="dv">2</span>,<span class="fu">-</span><span class="dv">1</span>),(<span class="fu">-</span><span class="dv">2</span>,<span class="dv">3</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="dv">1</span>),(<span class="dv">1</span>,<span class="dv">3</span>),(<span class="dv">4</span>,<span class="fu">-</span><span class="dv">4</span>),(<span class="fu">-</span><span class="dv">4</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="dv">4</span>,<span class="dv">1</span>),(<span class="dv">1</span>,<span class="fu">-</span><span class="dv">3</span>),(<span class="dv">3</span>,<span class="fu">-</span><span class="dv">2</span>),(<span class="fu">-</span><span class="dv">2</span>,<span class="fu">-</span><span class="dv">3</span>)] }</code></pre></div>
+<p>visualizations for the two recent victories by Alpha Dom that we mentioned above can be created by running the following commands:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="fu">&gt;</span> boardSVG alphaDom_vs_LeeSedom <span class="st">&quot;alphadom-vs-leesedom&quot;</span>
+<span class="fu">&gt;</span> boardSVG alphaDom_vs_RanDom <span class="st">&quot;alphadom-vs-random&quot;</span></code></pre></div>
+<p>Similarly, given a game tree <code>t</code> and a string <code>basename</code>, the command <code>gametreeSVG t basename</code> creates an SVG file named <code>basename ++ &quot;.svg&quot;</code> containing a graphical representation of <code>t</code>. We will give a demonstration of this below.</p>
+<p>The <code>DomViz</code> module also exports a related pair of functions:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="ot">boardSVG&#39; ::</span> <span class="dt">Double</span> <span class="ot">-&gt;</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> <span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">IO</span> ()
+<span class="ot">gametreeSVG&#39; ::</span> <span class="dt">Double</span> <span class="ot">-&gt;</span> <span class="dt">Tree</span> (<span class="dt">Board</span>, <span class="dt">String</span>) <span class="ot">-&gt;</span> <span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">IO</span> ()</code></pre></div>
+<p>Both take an extra scale factor as first input, in case you want to grow or shrink the SVG graphics, and <code>gametreeSVG'</code> takes a game tree where each node has been annotated with a label. Note that <code>boardSVG</code> and <code>gametreeSVG</code> are defined by <code>boardSVG = boardSVG' 1</code> and <code>gametreeSVG = gametreeSVG' 1 . fmap (\b -&gt; (b,&quot;&quot;))</code> respectively.</p>
+<hr>
+<h2 id="implementing-basic-gameplay">Implementing basic gameplay</h2>
+<p>The first group of questions involves determining what moves are legal, performing legal moves, and &quot;undoing&quot; moves to recover the full record of a game.</p>
+<div class="mandatory">
+
+<p>Write a function</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- Exercise 1a</span>
+<span class="ot">legalMoves ::</span> <span class="dt">Player</span> <span class="ot">-&gt;</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> [<span class="dt">Cell</span>]
+legalMoves <span class="fu">=</span> undefined</code></pre></div>
+<p>that returns the list of all legal moves for a player on a given board. Note that here we mean the legal moves for either player, <em>regardless</em> of whether it is that player's turn to play.</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="fu">&gt;</span> legalMoves <span class="dt">H</span> board4x4_3
+[(<span class="dv">1</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">3</span>),(<span class="dv">2</span>,<span class="dv">4</span>),(<span class="dv">3</span>,<span class="dv">2</span>),(<span class="dv">3</span>,<span class="dv">3</span>),(<span class="dv">3</span>,<span class="dv">4</span>)]
+<span class="fu">&gt;</span> legalMoves <span class="dt">V</span> board4x4_3
+[(<span class="dv">1</span>,<span class="dv">1</span>),(<span class="dv">2</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">3</span>),(<span class="dv">3</span>,<span class="dv">2</span>),(<span class="dv">3</span>,<span class="dv">3</span>),(<span class="dv">4</span>,<span class="dv">1</span>),(<span class="dv">4</span>,<span class="dv">2</span>),(<span class="dv">4</span>,<span class="dv">3</span>)]</code></pre></div>
+<hr>
+<p>Write a function</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- Exercise 1b</span>
+<span class="ot">moveLegal ::</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> <span class="dt">Cell</span> <span class="ot">-&gt;</span> <span class="dt">Board</span>
+moveLegal <span class="fu">=</span> undefined</code></pre></div>
+<p>that takes a board and a <em>legal</em> move for the player whose turn it is to play, and returns the new board resulting from executing that play. If the move is actually illegal for the current player, then the behavior of <code>moveLegal</code> is unspecified.</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="fu">&gt;</span> moveLegal board4x4_3 (<span class="dv">2</span>,<span class="dv">3</span>)
+<span class="dt">Board</span> {turn <span class="fu">=</span> <span class="dt">V</span>, free <span class="fu">=</span> [(<span class="dv">1</span>,<span class="dv">1</span>),(<span class="dv">1</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">4</span>),(<span class="dv">3</span>,<span class="dv">2</span>),(<span class="dv">3</span>,<span class="dv">4</span>),(<span class="dv">4</span>,<span class="dv">1</span>),(<span class="dv">4</span>,<span class="dv">2</span>),(<span class="dv">4</span>,<span class="dv">3</span>),(<span class="dv">4</span>,<span class="dv">4</span>)], hist <span class="fu">=</span> [(<span class="dv">2</span>,<span class="dv">3</span>),(<span class="dv">1</span>,<span class="dv">3</span>),(<span class="dv">2</span>,<span class="dv">1</span>)]}</code></pre></div>
+<hr>
+<p>Write a function</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- Exercise 1c</span>
+<span class="ot">replay ::</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> [<span class="dt">Board</span>]
+replay <span class="fu">=</span> undefined</code></pre></div>
+<p>that takes a board with some possibly non-empty history of moves, and returns the full record of the game leading up to that position, starting from an initially empty board.</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="fu">&gt;</span> replay board4x4_3
+[<span class="dt">Board</span> {turn <span class="fu">=</span> <span class="dt">H</span>, free <span class="fu">=</span> [(<span class="dv">1</span>,<span class="dv">1</span>),(<span class="dv">1</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">3</span>),(<span class="dv">2</span>,<span class="dv">4</span>),(<span class="dv">3</span>,<span class="dv">2</span>),(<span class="dv">3</span>,<span class="dv">3</span>),(<span class="dv">3</span>,<span class="dv">4</span>),(<span class="dv">4</span>,<span class="dv">1</span>),(<span class="dv">4</span>,<span class="dv">2</span>),(<span class="dv">4</span>,<span class="dv">3</span>),(<span class="dv">4</span>,<span class="dv">4</span>),(<span class="dv">1</span>,<span class="dv">3</span>),(<span class="dv">1</span>,<span class="dv">4</span>),(<span class="dv">2</span>,<span class="dv">1</span>),(<span class="dv">3</span>,<span class="dv">1</span>)], hist <span class="fu">=</span> []},<span class="dt">Board</span> {turn <span class="fu">=</span> <span class="dt">V</span>, free <span class="fu">=</span> [(<span class="dv">1</span>,<span class="dv">1</span>),(<span class="dv">1</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">3</span>),(<span class="dv">2</span>,<span class="dv">4</span>),(<span class="dv">3</span>,<span class="dv">2</span>),(<span class="dv">3</span>,<span class="dv">3</span>),(<span class="dv">3</span>,<span class="dv">4</span>),(<span class="dv">4</span>,<span class="dv">1</span>),(<span class="dv">4</span>,<span class="dv">2</span>),(<span class="dv">4</span>,<span class="dv">3</span>),(<span class="dv">4</span>,<span class="dv">4</span>),(<span class="dv">1</span>,<span class="dv">3</span>),(<span class="dv">1</span>,<span class="dv">4</span>)], hist <span class="fu">=</span> [(<span class="dv">2</span>,<span class="dv">1</span>)]},<span class="dt">Board</span> {turn <span class="fu">=</span> <span class="dt">H</span>, free <span class="fu">=</span> [(<span class="dv">1</span>,<span class="dv">1</span>),(<span class="dv">1</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">3</span>),(<span class="dv">2</span>,<span class="dv">4</span>),(<span class="dv">3</span>,<span class="dv">2</span>),(<span class="dv">3</span>,<span class="dv">3</span>),(<span class="dv">3</span>,<span class="dv">4</span>),(<span class="dv">4</span>,<span class="dv">1</span>),(<span class="dv">4</span>,<span class="dv">2</span>),(<span class="dv">4</span>,<span class="dv">3</span>),(<span class="dv">4</span>,<span class="dv">4</span>)], hist <span class="fu">=</span> [(<span class="dv">1</span>,<span class="dv">3</span>),(<span class="dv">2</span>,<span class="dv">1</span>)]}]</code></pre></div>
+</div>
+<h2 id="game-trees-and-strategies">Game trees and strategies</h2>
+<p>The second group of questions are about playing optimally using the <em>minimax rule</em> on <em>game trees</em>.</p>
+<h3 id="representing-game-trees">Representing game trees</h3>
+<p>A <a href="https://en.wikipedia.org/wiki/Game_tree">game tree</a> is a mathematical representation of all possible evolutions of a game starting from an initial position. For example, the following is a depiction of the first two levels of the game tree for Tic Tac Toe starting from the empty grid (taken from Wikipedia):</p>
+<figure>
+<img src="https://upload.wikimedia.org/wikipedia/commons/d/da/Tic-tac-toe-game-tree.svg" alt="tic tac toe game tree" /><figcaption>tic tac toe game tree</figcaption>
+</figure>
+<p>We will represent game trees as trees with only one kind of node with a label and an arbitrary number of children. For convenience, we will actually import this type from the standard library module <code>Data.Tree</code>, where <code>Tree a</code> is defined as a record type in mutual definition with <code>Forest a</code>,</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">type</span> <span class="dt">Forest</span> a <span class="fu">=</span> [<span class="dt">Tree</span> a]
+<span class="kw">data</span> <span class="dt">Tree</span> a <span class="fu">=</span> <span class="dt">Node</span> {<span class="ot">rootLabel ::</span> a,<span class="ot"> subForest ::</span> <span class="dt">Forest</span> a}</code></pre></div>
+<p>If you prefer you can simply ignore the field labels and the type synonym, treating <code>Tree</code> as though it were defined by:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">data</span> <span class="dt">Tree</span> a <span class="fu">=</span> <span class="dt">Node</span> a [<span class="dt">Tree</span> a]</code></pre></div>
+<p>Now that you've implemented <code>legalMoves</code> and <code>moveLegal</code>, game trees for Domineering can be defined very easily:</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="ot">gametree ::</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> <span class="dt">Tree</span> <span class="dt">Board</span>
+gametree b <span class="fu">=</span> <span class="dt">Node</span> b [gametree (moveLegal b c) <span class="fu">|</span> c <span class="ot">&lt;-</span> legalMoves (turn b) b]</code></pre></div>
+<p>In Haskell, this definition is interpreted <em>lazily</em>, in the sense that the full game tree is not computed right away. Rather, different parts of the game tree are only computed as they are needed for evaluation.</p>
+<p>This is important, because game trees can grow quite large! For example, the full game tree for the 5x5 board has 2103584601 nodes. On the other hand, we can easily <em>prune</em> a game tree to a given depth:</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="ot">prune ::</span> <span class="dt">Int</span> <span class="ot">-&gt;</span> <span class="dt">Tree</span> a <span class="ot">-&gt;</span> <span class="dt">Tree</span> a
+prune <span class="dv">0</span> (<span class="dt">Node</span> x _)  <span class="fu">=</span> <span class="dt">Node</span> x []
+prune n (<span class="dt">Node</span> x ts) <span class="fu">=</span> <span class="dt">Node</span> x [prune (n<span class="fu">-</span><span class="dv">1</span>) t <span class="fu">|</span> t <span class="ot">&lt;-</span> ts]</code></pre></div>
+<p>Again, this definition is interpreted lazily in Haskell, in the sense that pieces of the pruned game tree are only computed as they are needed.</p>
+<p>If you like, you can visualize game trees using the <code>gametreeSVG</code> function mentioned above. For example, the command</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">gametreeSVG (gametree (board <span class="dv">3</span> <span class="dv">3</span>)) <span class="st">&quot;board3x3-full&quot;</span></code></pre></div>
+<p>will generate a rendering of the <a href="diagrams/board3x3-full.svg">full game tree</a> for the 3x3 board with H to start, while the command</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">gametreeSVG (prune <span class="dv">2</span> (gametree (board <span class="dv">3</span> <span class="dv">3</span>))) <span class="st">&quot;board3x3-depth2&quot;</span></code></pre></div>
+<p>will generate a rendering of the <a href="diagrams/board3x3-depth2.svg">depth 2 pruned game tree</a> from the same initial position.</p>
+<p>The <a href="https://en.wikipedia.org/wiki/Minimax">minimax rule</a> is a way of assigning a value to each node of a game tree starting from values (or &quot;scores&quot;) for the leaves, based on the principle that the value of a node for a given player is equal to the value of the child node representing their best move. If we assign negative values to one player and positive values to the other, then the process of scoring the full game tree involves an alternation between minimizing and maximizing values.</p>
+<p>To implement minimax scoring of Domineering game trees in Haskell, let us first introduce the following type for scores:</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="kw">data</span> <span class="dt">Score</span> <span class="fu">=</span> <span class="dt">Win</span> <span class="dt">Player</span> <span class="fu">|</span> <span class="dt">Heu</span> <span class="dt">Int</span>  <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Eq</span>)</code></pre></div>
+<p>The idea is that either we already know that some player <code>p</code> has a winning strategy from a given board, in which case we can assign it the score <code>Win p</code>, or else we can assign it some heuristic integer value <code>Heu x</code>, with negative values favoring H and positive values favoring V. Values of type <code>Score</code> are therefore naturally ordered, with</p>
+<pre><code>Win H &lt;= Heu x &lt;= Win V</code></pre>
+<p>for all <code>x</code>, and <code>Heu x &lt;= Heu y</code> just in case <code>x &lt;= y</code>. There is a corresponding instance of <code>Ord Score</code> provided in the file <code>Types.hs</code>.</p>
+<div class="mandatory">
+
+<p>Write a scoring function</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- Exercise 2a</span>
+<span class="ot">score ::</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> <span class="dt">Score</span>
+score <span class="fu">=</span> undefined</code></pre></div>
+<p>implementing the following heuristic: if it is <code>p</code>'s turn to play, return a win for <code>p</code>'s opponent if <code>p</code> has no legal moves, and otherwise return a heuristic value based on the formula</p>
+<pre><code>#(legal moves for V) - #(legal moves for H) - sign(p)</code></pre>
+<p>where <code>sign(H) = -1</code> and <code>sign(V) = 1</code>.</p>
+<p>Example:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="fu">&gt;</span> score board4x4_3
+<span class="dt">Heu</span> <span class="dv">2</span></code></pre></div>
+<hr>
+<p>Write a function</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- Exercise 2b</span>
+<span class="ot">minimax ::</span> (<span class="dt">Board</span> <span class="ot">-&gt;</span> <span class="dt">Score</span>) <span class="ot">-&gt;</span> <span class="dt">Tree</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> <span class="dt">Tree</span> (<span class="dt">Board</span>, <span class="dt">Score</span>)
+minimax <span class="fu">=</span> undefined</code></pre></div>
+<p>that annotates every node of a game tree with a minimax score, computed relative to an arbitrary scoring function for the leaves. It should leave the tree untouched other than annotating each node with a score: in other words, it should satisfy that <code>fmap fst (minimax sfn t) = t</code> where the operation <code>fmap :: (a -&gt; b) -&gt; Tree a -&gt; Tree b</code> is defined in the <code>Functor</code> instance of <code>Tree</code>.</p>
+<p>Click here to see the minimax scoring <a href="diagrams/board3x3-full-minimax.svg">for the full game tree</a> and for the <a href="diagrams/board3x3-depth2-minimax.svg">depth 2 pruned game tree</a> for the 3x3 board, respectively, using the scoring function <code>score</code> from above. These diagrams were generated with the following command:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="fu">&gt;</span> gametreeSVG&#39; <span class="dv">1</span> (fmap (\(b,v) <span class="ot">-&gt;</span> (b,show v)) <span class="fu">$</span> minimax score <span class="fu">$</span> gametree (board <span class="dv">3</span> <span class="dv">3</span>)) <span class="st">&quot;board3x3-full-minimax&quot;</span>
+<span class="fu">&gt;</span> gametreeSVG&#39; <span class="dv">1</span> (fmap (\(b,v) <span class="ot">-&gt;</span> (b,show v)) <span class="fu">$</span> minimax score <span class="fu">$</span> prune <span class="dv">2</span> <span class="fu">$</span> gametree (board <span class="dv">3</span> <span class="dv">3</span>)) <span class="st">&quot;board3x3-depth2-minimax&quot;</span></code></pre></div>
+<hr>
+<p>Write a function</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- Exercise 2c</span>
+<span class="ot">bestmoves ::</span> <span class="dt">Int</span> <span class="ot">-&gt;</span> (<span class="dt">Board</span> <span class="ot">-&gt;</span> <span class="dt">Score</span>) <span class="ot">-&gt;</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> [<span class="dt">Cell</span>]
+bestmoves <span class="fu">=</span> undefined</code></pre></div>
+<p>which takes a depth <code>d</code> and a scoring function <code>scorefn</code> as parameters, and defines a function from boards to lists of <em>optimal</em> moves. Each move returned should be optimal in the sense that it has the best minimax score for the current player relative to the scoring function <code>scorefn</code> applied to the game tree pruned to depth <code>d</code>, although it may not be the <em>only</em> move with the best score. The list returned by <code>bestmoves</code> should be the complete list of optimal moves, but they can be returned in any order.</p>
+<p>Take notice that an optimal move is not necessarily a <em>winning</em> move, in the case where the player has no better options.</p>
+<p>Examples:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="fu">&gt;</span> bestmoves <span class="dv">4</span> score (board <span class="dv">3</span> <span class="dv">3</span>)
+[(<span class="dv">1</span>,<span class="dv">2</span>),(<span class="dv">2</span>,<span class="dv">2</span>)]
+<span class="fu">&gt;</span> bestmoves <span class="dv">4</span> score (moveLegal (board <span class="dv">3</span> <span class="dv">3</span>) (<span class="dv">1</span>,<span class="dv">2</span>))
+[(<span class="dv">3</span>,<span class="dv">1</span>),(<span class="dv">3</span>,<span class="dv">2</span>)]</code></pre></div>
+</div>
+<h2 id="enjoying-a-good-game">Enjoying a good game</h2>
+<p>Now that you've implemented <code>bestmoves</code>, we can combine it with an operation <code>selectSafe</code> implemented using our old friend the SelectMonad to get a player who selects optimal moves at random, and compare it against a player who selects legal moves at random.</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="ot">selectSafe ::</span> <span class="dt">SelectMonad</span> m <span class="ot">=&gt;</span> [a] <span class="ot">-&gt;</span> m (<span class="dt">Maybe</span> a)
+selectSafe [] <span class="fu">=</span> return <span class="dt">Nothing</span>
+selectSafe xs <span class="fu">=</span> select xs <span class="fu">&gt;&gt;=</span> \x <span class="ot">-&gt;</span> return (<span class="dt">Just</span> x)
+   
+<span class="ot">randomBestPlay ::</span> <span class="dt">SelectMonad</span> m <span class="ot">=&gt;</span> <span class="dt">Int</span> <span class="ot">-&gt;</span> (<span class="dt">Board</span> <span class="ot">-&gt;</span> <span class="dt">Score</span>) <span class="ot">-&gt;</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> m (<span class="dt">Maybe</span> <span class="dt">Cell</span>)
+randomBestPlay d sfn <span class="fu">=</span> selectSafe <span class="fu">.</span> bestmoves d sfn
+
+<span class="ot">randomPlay ::</span> <span class="dt">SelectMonad</span> m <span class="ot">=&gt;</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> m (<span class="dt">Maybe</span> <span class="dt">Cell</span>)
+randomPlay b <span class="fu">=</span> selectSafe (legalMoves (turn b) b)</code></pre></div>
+<p>Note we have to use <code>selectSafe</code> here, which returns a <code>Maybe</code> type, since it is possible that the list of optimal/legal moves is empty.</p>
+<div class="mandatory">
+<p>Write a function</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- Exercise 3a</span>
+<span class="ot">runGame ::</span> <span class="dt">SelectMonad</span> m <span class="ot">=&gt;</span> (<span class="dt">Board</span> <span class="ot">-&gt;</span> m (<span class="dt">Maybe</span> <span class="dt">Cell</span>)) <span class="ot">-&gt;</span> (<span class="dt">Board</span> <span class="ot">-&gt;</span> m (<span class="dt">Maybe</span> <span class="dt">Cell</span>)) <span class="ot">-&gt;</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> m <span class="dt">Board</span>
+runGame <span class="fu">=</span> undefined</code></pre></div>
+<p>that takes two players <code>playH</code> and <code>playV</code> of type <code>Board -&gt; m (Maybe Cell)</code>, and plays them off against each other starting from some initial board to produce a final board. It should run in any selection monad, and it should stop and return the current board as soon as either player gives up (i.e., returns <code>Nothing</code>) <em>or</em> makes an illegal move.</p>
+<p>For example, here are three games on a 4x4 board produced by setting <code>randomBestPlay 8 score</code> vs <code>randomBestPlay 8 score</code>, <code>randomPlay</code> vs <code>randomBestPlay 8 score</code>, and <code>randomPlay</code> vs <code>randomPlay</code>, respectively.</p>
+<table>
+<tr>
+<td>
+<img src="diagrams/randombest-vs-randombest.svg" />
+</td>
+<td>
+<img src="diagrams/random-vs-randombest.svg" />
+</td>
+<td>
+<img src="diagrams/random-vs-random.svg" />
+</td>
+</tr>
+</table>
+</div>
+<p>At last, now that we have a good supply of Domineering players, we need some more interesting boards!</p>
+<div class="optional">
+<p>Write a function</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- Exercise 3b (optional)</span>
+<span class="ot">carpets ::</span> [<span class="dt">Board</span>]
+carpets <span class="fu">=</span> undefined</code></pre></div>
+<p>that generates an infinite sequence of empty boards, corresponding to the successive iterations of the <a href="https://en.wikipedia.org/wiki/Sierpinski_carpet">Sierpinski carpet</a>, where player H starts on even-numbered carpets and V starts on odd-numbered carpets. Here's what the first few look like (we omit <code>carpets !! 0</code>, which is a pretty boring board):</p>
+<p><strong><code>carpets !! 1</code></strong> = <img src="diagrams/carpet1.svg" alt="carpet1" /></p>
+<p><strong><code>carpets !! 2</code></strong> = <img src="diagrams/carpet2.svg" alt="carpet2" /></p>
+<p><strong><code>carpets !! 3</code></strong> = <img src="diagrams/carpet3.svg" alt="carpet3" /></p>
+</div>
+<h2 id="alpha-beta-pruning-optional">Alpha-beta pruning (optional)</h2>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="co">-- alpha-beta pruning (optional)</span></code></pre></div>
+<p>As we mentioned, game trees in Domineering can get very large very quickly, with the full game tree for the 5x5 board already containing over two billion nodes. An important general technique for reducing the size of game trees is called <a href="https://en.wikipedia.org/wiki/Alpha%E2%80%93beta_pruning">alpha-beta pruning</a>. The basic idea is that very often, large subtrees can be automatically eliminated from consideration, since they cannot possibly contribute to an optimal strategy for the player starting at the root.</p>
+<p>You can find a basic description of alpha-beta pruning at Wikipedia, including <a href="https://en.wikipedia.org/wiki/Alpha%E2%80%93beta_pruning#Pseudocode">pseudocode</a>. One way to think about this in Haskell is to refine the type of the <code>minimax</code> function, so that it returns a slightly more sophisticated kind of scoring:</p>
+<pre><code>data ABScore = Exact Score | Bound Score
+
+alphabeta :: (Board -&gt; Score) -&gt; Tree Board -&gt; Tree (Board, Maybe ABScore)
+alphabeta = undefined</code></pre>
+<p>The idea is that given a scoring function, <code>alphabeta</code> annotates every board <code>b</code> of the game tree with one of three possible values:</p>
+<ol type="1">
+<li>a score of <code>Just (Exact v)</code> indicates that the optimal strategy for the player starting at <code>b</code> has value <code>v</code>;</li>
+<li>a score of <code>Just (Bound v)</code> indicates that the optimal strategy for the player starting at <code>b</code> has value <em>at least as good as</em> <code>v</code>, although the player may have an even better strategy;</li>
+<li>a score of <code>Nothing</code> indicates nothing, and is used to prune the node <code>b</code> when we don't care about its value.</li>
+</ol>
+<p>Click here to see the <a href="diagrams/board3x3-alpha2.svg">alpha-beta scoring of the depth 2 game tree</a> for the 3x3 board, where the nodes have been visited from left to right, and where we've indicated pruned nodes with an &quot;X&quot;. Here's another, smaller version where the pruned nodes have been removed altogether:</p>
+<figure>
+<img src="diagrams/board3x3-alpha2-pruned.svg" alt="board3x3-alpha2-pruned.svg" /><figcaption>board3x3-alpha2-pruned.svg</figcaption>
+</figure>
+<p>Observe that some of the nodes are marked with lower bounds, e.g., <code>≥Heu 2</code> and <code>≥Heu 0</code>. In both these two cases, the true minimax value of the nodes is actually higher, namely <code>Win V</code>, but this is irrelevant to the minimax value of the root, since we can already tell that playing either of these moves will lead to a worse position (for player <code>H</code>) than playing their sibling node marked <code>Heu (-2)</code>.</p>
+<p>With alpha-beta pruning, often it's the case that increasing the overall pruning depth can actually decrease the size of the tree. For example, here is the left-to-right alpha-beta pruning of the full game tree for the 3x3 board:</p>
+<figure>
+<img src="diagrams/board3x3-alpha4-pruned.svg" alt="board3x3-alpha4-pruned.svg" /><figcaption>board3x3-alpha4-pruned.svg</figcaption>
+</figure>
+<p>Since we can already tell that <code>H</code> has a winning strategy, there is no point (from <code>H</code>'s perspective) in further exploring the game tree.</p>
+<p>For the 4x4 board, the size of the game tree is reduced from 65081 nodes (without alpha-beta pruning) to 1362 (with pruning), and for the 5x5 board, the size goes down from 2103584601 nodes to a much more manageable 3634155 nodes!</p>
+<div class="optional">
+<p>Implement a function <code>alphabeta</code> of the type described above. Also implement a function</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="ot">alphaprune ::</span> <span class="dt">Tree</span> (a, <span class="dt">Maybe</span> b) <span class="ot">-&gt;</span> <span class="dt">Maybe</span> (<span class="dt">Tree</span> (a,b))</code></pre></div>
+<p>that prunes off entire subtrees of the game tree whose root has score <code>Nothing</code>. Finally, use these together with the functions <code>gametree</code> and <code>prune</code> defined above to define a new function</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="ot">alphamoves ::</span> <span class="dt">Int</span> <span class="ot">-&gt;</span> (<span class="dt">Board</span> <span class="ot">-&gt;</span> <span class="dt">Score</span>) <span class="ot">-&gt;</span> <span class="dt">Board</span> <span class="ot">-&gt;</span> [<span class="dt">Cell</span>]</code></pre></div>
+<p>such that <code>alphamoves d score</code> implements optimal play according to the alpha-beta pruned, depth-d pruned game tree. It should run much faster than <code>bestmoves d score</code> for a given value of d, which makes it feasible to try larger values of d, and you can try matching the alpha-beta minimax player against the simple minimax player in a <code>runGame</code> competition.</p>
+</div>
+<p>There are many other possibilities for improving the efficiency of minimax search. Memoization of previously explored nodes can significantly reduce the time needed to explore the game tree, as can exploiting symmetries in the problem. Also, alpha-beta pruning can be improved by using some more rational criterion to guide the order in which the nodes are visited, rather than simply scanning them from left to right, so as to increase the chances of finding good strategies early on.</p>
+<p>You can find out more about strategies specific to Domineering at the <a href="https://en.wikipedia.org/wiki/Domineering">Wikipedia page</a>, as well as at <a href="http://webdocs.cs.ualberta.ca/~games/domineering/">this site</a> by Nathan Bullock. Finally, you may also enjoy watching this <a href="https://www.youtube.com/watch?v=CqLcYxIg7ww">video series on Domineering</a> by the late Elwyn Berlekamp.</p>
+</body>
+</html>

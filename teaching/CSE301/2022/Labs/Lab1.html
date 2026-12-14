@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title></title>
+  <style type="text/css">code{white-space: pre;}</style>
+  <style type="text/css">
+div.sourceCode { overflow-x: auto; }
+table.sourceCode, tr.sourceCode, td.lineNumbers, td.sourceCode {
+  margin: 0; padding: 0; vertical-align: baseline; border: none; }
+table.sourceCode { width: 100%; line-height: 100%; }
+td.lineNumbers { text-align: right; padding-right: 4px; padding-left: 4px; color: #aaaaaa; border-right: 1px solid #aaaaaa; }
+td.sourceCode { padding-left: 5px; }
+code > span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code > span.dt { color: #902000; } /* DataType */
+code > span.dv { color: #40a070; } /* DecVal */
+code > span.bn { color: #40a070; } /* BaseN */
+code > span.fl { color: #40a070; } /* Float */
+code > span.ch { color: #4070a0; } /* Char */
+code > span.st { color: #4070a0; } /* String */
+code > span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code > span.ot { color: #007020; } /* Other */
+code > span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code > span.fu { color: #06287e; } /* Function */
+code > span.er { color: #ff0000; font-weight: bold; } /* Error */
+code > span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+code > span.cn { color: #880000; } /* Constant */
+code > span.sc { color: #4070a0; } /* SpecialChar */
+code > span.vs { color: #4070a0; } /* VerbatimString */
+code > span.ss { color: #bb6688; } /* SpecialString */
+code > span.im { } /* Import */
+code > span.va { color: #19177c; } /* Variable */
+code > span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code > span.op { color: #666666; } /* Operator */
+code > span.bu { } /* BuiltIn */
+code > span.ex { } /* Extension */
+code > span.pp { color: #bc7a00; } /* Preprocessor */
+code > span.at { color: #7d9029; } /* Attribute */
+code > span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code > span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code > span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code > span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+  </style>
+  <link rel="stylesheet" href="../style.css">
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<p><a href="https://www.lix.polytechnique.fr/Labo/Noam.ZEILBERGER/teaching/CSE301/">CSE301</a></p>
+<h1 id="lab-1-getting-started-with-haskell">Lab 1 (getting started with Haskell)</h1>
+<ol type="1">
+<li><p>Read the instructions for &quot;Getting up and running with Haskell&quot; on the main <a href="../index.html">course page</a>.</p></li>
+<li><p>Open <code>ghci</code>, and try out some examples from Chapter 2 of <a href="http://learnyouahaskell.com/starting-out#ready-set-go">Learn You a Haskell for Great Good!</a>. Type <code>:quit</code> once you've tried enough examples.</p></li>
+<li><p>Read &quot;A quick introduction to Haskell&quot; below.</p></li>
+<li><p>Do the marked exercises and upload your solutions as one file <code>Lab1.hs</code> on Moodle.</p></li>
+</ol>
+<h1 id="a-quick-introduction-to-haskell">A quick introduction to Haskell</h1>
+<p><em>Adapted from notes by <a href="https://www.cs.bham.ac.uk/~mhe/">Martín Escardó</a>.</em></p>
+<h1 id="contents">Contents</h1>
+<ul>
+<li><a href="#builtintypes">Built-in types</a></li>
+<li><a href="#tuples">Tuples</a></li>
+<li><a href="#lists">Lists</a></li>
+<li><a href="#pmlists">Pattern-matching on lists</a></li>
+<li><a href="#null">null</a></li>
+<li><a href="#head">head</a></li>
+<li><a href="#reverse">reverse</a></li>
+<li><a href="#qsort">qsort</a></li>
+<li><a href="#msort">msort <strong>(Exercises!)</strong></a></li>
+<li><a href="#effects">Side-effects</a></li>
+<li><a href="#laziness">Laziness</a></li>
+<li><a href="#fullex">Full example <strong>(Exercise!)</strong></a></li>
+</ul>
+<p><a name="builtintypes"></a></p>
+<h2 id="built-in-types">Built-in types</h2>
+<p>The Haskell language comes equipped with a few basic, built-in types:</p>
+<ul>
+<li><p><code>Bool</code>: with values <code>True</code> and <code>False</code>, as well as standard boolean operations like conjunction (<code>&amp;&amp;</code>), disjunction (<code>||</code>), and negation (<code>not</code>).</p></li>
+<li><p><code>Integer</code>: the type of integers supporting arbitrary-precision arithmetic. This type is used by default when performing integer arithmetic in the interpreter, e.g., if you ask <code>ghci</code> to compute the hundredth power of five:</p>
+<pre><code>Prelude&gt; 5^100
+7888609052210118054117285652827862296732064351090230047702789306640625</code></pre></li>
+<li><p><code>Int</code>: the type of fixed-precision, machine-word sized signed integers (the exact size is architecture-dependent, but must include at least the range [-2^29 .. 2^29-1]). You can force the interpreter to do arithmetic using fixed-precision integers by including a type annotation, e.g., like so:</p>
+<pre><code>Prelude&gt; 5^100 :: Int
+-3842938066129721103</code></pre></li>
+<li><p><code>Char</code>: the type of Unicode characters. Character literals are entered in quotes, e.g., <code>'a'</code> represents the first lowercase letter of the alphabet. The module <a href="https://hackage.haskell.org/package/base-4.15.0.0/docs/Data-Char.html"><code>Data.Char</code></a> from the standard library contains various useful routines for manipulating characters, such as <code>toUpper :: Char -&gt; Char</code> and <code>toLower :: Char -&gt; Char</code>. Example:</p>
+<pre><code>Prelude&gt; import Data.Char
+Prelude Data.Char&gt; toUpper &#39;a&#39;
+&#39;A&#39;</code></pre>
+<p>(Observe that <code>ghci</code> changed the prompt from <code>Prelude&gt;</code> to <code>Prelude Data.Char&gt;</code> after we imported the module. From now on we'll just abbreviate the prompt to <code>&gt;</code> in our transcripts.)</p></li>
+<li><p><code>String</code>: the type of strings. Strings are entered in double quotes, for example <code>&quot;hello&quot;</code> is an expression of type <code>String</code>. Actually, in Haskell, <code>String</code> is just a <em>synonym</em> for <code>[Char]</code>, the type of lists of characters. This means in particular that any generic operation on lists (such as concatenation <code>++</code>) can also be applied to strings.</p>
+<pre><code>&gt; &quot;hello&quot; ++ &quot;world&quot;
+&quot;helloworld&quot;
+&gt; length(&quot;hello&quot; ++ &quot;world&quot;)
+10</code></pre></li>
+<li><p><code>Float</code> and <code>Double</code>: these are respectively the types of single-precision and double-precision floating point numbers. The latter is used by default in the interpreter:</p>
+<pre><code>&gt; 1 / 5^100
+1.2676506002282291e-70
+&gt; 1 / 5^100 :: Float
+0.0</code></pre></li>
+<li><p><code>Rational</code>: the type of arbitrary-precision fractions.</p>
+<pre><code>&gt; 1 / 5^100 :: Rational
+1 % 7888609052210118054117285652827862296732064351090230047702789306640625</code></pre></li>
+</ul>
+<p><a name="tuples"></a></p>
+<h2 id="tuples">Tuples</h2>
+<p>Two or more types can be combined to form <em>tuple types</em>, which are notated as a comma-separated list surrounded by round parentheses. For example, <code>(Char,Int)</code> is the type of pairs of a character and a fixed-precision integer, while <code>(Double,Double,Double)</code> is the type of triples of double-precision floating point numbers. The same notation can be used to construct values, e.g., <code>('a',2)</code> is a value of type <code>(Char,Int)</code>.</p>
+<p>The components of a pair can be extracted using the functions <code>fst</code> and <code>snd</code>, which are examples of <em>polymorphic</em> functions in the sense that they work irrespective of the types of the components. For example <code>snd('a',2)</code> evaluates to <code>2</code>. By the way, you can ask <code>ghci</code> to tell you the most general type of an arbitrary expression with the <code>:type</code> directive:</p>
+<pre><code>&gt; :type fst
+fst :: (a, b) -&gt; a
+&gt; :type snd
+snd :: (a, b) -&gt; b</code></pre>
+<p>(In a later lecture, we will talk about how GHC computes these types.)</p>
+<p>Haskell also provides a <code>let</code> construct which can be used to extract the components of a tuple of arbitrary dimension:</p>
+<pre><code>&gt; let (x,y,z) = (1,pi,sqrt(2)) in x + y + z
+5.555806215962888</code></pre>
+<p><a name="lists"></a></p>
+<h2 id="lists">Lists</h2>
+<p>Haskell has support for lists of any <em>homogenous</em> type, where <code>[a]</code> (in square brackets) denotes the type of lists of <code>a</code>s. For example, <code>[Integer]</code> is the type of lists of arbitrary-precision integers, and <code>[Int]</code> is the type of lists of fixed-precision integers.</p>
+<p>Lists can be constructed using a variety of notations, here are some examples:</p>
+<ul>
+<li><p><code>[]</code> is the empty list. The empty list is sometimes pronounced &quot;nil&quot;.</p></li>
+<li><p><code>[1,2,3]</code> is a list with three elements.</p></li>
+<li><p><code>[1..10]</code> is a list, equal to <code>[1,2,3,4,5,6,7,8,9,10]</code>.</p></li>
+<li><p><code>0 : [1,2,3]</code> is equal to <code>[0,1,2,3]</code>. The symbol <code>:</code> (pronounced &quot;cons&quot;) is for adding a new head to a list.</p></li>
+<li><p><code>[3]</code> is a one-element list, equivalent to <code>3 : []</code>.</p></li>
+<li><p>The symbol <code>++</code> is used for concatenation of two lists. For example <code>[1,2,3] ++ [100,101,102]</code> evaluates to <code>[1,2,3,100,101,102]</code>.</p></li>
+<li><p><code>[(x,x-1) | x &lt;- [1..10], mod x 2 == 0]</code> is an example of a <em>list comprehension</em>, which evaluates to the list of pairs <code>[(2,1),(4,3),(6,5),(8,7),(10,9)]</code>.</p></li>
+</ul>
+<p>Lists can also be deconstructed in a variety of ways:</p>
+<ul>
+<li><p>The <code>head</code> of a non-empty list is its first element, its <code>tail</code> is the list of remaining elements.</p>
+<pre><code>&gt; head [1..5]
+1
+&gt; tail [1..5]
+[2,3,4,5]</code></pre></li>
+<li><p>Dually, applying <code>last</code> to a non-empty list returns its last element, while <code>init</code> drops the last element:</p>
+<pre><code>&gt; last [1..5]
+5
+&gt; init [1..5]
+[1,2,3,4]</code></pre>
+<p>Beware, though, that due to the way lists are represented internally, these two pairs of functions have very different time complexities! Both <code>head</code> and <code>tail</code> are Θ(1) in the length of the list, while <code>last</code> and <code>init</code> are both Θ(n).</p></li>
+<li><p>The operation <code>xs !! i</code> can be used to access the <code>i</code>th element of a list <code>xs</code>, under a 0-based indexing scheme. Here are a couple examples (recall that strings in Haskell are just lists of characters):</p>
+<pre><code>&gt; [1..5] !! 1
+2
+&gt; &quot;hello&quot; !! 1
+&#39;e&#39;</code></pre></li>
+<li><p>The operations <code>take n xs</code> and <code>drop n xs</code> respectively take and drop the first <code>n</code> elements of a list <code>xs</code>:</p>
+<pre><code>&gt; take 3 [1..5]
+[1,2,3]
+&gt; drop 3 [1..5]
+[4,5]</code></pre></li>
+<li><p>Via pattern-matching, as we will discuss shortly.</p></li>
+</ul>
+<p><a name="pmlists"></a></p>
+<h2 id="pattern-matching-on-lists">Pattern-matching on lists</h2>
+<p>Pattern-matching is a concise notation for defining functions over data types, which works by partitioning the range of possible inputs into a finite set of mutually-exclusive cases. It is especially powerful when combined with user-defined data types, but it is also very convenient as a way of defining functions over lists. We will talk more about pattern-matching in Lecture 1, but for now let's consider a few examples...</p>
+<p><a name="null"></a></p>
+<h3 id="null">null</h3>
+<p>The following is a possible definition of the standard library function <code>null :: [a] -&gt; Bool</code>, which determines whether or not a list is empty:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">null []     <span class="fu">=</span> <span class="dt">True</span>
+null (x<span class="fu">:</span>xs) <span class="fu">=</span> <span class="dt">False</span></code></pre></div>
+<p>Observe that there are two equations corresponding to two possible <em>shapes</em> of input: one case for the empty list <code>[]</code>, and another case for an arbitrary non-empty list of the form <code>x:xs</code>. Since the variables <code>x</code> and <code>xs</code> are not used in the right-hand side of the second case, we could have also written</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">null (_<span class="fu">:</span>_) <span class="fu">=</span> <span class="dt">False</span></code></pre></div>
+<p>making use of the &quot;wildcard&quot; pattern <code>_</code>. Equivalently, we could also use Haskell's <code>case</code> construct to perform the pattern-matching:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">null xs <span class="fu">=</span> <span class="kw">case</span> xs <span class="kw">of</span>
+            []    <span class="ot">-&gt;</span> <span class="dt">True</span>
+            (_<span class="fu">:</span>_) <span class="ot">-&gt;</span> <span class="dt">False</span></code></pre></div>
+<p><a name="head"></a></p>
+<h3 id="head">head</h3>
+<p>The destructor <code>head</code> mentioned above can be defined using pattern-matching as follows:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">head (x<span class="fu">:</span>xs) <span class="fu">=</span> x</code></pre></div>
+<p>This definition says, concisely, that the <code>head</code> of any non-empty list <code>x:xs</code> is <code>x</code>. But what happens if we take the <code>head</code> of an empty list?</p>
+<pre><code>&gt; head []
+*** Exception: Prelude.head: empty list</code></pre>
+<p>In general, when the input does not match any one of patterns in the definition of a function, Haskell generates a pattern-matching exception by default — although here, the <a href="https://hackage.haskell.org/package/base-4.17.0.0/docs/src/GHC.List.html#head">definition of <code>head</code> in the standard library</a> actually deals explicitly with the case of the empty list in order to produce a tailored error message, which is good practice.</p>
+<p><a name="reverse"></a></p>
+<h3 id="reverse">reverse</h3>
+<p>The standard library function <code>reverse :: [a] -&gt; [a]</code>, which reverses a list, can be defined recursively as follows*:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell">reverse []     <span class="fu">=</span> []
+reverse (x<span class="fu">:</span>xs) <span class="fu">=</span> reverse xs <span class="fu">++</span> [x]</code></pre></div>
+<p>Notice that in the case of a non-empty list <code>x:xs</code> we make a recursive call to <code>reverse xs</code> and concatenate the result with the singleton list <code>[x]</code>. (*Actually, this implementation of <code>reverse</code> has the serious flaw that it takes time Θ(n²) in the length of the list. We will discuss how to write a better version in Lecture 1.)</p>
+<p><a name="qsort"></a></p>
+<h3 id="qsort">qsort</h3>
+<p>Here is a very concise version of <a href="https://en.wikipedia.org/wiki/Quicksort">Quicksort</a>, defined using pattern-matching and list comprehensions:</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="ot">qsort ::</span> <span class="dt">Ord</span> a <span class="ot">=&gt;</span> [a] <span class="ot">-&gt;</span> [a]
+qsort []     <span class="fu">=</span> []
+qsort (x<span class="fu">:</span>xs) <span class="fu">=</span> qsort ys <span class="fu">++</span> [x] <span class="fu">++</span> qsort zs
+               <span class="kw">where</span>
+                  ys <span class="fu">=</span> [a <span class="fu">|</span> a <span class="ot">&lt;-</span> xs, a <span class="fu">&lt;=</span> x]
+                  zs <span class="fu">=</span> [b <span class="fu">|</span> b <span class="ot">&lt;-</span> xs, b <span class="fu">&gt;</span> x]</code></pre></div>
+<p>Some other things worth mentioning here:</p>
+<ul>
+<li><p>The stuff before <code>=&gt;</code> in the type declaration are called type constraints. In this example, the constraint is that the type <code>a</code> must be in the class <code>Ord</code> of types that admit an ordering. (We will talk more about type class constraints in Lecture 2.)</p></li>
+<li><p>The <code>where</code> construct allows introducing local definitions <em>after</em> their use.</p></li>
+</ul>
+<p><a name="msort"></a></p>
+<h3 id="msort">msort</h3>
+<p>The <a href="https://en.wikipedia.org/wiki/Merge_sort">Mergesort</a> algorithm makes use of an operation <code>merge</code>, which takes two sorted lists and returns a single list with all their elements in sorted order:</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="ot">merge ::</span> <span class="dt">Ord</span> a <span class="ot">=&gt;</span> [a] <span class="ot">-&gt;</span> [a] <span class="ot">-&gt;</span> [a]
+merge [] [] <span class="fu">=</span> []
+merge [] ys <span class="fu">=</span> ys
+merge xs [] <span class="fu">=</span> xs
+merge (x<span class="fu">:</span>xs) (y<span class="fu">:</span>ys) <span class="fu">=</span> <span class="kw">if</span> x <span class="fu">&lt;=</span> y
+                      <span class="kw">then</span> x <span class="fu">:</span> merge xs (y<span class="fu">:</span>ys)
+                      <span class="kw">else</span> y <span class="fu">:</span> merge (x<span class="fu">:</span>xs) ys</code></pre></div>
+<p><strong>Exercise</strong>: complete the definition of Mergesort by writing a function <code>msort :: Ord a =&gt; [a] -&gt; [a]</code> which sorts a list by splitting it in two pieces, then recursively sorting those pieces and merging them back together.</p>
+<p><strong>Exercise</strong>: write a function <code>isSorted :: Ord a =&gt; [a] -&gt; Bool</code> which decides whether the input list is sorted <em>in linear time</em>. Verify that <code>isSorted (reverse [1..100]) = False</code>, and that <code>isSorted (msort (reverse [1..100])) = True</code>.</p>
+<p><a name="effects"></a></p>
+<h2 id="side-effects">Side-effects</h2>
+<p>In addition to computing values, a typical running program can have side-effects such as printing to the screen, querying the user for input, writing to a file, etc. Haskell is a bit idiosyncratic in confining such &quot;impurities&quot; to so-called monadic types, such as <a href="http://learnyouahaskell.com/input-and-output">IO()</a>.</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="ot">hello ::</span> <span class="dt">IO</span>()
+hello <span class="fu">=</span> <span class="kw">do</span>
+  putStrLn <span class="st">&quot;Hello, what&#39;s your name?&quot;</span>
+  name <span class="ot">&lt;-</span> getLine
+  putStrLn (<span class="st">&quot;Hey &quot;</span> <span class="fu">++</span> name <span class="fu">++</span> <span class="st">&quot;, you rock!&quot;</span>)</code></pre></div>
+<p>On the other hand, a function of type <code>Integer -&gt; Integer</code>, for example, can't do anything other than return an integer.* [*Or possibly go into an infinite loop or raise an exception, which are considered as &quot;harmless&quot; side-effects in Haskell.] If you do want to define a function that performs some side-effects in addition to (or instead of) returning a value, then you have to assign it a monadic type like <code>Integer -&gt; IO Integer</code>.</p>
+<p>(We will talk more about side-effects and monads in Lecture 4.)</p>
+<p><a name="laziness"></a></p>
+<h2 id="laziness">Laziness</h2>
+<p>Another thing that distinguishes Haskell from many other functional programming languages (such as OCaml and Agda) is that Haskell enforces <em>call-by-need</em> (or &quot;lazy&quot;) evaluation.</p>
+<div class="sourceCode"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span class="ot">bigInteger ::</span> <span class="dt">Integer</span>
+bigInteger <span class="fu">=</span> last [<span class="dv">1</span><span class="fu">..</span><span class="dv">10000000000000000</span>]
+
+<span class="ot">f ::</span> <span class="dt">Integer</span> <span class="ot">-&gt;</span> <span class="dt">Integer</span>
+f x <span class="fu">=</span> <span class="dv">17</span>
+
+<span class="ot">example1 ::</span> <span class="dt">IO</span>()
+example1 <span class="fu">=</span> putStrLn (show(f bigInteger))</code></pre></div>
+<p>The above program works as follows: the expression <code>[1..10000000000000000]</code> produces the list of numbers from 1 to 10000000000000000, one by one. This is a big list, and won't fit in your computer. the function <code>last</code> takes the last element of this list. This will take a long time, but won't exhaust memory, because Haskell is lazy, and will create the elements of the list on demand. Because Haskell is lazy, <code>bigInteger</code> (which is 10000000000000000), won't be evaluated until it is needed. The function <code>f</code> doesn't use its argument, and hence in the call <code>f bigInteger</code>, the argument <code>bigInteger</code> is not evaluated. So the function <code>example1</code> prints 17 very quickly, without ever evaluating <code>bigInteger</code>. An equivalent program in a call-by-value language such as Java wouldn't work in practice, as the call <code>f bigInteger</code> would attempt to evaluate <code>bigInteger</code> first.</p>
+<p>The above is a silly example. One more practical use of laziness is to read a whole, large file, then process it, then output. Because of laziness, the whole file won't be read at once, but on demand, automatically.</p>
+<p>Another use of laziness is to work with infinite objects, such as lists. For example, <code>[0..]</code> is the infinite list <code>[0,1,2,3,...]</code>. Its evaluation never terminates. However, <code>take 5 [0..]</code> evaluates to <code>[0,1,2,3,4]</code> in finite time.</p>
+<p>(We will talk more about lazy evaluation and infinite objects in Lecture 5.)</p>
+<p><a name="fullex"></a></p>
+<h2 id="full-example">Full example</h2>
+<p>This code converts a Markdown file to a Haskell file, by extracting the code only:</p>
+<div class="sourceCode"><pre class="sourceCode hs"><code class="sourceCode haskell"><span class="kw">import </span><span class="dt">Data.Char</span>
+
+begin <span class="fu">=</span> <span class="st">&quot;```haskell&quot;</span>
+end   <span class="fu">=</span> <span class="st">&quot;```&quot;</span>
+
+<span class="ot">mdtohs ::</span> [<span class="dt">String</span>] <span class="ot">-&gt;</span> <span class="dt">String</span>
+mdtohs [] <span class="fu">=</span> []
+mdtohs (xs<span class="fu">:</span>xss)
+  <span class="fu">|</span> take (length begin) (dropWhile isSpace xs) <span class="fu">==</span> begin  <span class="fu">=</span> copy (length (takeWhile isSpace xs)) xss
+  <span class="fu">|</span> otherwise                                            <span class="fu">=</span> mdtohs xss
+
+<span class="ot">copy ::</span> <span class="dt">Int</span> <span class="ot">-&gt;</span> [<span class="dt">String</span>] <span class="ot">-&gt;</span> <span class="dt">String</span>
+copy i [] <span class="fu">=</span> []
+copy i (xs<span class="fu">:</span>xss)
+  <span class="fu">|</span> take (length end) (dropWhile isSpace xs) <span class="fu">==</span> end  <span class="fu">=</span> <span class="st">&quot;\n&quot;</span> <span class="fu">++</span> mdtohs xss
+  <span class="fu">|</span> otherwise                                        <span class="fu">=</span> drop i xs <span class="fu">++</span> <span class="st">&quot;\n&quot;</span> <span class="fu">++</span> copy i xss
+
+<span class="ot">main ::</span> <span class="dt">IO</span>()
+main <span class="fu">=</span> interact(mdtohs <span class="fu">.</span> lines)</code></pre></div>
+<p>The function <code>lines :: String -&gt; [String]</code> converts a string into a list of strings, one for each line terminated by &quot;\n&quot;. Here we compose it with the function <code>mdtohs :: [String] -&gt; String</code> using the function composition operator <code>(.)</code>. The function <code>interact :: (String -&gt; String) -&gt; IO ()</code> converts a function <code>String -&gt; String</code> into a program of type <code>IO()</code> which reads from the standard input (stdin) into the standard output (stdout).</p>
+<p>For example, after copying the above into a file named &quot;mdtohs.hs&quot;, the following command generates the file <code>Lab1.hs</code> from the file <code>Lab1.md</code> under a Unix-like system:</p>
+<pre><code>$ cat Lab1.md | runhaskell mdtohs.hs &gt; Lab1.hs</code></pre>
+<p>Some explanations:</p>
+<ul>
+<li><p>The cat command echoes the file <a href="Lab1.md" class="uri">Lab1.md</a> to stdout.</p></li>
+<li><p>The unix pipe <code>|</code> makes the standard output of the previous thing into the standard input of the next thing.</p></li>
+<li><p>Then we run Haskell with the file <code>mdtohs.hs</code> containing the above conversion code.</p></li>
+<li><p>The linux redirection <code>&gt;</code> saves the output of the previous thing to the file named after it, namely <code>Lab1.hs</code> in this case.</p></li>
+</ul>
+<p><strong>Exercise</strong>: write a stand-alone Haskell program (i.e., equipped with a <code>main :: IO()</code> method) that reads lines from standard input and writes them back to standard output in sorted order.</p>
+<p>Your program should be roughly equivalent to the Linux <a href="https://man7.org/linux/man-pages/man1/sort.1.html"><code>sort</code></a> command with no arguments. More precisely, it should output the lines in lexicographic order according to their ASCII values, which is the default way of comparing strings in Haskell. You can force the Linux <code>sort</code> command to sort the same way by setting the environment variable <code>LC_ALL=C</code>.</p>
+<p>You might find it helpful to use the standard library function <code>unlines :: [String] -&gt; String</code>, which acts as an inverse to the function <code>lines :: String -&gt; [String]</code> already mentioned. (By the way, the <a href="https://hoogle.haskell.org/">hoogle</a> search engine is a good way of finding out about such library functions; <code>unlines</code> is the first hit if you search for the type <code>[String] -&gt; String</code>.)</p>
+</body>
+</html>

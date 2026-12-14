@@ -1,0 +1,1027 @@
+Playing 32 games with KI = H and AD = V
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Playing 32 games with KI = V and AD = H
+Player H times out!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H times out!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H times out!
+Player H loses!
+Player H times out!
+Player H times out!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H times out!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H times out!
+Final score: 27 (KI) vs 37 (AD)
+AD wins!
+Playing 32 games with AG = H and AD = V
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Playing 32 games with AG = V and AD = H
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H times out!
+Player H times out!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H times out!
+Final score: 34 (AG) vs 30 (AD)
+AG wins!
+Playing 32 games with RD = H and AD = V
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Playing 32 games with RD = V and AD = H
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Final score: 0 (RD) vs 64 (AD)
+AD wins!
+Playing 32 games with AG = H and RD = V
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Playing 32 games with AG = V and RD = H
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player H loses!
+Final score: 61 (AG) vs 3 (RD)
+AG wins!
+Playing 32 games with AG = H and GD = V
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H times out!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Playing 32 games with AG = V and GD = H
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V times out!
+Player V times out!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Final score: 47 (AG) vs 17 (GD)
+AG wins!
+Playing 32 games with BT = H and AD = V
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Playing 32 games with BT = V and AD = H
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H times out!
+Player H loses!
+Player H times out!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Final score: 26 (BT) vs 38 (AD)
+AD wins!
+Playing 32 games with BT = H and KI = V
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Playing 32 games with BT = V and KI = H
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Final score: 44 (BT) vs 20 (KI)
+BT wins!
+Playing 32 games with BT = H and RD = V
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Playing 32 games with BT = V and RD = H
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Final score: 64 (BT) vs 0 (RD)
+BT wins!
+Playing 32 games with AD = H and GD = V
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H times out!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Playing 32 games with AD = V and GD = H
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Final score: 41 (AD) vs 23 (GD)
+AD wins!
+Playing 32 games with KI = H and GD = V
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Playing 32 games with KI = V and GD = H
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Final score: 22 (KI) vs 42 (GD)
+GD wins!
+Playing 32 games with KI = H and RD = V
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Playing 32 games with KI = V and RD = H
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Final score: 64 (KI) vs 0 (RD)
+KI wins!
+Playing 32 games with RD = H and GD = V
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Playing 32 games with RD = V and GD = H
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Final score: 0 (RD) vs 64 (GD)
+GD wins!
+Playing 32 games with BT = H and AG = V
+Player V times out!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player V times out!
+Player V times out!
+Player V times out!
+Player V times out!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player V times out!
+Player V times out!
+Playing 32 games with BT = V and AG = H
+Player V loses!
+Player H times out!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H times out!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H times out!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H times out!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Final score: 33 (BT) vs 31 (AG)
+BT wins!
+Playing 32 games with BT = H and GD = V
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Playing 32 games with BT = V and GD = H
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Final score: 36 (BT) vs 28 (GD)
+BT wins!
+Playing 32 games with AG = H and KI = V
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H times out!
+Player H loses!
+Player H times out!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Player H loses!
+Player H times out!
+Player V loses!
+Player H loses!
+Player H times out!
+Player V loses!
+Player V loses!
+Player H times out!
+Player V loses!
+Player V loses!
+Player V loses!
+Player V loses!
+Playing 32 games with AG = V and KI = H
+Player V times out!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player V times out!
+Player H loses!
+Player V loses!
+Player H loses!
+Player H times out!
+Player V times out!
+Player V times out!
+Player V times out!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player V times out!
+Player H loses!
+Player H loses!
+Player V times out!
+Final score: 43 (AG) vs 21 (KI)
+AG wins!
+Final ranking:
+AG = 32
+BT = 32
+AD = 32
+GD = 16
+KI = 8
+RD = 0

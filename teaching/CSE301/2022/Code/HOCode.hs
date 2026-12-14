@@ -1,0 +1,32 @@
+
+asInt  = either (\b -> if b then 1 else 0) (\n -> n)
+isBool = either (\b -> True) (\n -> False)
+
+mapAddOne :: [Integer] -> [Integer]
+
+mapSquare :: [Integer] -> [Integer]
+
+mapLength :: [[a]] -> [Int]
+
+mapAddOne = map (1+)
+mapSquare = map (\n -> n*n)
+mapLength = map length
+
+dupl :: (a -> a -> b) -> (a -> b)
+dupl f x = f x x
+
+data BinTree a = Leaf | Node a (BinTree a) (BinTree a)
+  deriving (Show,Eq)
+
+mapBT :: (a -> b) -> BinTree a -> BinTree b
+mapBT f Leaf           = Leaf
+mapBT f (Node x tL tR) = Node (f x) (mapBT f tL) (mapBT f tR)
+
+foldBT :: b -> (a -> b -> b -> b) -> BinTree a -> b
+foldBT v f Leaf           = v
+foldBT v f (Node x tL tR) = f x (foldBT v f tL) (foldBT v f tR)
+
+nodes =  foldBT 0 (\x m n -> 1 + m + n)
+leaves = foldBT 1 (\x m n -> m + n)
+height = foldBT 0 (\x m n -> 1 + max m n)
+mirror = foldBT Leaf (\x tL' tR' -> Node x tR' tL')

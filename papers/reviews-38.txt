@@ -1,0 +1,446 @@
+===========================================================================
+                            popl15 Review #38A
+                     Updated 1 Aug 2014 4:22:19pm EDT
+---------------------------------------------------------------------------
+              Paper #38: Functors are type refinement systems
+---------------------------------------------------------------------------
+
+                      Overall merit: A. Good paper, I will champion it
+                         Confidence: X. I am an expert in this area
+
+                   ===== Comments for the Authors =====
+
+This beautifully constructed paper shows how to read type systems not
+as categories, as is standard, but rather as functors from a category
+of typing derivations to a category of underlying terms. It then
+reverses this reading to show that any functor gives rise to what the
+authors call a generalised type system. Introducing various notational
+conventions inspired by logic and proof theory endows such a system
+with abstract notions of typing judgements, derivations, and rules.
+This supports an abstract reading of functors as refinement systems
+and effectively gives a proof system for refinement. The general
+setting becomes more interesting when richer classes of refinement
+systems are isolated, for example by imposing additional structure on
+the domains and codomains of functors (as for monoidal and logical
+refinement systems), imposing additional structure on the functors
+themselves (e.g., fibrational structure), or focusing on specific type
+signatures (e.g., signatures for separation logic). In particular,
+Section 4 gives a very nice rendering of bifibrations in terms of
+refinement systems, and hence a means of mechanising proofs of their
+properties. Reynolds' logical relations are also revisited from the
+point of view of refinement systems, and this is shown to recover the
+standard relational interpretations of types in the category of
+chain-complete relations over domains. Reynolds' bracketing theorem is
+also investigated from the refinement system point of view.
+
+I really enjoyed this paper, which beautifully draws out connections
+between the structure inherent in various computational settings. The
+reading of functors as refinements is new as far as I know, and opens
+up the possibility of mechanising functorial semantics. I find this
+very exciting.  Already in the last paragraph of Section 1 I was
+thinking: "Hmmm, this is very fibrational". My only regret with this
+paper is that I do not have sufficient time at the moment to study it
+in as much depth as I would like. I want to know more!
+
+I have just a few suggestions for improvement:
+
+page 2: "unicity" suggests uniqueness, rather than that unit laws
+hold. 
+
+Def 4: It might be good to clearly state that f can be ANY function
+whose domain and codomain satisfy the required properties. Thus, the
+notation in point 2 further down the page indicates more than just
+that U(S) = dom(f) and U(T) = cod(f). This is helpful for
+understanding the penultimate displayed formula of Section 2, for
+example. 
+
+Def 10: Why not use U for LHS of second square, where = is currently
+used? 
+
+page 5, right column, first line, second rule: circle> : S . S\U -> U,
+so how can we have S . S\U => U via circle> ?
+
+Def 25: What is called a "pushforward" here is usually called a
+"pushout". 
+
+Example 5: of of -> of
+
+page 9: "unital" is a very odd word!
+
+Sec 6.4: So relations here are the very concrete chain-compplete
+relations over domains. It would be interesting to generalise to the
+sorts of axiomatic relational interpretations of types that fibrations
+make possible (as discussed, e.g., in [13]).
+
+Conclusions: Given that this paper studies "refinement systems", I
+would be interested in seeing how the systems here help in analyzing
+what are standardly considered refinements of data types (as in, e.g.,
+[1,6,22]).
+
+===========================================================================
+                            popl15 Review #38B
+                     Updated 6 Aug 2014 9:58:10am EDT
+---------------------------------------------------------------------------
+              Paper #38: Functors are type refinement systems
+---------------------------------------------------------------------------
+
+                      Overall merit: A. Good paper, I will champion it
+                         Confidence: X. I am an expert in this area
+
+                   ===== Comments for the Authors =====
+
+Many type systems are based on the notion of refinement. An important
+instance is to regard simply-typed lambda calculus (types a la Church)
+as a refinement of untyped lambda calculus (types a la Curry), also
+investigated by Reynolds who compared intrinsic and extrinsic type
+systems. Indeed, one may consider a spectrum of programming languages,
+where each step introduces additional refinements: untyped (as in
+Racket), simply typed, refinement typed (as in Freeman, Pfenning, and
+Xi), dependently typed (as in Coq and Agda).
+
+This paper observes that such refinements can be viewed categorically,
+as a forgetful functor from the more refined system to the less
+refined one. They argue that their view cuts both ways: the
+categorical language offers insight into the type systems, and also
+the type systems provide a new language for describing category
+theory.
+
+The paper is a joy to read, and I think the insights it offers may be
+quite productive. There is little here that is technically new, save a
+categorical reading of Reynolds work on intrinsic and extrinsic
+types. However, I can easily see myself applying its methods in my own
+work, and I advocate its acceptance at POPL.
+
+That said, I think the paper would be greatly improved by toning
+down its claims. The abstract and parts of the introducition are
+written in terms of 'any type system' and 'any functor', but I think
+it would be more accurate to speak of 'any refinement of type systems'
+and 'any forgetful functor'. It is not even clear to me that the
+correspondence is fruitful for 'any' forgetful functor, though it
+does seem helpful for some such situations, including fibrations.
+
+One section concerns monoidal categories. Given that the paper
+is intended for a broad audience, it may be better to focus
+on the more familiar case of cartesian closed categories, 
+at least to treat that case first.
+
+Occasionally the text assumes advanced knowledge many readers will
+lack, e.g., Example 5 or the last two sentences of Section 6. Such
+passages should be signalled as requiring extra knowledge.
+
+I found the material in Section 6 to be the most compelling part
+of the paper. The authors should consider rewriting Section 3
+to treat cartesian closed categories, which are a prerequisite,
+and moving Section 6 to come immediately after Section 3, leaving
+the material in Sections 4 and 5 as additional indications of
+how the idea might further develop.
+
+
+Detailed comments for the authors.
+
+Replace 'derivation' by 'refinement' throughout.
+
+Since the paper is intended for a broad audience, why overgeneralise
+and use tensor product instead of Cartesian, residuals instead of
+Cartesian closure?
+
+Proposition 20, spell out the universal construction you have in
+mind.
+
+Remind reader that B^A is a function space from A to B.
+
+Section 5: Mention the intended interpretation of circle-star as union
+of disjoint heaps.
+
+'Simple algebraic conditions on the command c': Clarify: is the frame
+rule equivalent to the conjunction of the conditions, or are the two
+conditions equivalent to each other and to the frame rule?
+
+Example 7: definition of minus needs parentheses around id dot one.
+
+===========================================================================
+                            popl15 Review #38C
+                     Updated 16 Aug 2014 2:08:56am EDT
+---------------------------------------------------------------------------
+              Paper #38: Functors are type refinement systems
+---------------------------------------------------------------------------
+
+                      Overall merit: A. Good paper, I will champion it
+                         Confidence: X. I am an expert in this area
+
+                   ===== Comments for the Authors =====
+
+
+This is an extremely interesting paper that makes a new connection
+between type theory and category theory.  It provides a conceptual
+framework for understanding the distinction between structural
+(intrinsic) and behavioral (extrinsic) type systems.  The paper is
+jam-packed with results, including:
+
+1) a connection between the category-theoretic notion of a functor and a
+refinement type system, relating aspects of a functor to the refinement
+judgement (S \sqsubset A) and the refinement typing judgement
+
+2) subtyping is analyzed as the identity function having a refinement
+type; this justifies the familiar rules for various connectives, and
+connects subtyping to eta-expansion.  
+
+3) various logical connectives are defined in extreme generality;
+e.g. rather than defining product types, a general monoidal product is
+considered; rather than demanding exponentials, a general adjoint to the
+monoidal product is considered.  Because of this, the framework applies
+to linear and other substructural logics.  
+
+4) fibrations are analyzed as refinement type constructors corresponding
+to pullbacks and pushouts; this gives operations similar to those
+considered in dependent type theory.  
+
+5) several examples of the conceptual framework are given, including
+* subsets as refinements of a set of values
+* hoare triples as refinements of imperative commands
+* simply typed programs as refinements of untyped programs
+
+6) as an extended example, the framework is used to reconstruct the
+relation between intrinsic and extrinsic semantics studied by Reynolds.
+
+The ideas developed are on the one hand an application of category
+theory to type theory, providing a conceptual framework for
+understanding and reasoning about type systems.  However, they also
+allow type theory to be applied in category theory; several examples are
+given in which the type-theoretic notation can be used to prove results
+in an elegant way.  For example, the proofs relating the intrinsic and
+extrinsic semantics in Section 6.4 and 6.5 are very concise and elegant
+uses of the framework, though this could be made clearer in the paper
+(see below).
+
+In my opinion, the conceptual framework developed here is a significant
+contribution, and the choice to present the framework by using it to
+reconstruct familiar results is an appropriate one.  I strongly
+recommend acceptance.  
+
+My one suggestion for improvement is that Section 6 could be made much
+more comprehensible and compelling by contrasting it with an "unpacked"
+version that does not use the framework developed in the paper.  I
+realize the paper is at the page limit, but I urge the authors to
+prepare an extended version that includes some explanations along the
+following lines, because the section didn't make sense to me until I
+unpacked these things for myself:
+
+* It should be emphasized that in the intrinsic semantics the well-typed
+  terms are interpreted as "well-typed" elements semantics (e.g. numbers
+  are interpreted as numbers, not as numbers injected into a universal
+  domain), while in the the extrinsic semantics the raw terms are
+  interpreted as "unityped" terms in the semantics.
+
+* In Section 6.4, some explicit unpacking of the definitions would be
+  helpful.  
+
+  For example, I had to check that the object part of the
+  squares commuting says that for all types \theta : D,
+  \rho is a relation between [[\theta]]_i and [[ U \theta ]]e
+  -- i.e. it relates the intrinsic interpretation of \theta to 
+  the extrinsic interpretation of the type that theta refines, which is in
+  this case always P, so [[ U \theta ]]e is always the domain U.  
+
+  And that the morphism part of the squares commuting says that the logical
+  relation actually relates the two interpretations of the term,
+  justifying the form the theorem is presented in statement of Theorem 31.
+
+* The notation for iterated pullback/pushforward is hard to read; maybe
+  explain the associativity and explain the end result of b ~_p[bool] p
+  ("a boolean is related to a phrase iff there exists an natural number i
+  such that the phrase projects to (i coerced to an integer) and 
+  the boolean is equal to (i coerced to a boolean)").  
+
+* Is there any relation between the way of presenting a logical
+  relations argument in Section 6.4 and the proofs by "Artin gluing" in
+  category theory?
+
+* It would help readability to use more mnemonic names for things;
+  e.g. could \Psi and \Phi be given names that suggest which direction
+  they go, like in and out or embed and retract?
+
+* Theorem 32 could be unpacked: it would help to say that the subtyping
+  judgements are happening in DRel; and to explain that it gives (I
+  think)
+
+  (a) for all a,b related by diagonal (i.e. for all a : \theta)
+    a p[\theta] \phi(a)
+
+  (b) for all a \rho[\theta] p, where a : [[\theta]] and p : U,
+    a = \psi p
+    
+  so as a corollary you get the embedding/retraction property you
+  mentioned, a = \psi(\phi a)
+
+  Also it took me a little while to figure out how to get Corollary 33:
+  by Theorem 31 you get
+   for all a1 : [[\theta1]], p1 : U, s.t. a1 rho[\theta1] p1,
+   [[\alpha]]a1 rho[\theta2] [[p]] p1
+  but by bracketing (a) a1 rho[\theta1] \phi(a1),
+  so [[\alpha]]a1 rho[\theta2] [[p]] (\phi(a1))
+  so by bracketing (b) [[\alpha]]a1 = \psi ([[p]] (\phi(a1)))
+
+  I think unpacking this would be helpful for the reader.  
+
+* I think you could emphasize more how much more concise the proof
+  of Theorem 31/32 is in your notation than if you expanded all the
+  definitions and did it in a traditional logical relations style.  It
+  would help to show a few cases in the other style for comparison.  I
+  think this would also help readers familiar with logical relations
+  arguments understand what is going on in these proofs, and also show
+  the benefit of thinking of the logical relation itself as a refinement
+  system, which seems like a very clever move!
+
+===========================================================================
+                            popl15 Review #38D
+                     Updated 29 Aug 2014 9:46:48am EDT
+---------------------------------------------------------------------------
+              Paper #38: Functors are type refinement systems
+---------------------------------------------------------------------------
+
+                      Overall merit: A. Good paper, I will champion it
+                         Confidence: X. I am an expert in this area
+
+                   ===== Comments for the Authors =====
+
+The paper provides a categorical analysis of refinement type systems,
+including a larger `case study': a reconstruction of Reynolds' "The
+meaning of types". The basic insight/approach is to view a typing
+judgement f : S -> T as the assertion that f is an arrow of type U(S)
+-> U(T) in some category T. Here U is any functor D -> T (as the name
+suggests, U is typically a forgetful functor). A simple example is
+provided by the functor SubSet -> Set from the category of subsets and
+image inclusions to the category of sets and relations.
+
+This is a lovely paper, competently written and rich in contents. I
+heartily recommend acceptance. There is ample room for improvement
+though: The paper pretends to be self-contained and perhaps
+approachable by non-experts (as it recalls the basic notions of
+categories and functors), but in reality it isn't. As the paper
+progresses, it makes use of more and more advanced categorical notions
+(eg Cartesian arrows, fibrations, V-enriched category etc). While
+definitions for most of these entities are given, only little
+intuition is provided. Also the examples come rather late (quite
+typical of papers on dependent types, which first build up a lot of
+theory/notation). For example, we have to wait until Page 4 for the
+first example (U : SubSet -> Set). May I suggest that you reverse the
+order somewhat: first go through a motivating example, then give the
+formal definitions, and then perhaps revisit the example.
+
+Minor comments
+--------------
+
+"fig. 1" -> "Figure 1" (ie upper case)
+
+The SubSet example seems to be related to the notion of a category-cpo
+as introduced by Connelly and Morris (MSCS-5-3).
+
+The asterix "*" for ungrammatical sentences is not very telling: what
+about \lightning?
+
+TeX: Typeset set comprehension using \{\, ... \mid ... \,\}.
+
+Proposition 11: There is a spurious dot between the 3rd and the 4th
+rule.
+
+Page 7: You spend half a page on the dual notion of "pushforward". Is
+this really necessary? Or is there anything in the development which
+isn't exactly dual?
+
+===========================================================================
+          Response by Noam Zeilberger <noam.zeilberger@gmail.com>
+              Paper #38: Functors are type refinement systems
+---------------------------------------------------------------------------
+We thank the four reviewers for their careful and thoughtful readings -- we really appreciate it. We did our best to fit the ideas into the POPL space limits, but we understand that some concepts deserve to be "unpacked", and we have in mind to write a long version of the paper where we will take into account the detailed commentary, which we found very useful. We now respond in more detail to some of the points raised by the four reviews.
+====
+Review A:
+
+> Def 10: Why not use U for LHS of second square, where = is currently
+> used? 
+
+We're not exactly sure what you mean here.  The LHS of the second square stands for the identity functor on the trivial category 1.
+
+> page 5, right column, first line, second rule: circle> : S . S\U -> U,
+> so how can we have S . S\U => U via circle> ?
+
+We're also not sure exactly what you mean here.  Perhaps the issue is the overloading of the notation "circle>"? We use it for: 1. the evaluation maps in the category T of types and terms, 2. the evaluation maps in the the category D of refinement types and derivations, and 3. the name of the typing rule in the logical refinement system U : D --> T.  We are overloading (1) and (2) deliberately to reduce notational burden, and the overloading of (2) and (3) is by the remark at the end of point 4 on p.3.
+
+> Def 25: What is called a "pushforward" here is usually called a
+> "pushout". 
+
+The terminology pullback/pushforward comes from the literature on fibrations/opfibrations.  The familiar definition of the pushout of two arrows f : X -> Y and g : X -> Z in a category may be seen as a special case of pushforward relative to the domain functor dom : Arr(C) -> C, where Arr(C) is the arrow category of C.
+
+> Sec 6.4: So relations here are the very concrete chain-compplete
+> relations over domains. It would be interesting to generalise to the
+> sorts of axiomatic relational interpretations of types that fibrations
+> make possible (as discussed, e.g., in [13]).
+> 
+> Conclusions: Given that this paper studies "refinement systems", I
+> would be interested in seeing how the systems here help in analyzing
+> what are standardly considered refinements of data types (as in, e.g.,
+> [1,6,22]).
+
+Yes, we are interested in both points as well!
+====
+Review B
+
+> That said, I think the paper would be greatly improved by toning
+> down its claims. The abstract and parts of the introducition are
+> written in terms of 'any type system' and 'any functor', but I think
+> it would be more accurate to speak of 'any refinement of type systems'
+> and 'any forgetful functor'. It is not even clear to me that the
+> correspondence is fruitful for 'any' forgetful functor, though it
+> does seem helpful for some such situations, including fibrations.
+
+In the paper all the refinement systems considered are indeed forgetful functors in some sense, but the formalism itself does not require it, and we thus prefer to keep this open-ended.  The notion of "forgetful" functor is also hard to define formally, and there is a useful sense in which *every* functor is forgetful (see http://ncatlab.org/nlab/show/stuff,+structure,+property).  On the other hand, we agree that is an important question to pinpoint the class of functors which are relevant to type theory from a practical point-of-view.
+
+> Replace 'derivation' by 'refinement' throughout.
+
+We thought about this while writing the paper.  More precisely, one could say that a morphism $\alpha$ in D refines a morphism $f$ in T if $U(\alpha) = f$.  Still, we chose to adopt the proof-theoretic terminology, since we believe it matches well with ordinary intuitions from type theory.
+
+> Since the paper is intended for a broad audience, why overgeneralise
+> and use tensor product instead of Cartesian, residuals instead of
+> Cartesian closure?
+
+Formally there is not much of a difference, but we will think more about this suggestion.
+
+====
+Review C
+
+> My one suggestion for improvement is that Section 6 could be made much
+> more comprehensible and compelling by contrasting it with an "unpacked"
+> version that does not use the framework developed in the paper.  I
+> realize the paper is at the page limit, but I urge the authors to
+> prepare an extended version that includes some explanations along the
+> following lines, because the section didn't make sense to me until I
+> unpacked these things for myself: [...]
+
+Thanks for all of these suggestions.  As we said above, we do have in mind to write a long version of the paper.
+
+> * Is there any relation between the way of presenting a logical
+>   relations argument in Section 6.4 and the proofs by "Artin gluing" in
+>   category theory?
+
+Not sure, but it's a good question!
+
+====
+Review D
+
+> May I suggest that you reverse the
+> order somewhat: first go through a motivating example, then give the
+> formal definitions, and then perhaps revisit the example.
+
+We are not sure how to do this within the space limits, but we will certainly think about it for a long version of the paper.
+
+> Proposition 11: There is a spurious dot between the 3rd and the 4th
+> rule.
+
+Actually, $\cdot$ is the name of the 3rd rule.  Perhaps we can find a better way to typeset that...
+
+> Page 7: You spend half a page on the dual notion of "pushforward". Is
+> this really necessary? Or is there anything in the development which
+> isn't exactly dual?
+
+Indeed it is exactly dual, but we think it is worthwhile to see it spelled out.
+

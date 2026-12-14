@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CSE301</title>
+  <style type="text/css">
+      code{white-space: pre-wrap;}
+      span.smallcaps{font-variant: small-caps;}
+      span.underline{text-decoration: underline;}
+      div.column{display: inline-block; vertical-align: top; width: 50%;}
+  </style>
+  <style type="text/css">
+a.sourceLine { display: inline-block; line-height: 1.25; }
+a.sourceLine { pointer-events: none; color: inherit; text-decoration: inherit; }
+a.sourceLine:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode { white-space: pre; position: relative; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+code.sourceCode { white-space: pre-wrap; }
+a.sourceLine { text-indent: -1em; padding-left: 1em; }
+}
+pre.numberSource a.sourceLine
+  { position: relative; left: -4em; }
+pre.numberSource a.sourceLine::before
+  { content: attr(title);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; pointer-events: all; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  }
+@media screen {
+a.sourceLine::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../common/style.css" />
+  <script src="../../common/mathjax/MathJax.js?config=TeX-AMS_CHTML-full" type="text/javascript"></script>
+</head>
+<body>
+<p><a href="https://www.lix.polytechnique.fr/Labo/Noam.ZEILBERGER/teaching/CSE301/">CSE301</a></p>
+<h1 id="lab-4-lambda-calculus-and-propositions-as-types">Lab 4 (lambda calculus and propositions-as-types)</h1>
+<h2 id="general-instructions">General instructions</h2>
+<ul>
+<li><p>The exercises below can be done in any order, and you should try to complete the non-optional exercises if you can before the deadline. Sections containing mandatory exercises are indicated in blue, sections containing optional ones in red, and sections containing a mix of both in purple.</p></li>
+<li><p>You should not use any external libraries, but it is okay to import functions from the <a href="http://hackage.haskell.org/package/base">standard library</a>.</p></li>
+<li><p>Download the template file <a href="Lab4.hs"><code>Lab4.hs</code></a>, put all your solutions in this file, and upload it to Moodle before the deadline. Make sure that you submit a working Haskell file!</p></li>
+</ul>
+<h2 id="introduction">Introduction</h2>
+<p>This lab is about both untyped and simply-typed lambda calculus. In addition to reviewing the <a href="../../Slides/LambdaSlides.pdf">slides from Lecture 3</a>, you may find it helpful to read parts of <a href="https://arxiv.org/pdf/0804.3434.pdf">Peter Selinger’s lecture notes on the lambda calculus</a> for background.</p>
+<h2 id="simply-typed-lambda-calculus-and-principal-type-inference">Simply-typed lambda calculus and principal type inference</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb1-1" title="1"><span class="co">--- STLC and principal type inference</span></a></code></pre></div>
+<p>The aim of the first part of this lab is to get a better understanding of how type inference works in Haskell (and in similar languages like OCaml and SML), by considering a few examples of simple type inference for lambda terms. For reference, let’s recall the formal typing rules of simply-typed lambda calculus (STLC):</p>
+<p><span class="math display">\[
+\frac{x:A \in \Gamma}{\Gamma \vdash x:A}var
+\qquad
+\frac{\Gamma,x:A \vdash e : B}{\Gamma \vdash \lambda x.e : A \to B}lam
+\qquad
+\frac{\Gamma \vdash e_1 : A \to B \quad \Gamma \vdash e_2 : A}{\Gamma \vdash e_1\ e_2 : B}app
+\]</span></p>
+<p>Remember that we write <span class="math inline">\(\Gamma \vdash e:B\)</span> to indicate that an expression <span class="math inline">\(e\)</span> with free variables <span class="math inline">\(x_1,\dots,x_n\)</span> has type <span class="math inline">\(B\)</span> in a typing context where its free variables are assigned types <span class="math inline">\(\Gamma = x_1:A_1,\dots,x_n:A_n\)</span>. For example, we can use these rules to derive that <span class="math inline">\(\vdash \lambda f.\lambda x. f\ x : (a \to a) \to (a \to a)\)</span>. Here is the explicit derivation tree:</p>
+<p><span class="math display">\[
+\frac{
+\frac{
+\frac{
+\frac{\displaystyle f : a \to a \in f : a \to a,x : a}{\displaystyle f : a \to a,x : a \vdash f : a \to a}\qquad
+\frac{\displaystyle x:a \in f : a \to a,x : a}{\displaystyle f : a \to a,x : a \vdash x : a}
+}
+{\displaystyle f : a \to a,x : a \vdash f\ x : a}}
+{\displaystyle f : a \to a \vdash \lambda x. f\ x : a \to a}}
+{\displaystyle\lambda f.\lambda x. f\ x : (a \to a) \to (a \to a)}
+\]</span></p>
+<p>An important property of simple typing is that if a term is typable then it has a “best” type, called its <em>principal type</em>. Formally, the principal type of a term is its most general type in the following sense: to check whether the term has any other type, it is necessary and sufficient to check whether that type is an <em>instance</em> of the principal type (under some substitution for type variables). For example, the term <span class="math inline">\(\lambda f.\lambda x. f\ x\)</span> has principal type <span class="math inline">\((a \to b) \to (a \to b)\)</span>, and we can see that the typing above is recovered by substituting <span class="math inline">\(a\)</span> for <span class="math inline">\(b\)</span>.</p>
+<p>Let’s consider two more examples:</p>
+<ul>
+<li><span class="math inline">\(\lambda xyz.x\ (y\ z)\)</span> is simply-typable, with most general type <span class="math inline">\((b \to c) \to (a \to b) \to (a \to c)\)</span></li>
+<li><span class="math inline">\((\lambda x.x\ x)(\lambda x.x\ x)\)</span> is not typable</li>
+</ul>
+<p>In both cases, we can get the GHC interpreter to quickly give us this information using the <code>:t</code> (a.k.a. <code>:type</code>) command:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb2-1" title="1"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="op">:</span>t \x y z <span class="ot">-&gt;</span> x (y z)</a>
+<a class="sourceLine" id="cb2-2" title="2">\x y z <span class="ot">-&gt;</span> x (y z)<span class="ot"> ::</span> (t1 <span class="ot">-&gt;</span> t2) <span class="ot">-&gt;</span> (t3 <span class="ot">-&gt;</span> t1) <span class="ot">-&gt;</span> t3 <span class="ot">-&gt;</span> t2</a>
+<a class="sourceLine" id="cb2-3" title="3"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="op">:</span>t (\x <span class="ot">-&gt;</span> x x) (\x <span class="ot">-&gt;</span> x x)</a>
+<a class="sourceLine" id="cb2-4" title="4"></a>
+<a class="sourceLine" id="cb2-5" title="5"><span class="op">&lt;</span>interactive<span class="op">&gt;:</span><span class="dv">1</span><span class="op">:</span><span class="dv">22</span><span class="op">:</span> <span class="fu">error</span><span class="op">:</span></a>
+<a class="sourceLine" id="cb2-6" title="6">    • <span class="dt">Occurs</span> check<span class="op">:</span> cannot construct the infinite <span class="kw">type</span><span class="op">:</span> t0 <span class="op">~</span> t0 <span class="ot">-&gt;</span> t</a>
+<a class="sourceLine" id="cb2-7" title="7">    • <span class="dt">In</span> the first argument <span class="kw">of</span> ‘x’, namely ‘x’</a>
+<a class="sourceLine" id="cb2-8" title="8">      <span class="dt">In</span> the expression<span class="op">:</span> x x</a>
+<a class="sourceLine" id="cb2-9" title="9">      <span class="dt">In</span> the first argument <span class="kw">of</span> ‘\ x <span class="ot">-&gt;</span> x x’, namely ‘(\ x <span class="ot">-&gt;</span> x x)’</a>
+<a class="sourceLine" id="cb2-10" title="10">    • <span class="dt">Relevant</span> bindings include</a>
+<a class="sourceLine" id="cb2-11" title="11"><span class="ot">        x ::</span> t0 <span class="ot">-&gt;</span> t (bound at <span class="op">&lt;</span>interactive<span class="op">&gt;:</span><span class="dv">1</span><span class="op">:</span><span class="dv">15</span>)</a></code></pre></div>
+<p>Let’s take a moment to understand the process that GHC goes through in order to compute these results.</p>
+<p>Since <span class="math inline">\(\lambda xyz.x\ (y\ z)\)</span> is a lambda abstraction, for it to be typed using the <span class="math inline">\(lam\)</span> rule, it would need to have a type <span class="math inline">\(A\)</span> of the form <span class="math inline">\(A = X_1 \to B\)</span> where <span class="math inline">\(x:X_1 \vdash \lambda yz.x\ (y\ z) : B\)</span>. By the same argument repeated twice, <span class="math inline">\(B\)</span> must be of the form <span class="math inline">\(B = X_2 \to (X_3 \to X_4)\)</span> where <span class="math inline">\(x:X_1, y:X_2, z:X_3 \vdash x\ (y\ z) : X_4\)</span>. Now, since <span class="math inline">\(x\ (y\ z)\)</span> is an application, and the variable <span class="math inline">\(x\)</span> being applied is assumed to have type <span class="math inline">\(X_1\)</span>, to use the <span class="math inline">\(app\)</span> rule we must have <span class="math inline">\(X_1 = X_5 \to X_4\)</span> for some <span class="math inline">\(X_5\)</span> with <span class="math inline">\(y\ z : X_5\)</span>. Repeating the argument, since the variable <span class="math inline">\(y\)</span> being applied in <span class="math inline">\(y\ z\)</span> is assumed to have type <span class="math inline">\(X_2\)</span> while the argument <span class="math inline">\(z\)</span> is assumed to have type <span class="math inline">\(X_3\)</span>, we must have <span class="math inline">\(X_2 = X_3 \to X_5\)</span>. Combining all of these constraints <span class="math display">\[
+A = X_1 \to B \qquad
+B = X_2 \to X_3 \to X_4 \qquad
+X_1 = X_5 \to X_4 \qquad
+X_2 = X_3 \to X_5
+\]</span> and simplifying them, we derive that the most general type for <span class="math inline">\(\lambda xyz.x\ (y\ z)\)</span> is <span class="math display">\[
+A = (X_5 \to X_4) \to (X_3 \to X_5) \to (X_3 \to X_4)
+\]</span> which indeed is equivalent up to renaming and parenthesization with <span class="math inline">\((b \to c) \to (a \to b) \to (a \to c)\)</span> and <code>(t1 -&gt; t2) -&gt; (t3 -&gt; t1) -&gt; t3 -&gt; t2</code>.</p>
+<p>On the other hand, for <span class="math inline">\((\lambda x.x\ x)(\lambda x.x\ x)\)</span> to be typed using the <span class="math inline">\(app\)</span> rule, we need to first type the subexpression <span class="math inline">\(\lambda x.x\ x\)</span>. Since it is a lambda abstraction, we can try to assign it some type <span class="math inline">\(A \to B\)</span> where <span class="math inline">\(x : A \vdash x\ x : B\)</span>. Now, the variable <span class="math inline">\(x\)</span> is both the function and the argument of the application <span class="math inline">\(x\ x\)</span>. Since the argument is assumed to have type <span class="math inline">\(A\)</span>, for the result to have type <span class="math inline">\(B\)</span> we need that <span class="math inline">\(A = A \to B\)</span>. But this equation is impossible to satisfy with finite types, and so the subexpression <span class="math inline">\(\lambda x.x\ x\)</span> is not simply-typable, and hence neither is the larger expression <span class="math inline">\((\lambda x.x\ x)(\lambda x.x\ x)\)</span>.</p>
+<p>For a more detailed description of a type inference algorithm for STLC, you can read Section 9 of Selinger’s notes, as well as the Wikipedia article on the <a href="https://en.wikipedia.org/wiki/Hindley%E2%80%93Milner_type_system">Hindley-Milner type system</a>.</p>
+<div class="mandatory">
+<p>For each of the untyped λ-expressions below, <span class="math display">\[
+e_1 = \lambda fx. x
+\quad
+e_2 = \lambda fx. f\ (f\ x)
+\quad
+e_3 = \lambda x.x\ (\lambda y.y)
+\]</span> <span class="math display">\[
+e_4 = \lambda x y.x\ y\ y
+\quad
+e_5 = \lambda xy.x\ (y\ y)
+\quad
+e_6 = \lambda xy.x\ (y\ x)
+\]</span> determine:</p>
+<ol type="1">
+<li><p>Whether it has a simple type, and</p></li>
+<li><p>If so, determine its most general type.</p></li>
+</ol>
+<p>You should try to do this first without asking the GHC interpreter, and then verify your answer using GHC. Record your answers as comments below. (You do not need to give a full derivation, but try to understand for yourself why the answer is what it is.)</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb3-1" title="1"><span class="co">-- Exercise 1a</span></a>
+<a class="sourceLine" id="cb3-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb3-3" title="3"><span class="co">e1 :: ??</span></a>
+<a class="sourceLine" id="cb3-4" title="4"><span class="co">e2 :: ??</span></a>
+<a class="sourceLine" id="cb3-5" title="5"><span class="co">e3 :: ??</span></a>
+<a class="sourceLine" id="cb3-6" title="6"><span class="co">e4 :: ??</span></a>
+<a class="sourceLine" id="cb3-7" title="7"><span class="co">e5 :: ??</span></a>
+<a class="sourceLine" id="cb3-8" title="8"><span class="co">e6 :: ??</span></a>
+<a class="sourceLine" id="cb3-9" title="9"><span class="co">-}</span></a></code></pre></div>
+</div>
+<p>Conversely, we can also consider the problem backwards, and starting from a type try to find a corresponding term with that type. Often, knowing that a function has a polymorphic type <a href="https://dl.acm.org/doi/10.1145/99370.99404">can tell you a lot about that function</a>. For example, the <em>only</em> pure lambda term that can be assigned polymorphic type <span class="math inline">\(a \to a\)</span> is the identity function <span class="math inline">\(\lambda x.x\)</span>. Although in Haskell the type <span class="math inline">\(a \to a\)</span> also admits some other less savory inhabitants (such as the expression <code>undefined</code>), in general we can nevertheless learn a lot about a function just by looking at its type.</p>
+<div class="mandatory">
+<p>Come up with Haskell functions with the polymorphic types below. There may be more than one valid answer, but we do not accept <code>undefined</code> as an answer.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb4-1" title="1"><span class="co">-- Exercise 1b</span></a>
+<a class="sourceLine" id="cb4-2" title="2"><span class="ot">fn1 ::</span> a <span class="ot">-&gt;</span> b <span class="ot">-&gt;</span> (a <span class="ot">-&gt;</span> b <span class="ot">-&gt;</span> c) <span class="ot">-&gt;</span> c</a>
+<a class="sourceLine" id="cb4-3" title="3">fn1 <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb4-4" title="4"><span class="ot">fn2 ::</span> a <span class="ot">-&gt;</span> b <span class="ot">-&gt;</span> (a <span class="ot">-&gt;</span> b <span class="ot">-&gt;</span> c) <span class="ot">-&gt;</span> (a,b,c)</a>
+<a class="sourceLine" id="cb4-5" title="5">fn2 <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb4-6" title="6"><span class="ot">fn3 ::</span> ([a] <span class="ot">-&gt;</span> b) <span class="ot">-&gt;</span> a <span class="ot">-&gt;</span> b</a>
+<a class="sourceLine" id="cb4-7" title="7">fn3 <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb4-8" title="8"><span class="ot">fn4 ::</span> ((a <span class="ot">-&gt;</span> a) <span class="ot">-&gt;</span> b) <span class="ot">-&gt;</span> b</a>
+<a class="sourceLine" id="cb4-9" title="9">fn4 <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+</div>
+<div class="optional">
+<p>Is there a simply-typed λ-expression whose principal type is <span class="math inline">\((a \to a) \to a\)</span>? Why or why not?</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb5-1" title="1"><span class="co">-- Exercise 1c (optional)</span></a>
+<a class="sourceLine" id="cb5-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb5-3" title="3"><span class="co">mysterylam = ??</span></a>
+<a class="sourceLine" id="cb5-4" title="4"><span class="co">-}</span></a></code></pre></div>
+<p>What about in Haskell? Is it possible to write a function in Haskell whose most general type is <span class="math inline">\((a \to a) \to a\)</span>, without using the expression <code>undefined</code> or throwing an exception? Show how, or explain why it is not possible.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb6-1" title="1"><span class="co">-- Exercise 1d (optional)</span></a>
+<a class="sourceLine" id="cb6-2" title="2">mysteryfn <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+</div>
+<h2 id="implementing-a-bidirectional-type-checker-optional">Implementing a bidirectional type checker (optional)</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb7-1" title="1"><span class="co">--- Bidirectional typing</span></a></code></pre></div>
+<p>The fact that the programmer can get away with placing very few type annotations in programming languages like Haskell and OCaml is both a benefit and a drawback. Besides being an important form of documentation, type annotations are one of the main mechanisms for a programmer to get across their intention to the programming environment, and in particular to allow the type checker to return better error messages when things go wrong.</p>
+<p>Since pure type inference amounts to a global constraint solving problem, it can sometimes be difficult to localize the source of a type checking error. For example, consider the following code sample (adapted from the article <a href="https://doi.org/10.1017/S0956796815000179">Understanding beginners’ mistakes with Haskell</a>), which was intended to define a recursive function multiplying the elements of a list:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb8-1" title="1">prod [] <span class="ot">=</span> <span class="dv">1</span></a>
+<a class="sourceLine" id="cb8-2" title="2">prod (x<span class="op">:</span>xs) <span class="ot">=</span> x (<span class="op">*</span>) prod xs</a></code></pre></div>
+<p>When trying to load a file containing this definition, GHC returns the following somewhat inscrutable error message:</p>
+<pre><code>    • Occurs check: cannot construct the infinite type:
+        t
+        ~
+        [(Integer -&gt; Integer -&gt; Integer) -&gt; t -&gt; t0 -&gt; Integer] -&gt; Integer
+    • Relevant bindings include prod :: t (bound at Lab4Sols.hs:135:1)
+    |
+135 | prod [] = 1
+    | ^^^^^^^^^^^...
+Failed, no modules loaded.</code></pre>
+<p>Notice that GHC complains about the first clause of the definition <code>prod [] = 1</code>, although the real source of the bug is the second clause <code>prod (x:xs) = x (*) prod xs</code>, where the programmer has written <code>(*)</code> instead of <code>*</code>. If we preface the definition by a type declaration:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb10-1" title="1"><span class="ot">prod ::</span> <span class="dt">Num</span> a <span class="ot">=&gt;</span> [a] <span class="ot">-&gt;</span> a</a></code></pre></div>
+<p>then GHC produces a somewhat better error message (at least it correctly identifies the second clause),</p>
+<pre><code>    • Occurs check: cannot construct the infinite type:
+        a
+        ~
+        (Integer -&gt; Integer -&gt; Integer)
+        -&gt; ([Integer] -&gt; Integer) -&gt; [a] -&gt; a
+    • The function ‘x’ is applied to three arguments,
+      but its type ‘a’ has none
+      In the expression: x (*) prod xs
+      In an equation for ‘prod’: prod (x : xs) = x (*) prod xs
+    • Relevant bindings include
+        xs :: [a] (bound at Lab4Sols.hs:137:9)
+        x :: a (bound at Lab4Sols.hs:137:7)
+        prod :: [a] -&gt; a (bound at Lab4Sols.hs:136:1)
+    |
+137 | prod (x:xs) = x (*) prod xs
+    |               ^^^^^^^^^^^^^</code></pre>
+<p>although it might still take the programmer some time to understand how to fix the bug.</p>
+<p>Here is another example of a slightly buggy function:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb12-1" title="1"><span class="ot">revString ::</span> <span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">String</span></a>
+<a class="sourceLine" id="cb12-2" title="2">revString s <span class="ot">=</span> <span class="fu">foldl</span> (<span class="fu">flip</span> (<span class="op">++</span>)) [] s</a></code></pre></div>
+<p>The programmer had in mind the slick definition of list reversal using fold-left (<code>reverse = foldl (flip (:)) []</code>), but used list concatenation <code>(++)</code> in place of the cons’ing operation <code>(:)</code>. However, the type checker mislocates the error, complaining about the type of the argument <code>s</code>:</p>
+<pre><code>    • Couldn&#39;t match type ‘Char’ with ‘[Char]’
+      Expected type: [[Char]]
+        Actual type: String
+    • In the third argument of ‘foldl’, namely ‘s’
+      In the expression: foldl (flip (++)) [] s
+      In an equation for ‘revString’:
+          revString s = foldl (flip (++)) [] s
+  |
+2 | revString s = foldl (flip (++)) [] s
+  |                                    ^</code></pre>
+<p>The reason is because the type checker is able to satisfy all of the necessary constraints to find a principal type for the subexpression <code>foldl (flip (++)) []</code>, up until the point where it is applied to an argument of type <code>String</code>.</p>
+<p>Much research has been carried out on the design of type systems to maximize expressivity and ease-of-use while still providing robust error messages, but it remains an open problem. In this exercise, we will explore another corner of the design space known as <strong>bidirectional typing</strong>, which in general requires more type annotations on the part of the programmer, but has the advantage of better localizing type errors.</p>
+<p>To define a bidirectional type system for STLC, we begin by introducing a pair of <em>checking</em> and <em>synthesis</em> judgments that refine the basic typing judgment <span class="math inline">\(\Gamma \vdash e : A\)</span> from above:</p>
+<ul>
+<li><p>a <em>checking judgment</em> <span class="math inline">\(\Gamma \vdash e \Leftarrow A\)</span>, which given a typing context <span class="math inline">\(\Gamma\)</span>, a λ-expression <span class="math inline">\(e\)</span>, and a type <span class="math inline">\(A\)</span>, determines whether <span class="math inline">\(e\)</span> has the type <span class="math inline">\(A\)</span> in the typing context <span class="math inline">\(\Gamma\)</span>.</p></li>
+<li><p>a <em>synthesis judgment</em> <span class="math inline">\(\Gamma \vdash e \Rightarrow A\)</span>, which given a typing context <span class="math inline">\(\Gamma\)</span> and a λ-expression <span class="math inline">\(e\)</span>, returns the most general type <span class="math inline">\(A\)</span> for <span class="math inline">\(e\)</span> in the typing context <span class="math inline">\(\Gamma\)</span>, if it exists (i.e., if <span class="math inline">\(e\)</span> is typable in <span class="math inline">\(\Gamma\)</span>).</p></li>
+</ul>
+<p>For each of the different kinds of λ-expressions we either have a checking rule or a synthesis rule,</p>
+<p><span class="math display">\[
+\frac{x:A \in \Gamma}{\Gamma \vdash x \Rightarrow A}
+\qquad
+\frac{\Gamma \vdash e_1 \Rightarrow A \to B \quad \Gamma \vdash e_2 \Leftarrow A}{\Gamma \vdash e_1\ e_2 \Rightarrow B}
+\qquad
+\frac{\Gamma,x:A \vdash e \Leftarrow B}{\Gamma \vdash \lambda x.e \Leftarrow A \to B}
+\]</span> which can be read as follows:</p>
+<ul>
+<li>if the binding <span class="math inline">\(x:A\)</span> is in the context Γ, then the variable <span class="math inline">\(x\)</span> synthesizes type <span class="math inline">\(A\)</span> in Γ;</li>
+<li>if <span class="math inline">\(e_1\)</span> synthesizes type <span class="math inline">\(A \to B\)</span> in context Γ, and <span class="math inline">\(e_2\)</span> checks against type <span class="math inline">\(A\)</span> in the same context, then the application <span class="math inline">\(e_1\ e_2\)</span> synthesizes type <span class="math inline">\(B\)</span> in the same context;</li>
+<li>the abstraction <span class="math inline">\(\lambda x.e\)</span> checks against type <span class="math inline">\(A \to B\)</span> in context Γ if <span class="math inline">\(e\)</span> checks against type <span class="math inline">\(B\)</span> in Γ extended with the binding <span class="math inline">\(x:A\)</span>.</li>
+</ul>
+<p>We also need to include a rule for passing from synthesis to checking:</p>
+<p><span class="math display">\[
+\frac{\Gamma \vdash e\Rightarrow A \quad A = B}{\Gamma \vdash e \Leftarrow B}
+\]</span></p>
+<p>In words, this says that to check <span class="math inline">\(e\)</span> against a type <span class="math inline">\(B\)</span> (in a given context Γ), we can try to synthesize a type <span class="math inline">\(A\)</span> for <span class="math inline">\(e\)</span> (in the same context) and check that <span class="math inline">\(A = B\)</span>.</p>
+<p>Finally, we add a rule that allows to synthesize a type for a term with an explicit type annotation:</p>
+<p><span class="math display">\[
+\frac{\Gamma \vdash e\Leftarrow A}{\Gamma \vdash (e:A) \Rightarrow A}\qquad
+\]</span></p>
+<p>An elegant property of the bidirectional type system is that such type annotations are only ever needed at β-redices.</p>
+<p>The goal of this (optional) exercise will be to write a bidirectional type checker for STLC in Haskell. We are not going to implement any fancy parsing or pretty-printing, and instead just work with raw data types of types and expressions.</p>
+<p>Let’s begin by introducing a data type of simple types:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb14-1" title="1"><span class="kw">data</span> <span class="dt">Ty</span> <span class="ot">=</span> <span class="dt">TV</span> <span class="dt">Int</span> <span class="op">|</span> <span class="dt">Fn</span> <span class="dt">Ty</span> <span class="dt">Ty</span></a>
+<a class="sourceLine" id="cb14-2" title="2">    <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Eq</span>)</a></code></pre></div>
+<p>A simple type (represented by a value of type <code>Ty</code>) is either a type variable (built using the constructor <code>TV</code>) or a function type (built using the constructor <code>Fn</code>). Note we make the choice to use integers to stand for the names of type variables.</p>
+<p>Next we’ll introduce a data type of λ-expressions with embedded type annotations:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb15-1" title="1"><span class="kw">data</span> <span class="dt">Expr</span> <span class="ot">=</span> <span class="dt">V</span> <span class="dt">Int</span> <span class="op">|</span> <span class="dt">A</span> <span class="dt">Expr</span> <span class="dt">Expr</span> <span class="op">|</span> <span class="dt">L</span> <span class="dt">Int</span> <span class="dt">Expr</span> <span class="op">|</span> <span class="dt">Ann</span> <span class="dt">Expr</span> <span class="dt">Ty</span></a>
+<a class="sourceLine" id="cb15-2" title="2">    <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Eq</span>)</a></code></pre></div>
+<p>That is, an expression is either a variable (<code>V</code>), an application (<code>A</code>), a lambda abstraction (<code>L</code>), or a type annotation. Again we make the choice to use integers to stand for the names of (expression) variables.</p>
+<p>For example, here is the representation of the expression <span class="math inline">\(\lambda xyz.x\ (y\ z)\)</span>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb16-1" title="1">bcomp <span class="ot">=</span> <span class="dt">L</span> <span class="dv">0</span> <span class="op">$</span> <span class="dt">L</span> <span class="dv">1</span> <span class="op">$</span> <span class="dt">L</span> <span class="dv">2</span> <span class="op">$</span> <span class="dt">A</span> (<span class="dt">V</span> <span class="dv">0</span>) (<span class="dt">A</span> (<span class="dt">V</span> <span class="dv">1</span>) (<span class="dt">V</span> <span class="dv">2</span>))</a></code></pre></div>
+<p>and here is the representation of the annotated expression <span class="math inline">\((\lambda fx.f\ x : (a \to a) \to (a \to a))\ (\lambda x.x)\)</span>:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb17-1" title="1">oneid <span class="ot">=</span> <span class="dt">A</span> (<span class="dt">Ann</span> (<span class="dt">L</span> <span class="dv">0</span> <span class="op">$</span> <span class="dt">L</span> <span class="dv">1</span> <span class="op">$</span> <span class="dt">A</span> (<span class="dt">V</span> <span class="dv">0</span>) (<span class="dt">V</span> <span class="dv">1</span>)) (<span class="dt">Fn</span> (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">0</span>)) (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">0</span>)))) (<span class="dt">L</span> <span class="dv">0</span> <span class="op">$</span> <span class="dt">V</span> <span class="dv">0</span>)</a></code></pre></div>
+<p>To define the checking and synthesis typing judgments, we’ll represent typing contexts as lists of pairs of an integer (denoting a variable name) together with a corresponding type. It is convenient to introduce a type synonym:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb18-1" title="1"><span class="kw">type</span> <span class="dt">TyCxt</span> <span class="ot">=</span> [(<span class="dt">Int</span>,<span class="dt">Ty</span>)]</a></code></pre></div>
+<p>Finally, our goal is to define functions</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb19-1" title="1"><span class="ot">check ::</span> <span class="dt">TyCxt</span> <span class="ot">-&gt;</span> <span class="dt">Expr</span> <span class="ot">-&gt;</span> <span class="dt">Ty</span> <span class="ot">-&gt;</span> <span class="dt">Bool</span></a>
+<a class="sourceLine" id="cb19-2" title="2"><span class="ot">synth ::</span> <span class="dt">TyCxt</span> <span class="ot">-&gt;</span> <span class="dt">Expr</span> <span class="ot">-&gt;</span> <span class="dt">Maybe</span> <span class="dt">Ty</span></a></code></pre></div>
+<p>satisfying the following specifications: <code>check Γ e A</code> should evaluate to <code>True</code> just in case <span class="math inline">\(\Gamma \vdash e \Leftarrow A\)</span>, and otherwise evaluate to <code>False</code>, while <code>synth Γ e</code> should evaluate to <code>Just A</code> just in case <span class="math inline">\(\Gamma \vdash e \Rightarrow A\)</span>, and otherwise evaluate to <code>Nothing</code>.</p>
+<div class="optional">
+<p>Based on the typing rules explained above, complete the definitions:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb20-1" title="1"><span class="co">-- Exercise 2 (optional)</span></a>
+<a class="sourceLine" id="cb20-2" title="2">check <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb20-3" title="3">synth <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>You will probably want to begin by pattern-matching…</p>
+<p>Here are a few examples that you can use for testing, but you should also write your own tests!</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb21-1" title="1"><span class="op">&gt;</span> check [] (<span class="dt">L</span> <span class="dv">0</span> <span class="op">$</span> <span class="dt">V</span> <span class="dv">0</span>) (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">0</span>))</a>
+<a class="sourceLine" id="cb21-2" title="2"><span class="dt">True</span></a>
+<a class="sourceLine" id="cb21-3" title="3"><span class="op">&gt;</span> check [] (<span class="dt">L</span> <span class="dv">0</span> <span class="op">$</span> <span class="dt">V</span> <span class="dv">0</span>) (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">1</span>))</a>
+<a class="sourceLine" id="cb21-4" title="4"><span class="dt">False</span></a>
+<a class="sourceLine" id="cb21-5" title="5"><span class="op">&gt;</span> check [] bcomp (<span class="dt">Fn</span> (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">0</span>)) (<span class="dt">Fn</span> (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">0</span>)) (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">0</span>))))</a>
+<a class="sourceLine" id="cb21-6" title="6"><span class="dt">True</span></a>
+<a class="sourceLine" id="cb21-7" title="7"><span class="op">&gt;</span> check [] bcomp (<span class="dt">Fn</span> (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">1</span>) (<span class="dt">TV</span> <span class="dv">2</span>)) (<span class="dt">Fn</span> (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">1</span>)) (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">2</span>))))</a>
+<a class="sourceLine" id="cb21-8" title="8"><span class="dt">True</span></a>
+<a class="sourceLine" id="cb21-9" title="9"><span class="op">&gt;</span> check [] bcomp (<span class="dt">Fn</span> (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">1</span>)) (<span class="dt">Fn</span> (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">1</span>) (<span class="dt">TV</span> <span class="dv">2</span>)) (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">2</span>))))</a>
+<a class="sourceLine" id="cb21-10" title="10"><span class="dt">False</span></a>
+<a class="sourceLine" id="cb21-11" title="11"><span class="op">&gt;</span> check [] oneid (<span class="dt">Fn</span> (<span class="dt">TV</span> <span class="dv">0</span>) (<span class="dt">TV</span> <span class="dv">0</span>))</a>
+<a class="sourceLine" id="cb21-12" title="12"><span class="dt">True</span></a></code></pre></div>
+</div>
+<p>To learn more about the history of bidirectional typing and its various applications, you may be interested in this <a href="https://www.cl.cam.ac.uk/~nk480/bidir-survey.pdf">survey article</a> by Jana Dunfield and Neel Krishnaswami.</p>
+<h2 id="programming-in-untyped-lambda-calculus">Programming in untyped lambda calculus</h2>
+<div class="sourceCode" id="cb22"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb22-1" title="1"><span class="co">--- Programming in untyped lambda calculus</span></a></code></pre></div>
+<p>The last group of exercises will ask you to define various untyped lambda expressions computing different functions, and to test these definitions by running them on a few inputs. Of course the latter can be done by performing β-reduction by hand, but you might find it more fun to use one of the lambda calculus interpreters available online, such as George Kaye’s <a href="https://www.georgejkaye.com/lamviz/visualiser/">λ-term visualiser</a> (demo’d in class), or Alec Minchington’s <a href="https://lambster.dev/">Lambster</a>.</p>
+<p>You should record your solutions as comments in your Haskell file in the format <code>&lt;name&gt; = &lt;λ-expression&gt;</code>. For example, the encodings of booleans and natural numbers and operations on them that we saw in class could be entered as follows:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb23-1" title="1"><span class="co">-- Encodings of booleans and natural numbers from class</span></a>
+<a class="sourceLine" id="cb23-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb23-3" title="3"><span class="co">true = \x.\y.x</span></a>
+<a class="sourceLine" id="cb23-4" title="4"><span class="co">false = \x.\y.y</span></a>
+<a class="sourceLine" id="cb23-5" title="5"><span class="co">not = \b.\x.\y.b y x</span></a>
+<a class="sourceLine" id="cb23-6" title="6"><span class="co">and = \b.\c.b c false</span></a>
+<a class="sourceLine" id="cb23-7" title="7"><span class="co">zero = \f.\x.x</span></a>
+<a class="sourceLine" id="cb23-8" title="8"><span class="co">one = \f.\x.f x</span></a>
+<a class="sourceLine" id="cb23-9" title="9"><span class="co">two = \f.\x.f (f x)</span></a>
+<a class="sourceLine" id="cb23-10" title="10"><span class="co">three = \f.\x.f (f (f x))</span></a>
+<a class="sourceLine" id="cb23-11" title="11"><span class="co">succ = \n.\f.\x.f (n f x)</span></a>
+<a class="sourceLine" id="cb23-12" title="12"><span class="co">add = \m.\n.m succ n</span></a>
+<a class="sourceLine" id="cb23-13" title="13"><span class="co">mult = \m.\n.m (add n) 0</span></a>
+<a class="sourceLine" id="cb23-14" title="14"><span class="co">isZero = \n.n (\b.false) true</span></a>
+<a class="sourceLine" id="cb23-15" title="15"><span class="co">-}</span></a></code></pre></div>
+<p>You can refer to any of these definitions in the λ-expression you define below, and of course you can refer to any λ-expressions you define yourself.</p>
+<p>Let’s start with some exercises to warm up…</p>
+<div class="mandatory">
+<p>Define a λ-expression <code>isEven</code> which given a Church-encoded natural number as input, returns true or false depending on whether or not the number is even. For example, <code>isEven one</code> should normalize to <code>false</code> (= <span class="math inline">\(\lambda xy.y\)</span>), and <code>isEven two</code> should normalize to <code>true</code> (= <span class="math inline">\(\lambda xy.x\)</span>).</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb24-1" title="1"><span class="co">-- Exercise 3a</span></a>
+<a class="sourceLine" id="cb24-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb24-3" title="3"><span class="co">isEven = &lt;your definition here&gt;</span></a>
+<a class="sourceLine" id="cb24-4" title="4"><span class="co">-}</span></a></code></pre></div>
+<blockquote>
+<p>Hint: remember that under the Church-encoding of natural numbers, the number <span class="math inline">\(n\)</span> is represented as a “function composer”, which given a function <span class="math inline">\(f\)</span> returns a new function corresponding to the <span class="math inline">\(n\)</span>-fold composition of <span class="math inline">\(f\)</span>, that is, <span class="math inline">\(n = \lambda f.\lambda x.f^n x\)</span>. In this case, there is a simple function <span class="math inline">\(f\)</span> that we can iterate <span class="math inline">\(n\)</span> times on an appropriate initial value <span class="math inline">\(x\)</span>, in order to determine whether the number <span class="math inline">\(n\)</span> is even.</p>
+</blockquote>
+<p>Define a λ-expression <code>exp</code> which given two Church-encoded natural numbers as inputs, computes the first raised to the power of the second. For example, <code>exp two three</code> should normalize to the Church-numeral 8 = <span class="math inline">\(\lambda f x.f(f(f(f(f(f(f(f(x))))))))\)</span>.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb25-1" title="1"><span class="co">-- Exercise 3b</span></a>
+<a class="sourceLine" id="cb25-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb25-3" title="3"><span class="co">exp = &lt;your definition here&gt;</span></a>
+<a class="sourceLine" id="cb25-4" title="4"><span class="co">-}</span></a></code></pre></div>
+</div>
+<p>Untyped lambda calculus does not have a built-in mechanism for defining pairs (or anything other than functions!), but like the booleans and the natural numbers, they can be encoded. The idea is that a pair is represented as a higher-order function that applies its argument to its two components. That is, we encode the tuple <span class="math inline">\((e_1, e_2)\)</span> by: <span class="math display">\[
+(e_1, e_2) \mathbin{\overset{\mathrm{def}}=} \lambda f.f\ e_1\ e_2
+\]</span> Under this representation, the first and second projections are easily defined by application <em>to</em> the functions <span class="math inline">\(\lambda x.\lambda y.x\)</span> and <span class="math inline">\(\lambda x.\lambda y.y\)</span> respectively: <span class="math display">\[
+\pi_1 e \mathbin{\overset{\mathrm{def}}=} e\ (\lambda x.\lambda y.x)
+\qquad
+\pi_2 e \mathbin{\overset{\mathrm{def}}=} e\ (\lambda x.\lambda y.y)
+\]</span></p>
+<p>For reference, let’s write down these encodings as comments:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb26-1" title="1"><span class="co">-- Encodings of pairing and projections</span></a>
+<a class="sourceLine" id="cb26-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb26-3" title="3"><span class="co">pair = \x.\y.\f.f x y</span></a>
+<a class="sourceLine" id="cb26-4" title="4"><span class="co">fst = \p.p (\x.\y.x)</span></a>
+<a class="sourceLine" id="cb26-5" title="5"><span class="co">snd = \p.p (\x.\y.y)</span></a>
+<a class="sourceLine" id="cb26-6" title="6"><span class="co">-}</span></a></code></pre></div>
+<div class="mandatory">
+<p>Define a λ-expression <code>swap</code> which swaps the components of a pair. For example, <code>swap (pair true one)</code> should be β-equivalent to <code>pair one true</code>.</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb27-1" title="1"><span class="co">-- Exercise 3c</span></a>
+<a class="sourceLine" id="cb27-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb27-3" title="3"><span class="co">swap = &lt;your definition here&gt;</span></a>
+<a class="sourceLine" id="cb27-4" title="4"><span class="co">-}</span></a></code></pre></div>
+<p>Define a λ-expression <code>swapIf</code>, which swaps the components of its second (pair) argument just in case its first (boolean) argument is true. For example, <code>swapIf true (pair true one)</code> should be β-equivalent to <code>pair one true</code>, while <code>swapIf false (pair true one)</code> should be β-equivalent to <code>pair true one</code>.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb28-1" title="1"><span class="co">-- Exercise 3d</span></a>
+<a class="sourceLine" id="cb28-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb28-3" title="3"><span class="co">swapIf = &lt;your definition here&gt;</span></a>
+<a class="sourceLine" id="cb28-4" title="4"><span class="co">-}</span></a></code></pre></div>
+</div>
+<p>For being such a simple operation, the predecessor function on natural numbers <span class="math display">\[
+n \mapsto \begin{cases} 0 &amp; n = 0 \\ n-1 &amp; n &gt; 0 \end{cases}
+\]</span> is surprisingly tricky to define in untyped lambda calculus, with Kleene reporting to have found the inspiration for a really clever trick at the dentist’s office. To understand the trick, it might help to first try to understand how a similar trick can be used to define a slightly more complicated function.</p>
+<div class="optional">
+<p>Without using a fixed point operator, define a λ-expression <code>fib</code> that given a Church-encoded natural number <span class="math inline">\(n\)</span> as input, returns the <span class="math inline">\(n\)</span>th Fibonacci number as output.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb29-1" title="1"><span class="co">-- Exercise 3e (optional)</span></a>
+<a class="sourceLine" id="cb29-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb29-3" title="3"><span class="co">fib = &lt;your definition here&gt;</span></a>
+<a class="sourceLine" id="cb29-4" title="4"><span class="co">-}</span></a></code></pre></div>
+<blockquote>
+<p>Hint: The idea is similar to the one we used to define a linear-time version of Fibonacci in <a href="../../Notes/DataNotes.pdf">Lecture 1</a> by first defining a function that takes an extra pair of accumulator parameters.</p>
+</blockquote>
+</div>
+<p>Now, using your experience defining the Fibonacci sequence, define the predecessor function as a λ-expression, and finally use that to define a function testing whether two natural numbers are equal.</p>
+<div class="optional">
+<p>Define a λ-expression <code>pred</code> which takes a Church-encoded natural number <span class="math inline">\(n\)</span> as input, and returns <span class="math inline">\(n-1\)</span> if <span class="math inline">\(n&gt;0\)</span>, or else <span class="math inline">\(0\)</span> if <span class="math inline">\(n=0\)</span>.</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb30-1" title="1"><span class="co">-- Exercise 3f (optional)</span></a>
+<a class="sourceLine" id="cb30-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb30-3" title="3"><span class="co">pred = &lt;your definition here&gt;</span></a>
+<a class="sourceLine" id="cb30-4" title="4"><span class="co">-}</span></a></code></pre></div>
+<p>Define a λ-expression <code>eqNat</code> which takes two Church-encoded natural numbers <span class="math inline">\(m\)</span> and <span class="math inline">\(n\)</span> as input, and returns (the Church-encoded boolean) true just in case <span class="math inline">\(m = n\)</span>, or else false.</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb31-1" title="1"><span class="co">-- Exercise 3g (optional)</span></a>
+<a class="sourceLine" id="cb31-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb31-3" title="3"><span class="co">eqNat = &lt;your definition here&gt;</span></a>
+<a class="sourceLine" id="cb31-4" title="4"><span class="co">-}</span></a></code></pre></div>
+</div>
+<p>As we discussed in class, fixed point operators can be used to encode general recursive functions in untyped lambda calculus. The first fixed point combinator was discovered by Curry (the famous “Y combinator”, not to be confused with the startup accelerator), and another important one was introduced by Turing in his proof of the equivalence between λ-definability and Turing-machine computability:</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb32-1" title="1"><span class="co">-- Curry&#39;s and Turing&#39;s fixed point operators</span></a>
+<a class="sourceLine" id="cb32-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb32-3" title="3"><span class="co">Y = \x.(\y.x(y y))(\y.x (y y))</span></a>
+<a class="sourceLine" id="cb32-4" title="4"><span class="co">Theta = (\x.\y.y (x x y)) (\x.\y.y (x x y))</span></a>
+<a class="sourceLine" id="cb32-5" title="5"><span class="co">-}</span></a></code></pre></div>
+<div class="optional">
+<p>The <a href="https://en.wikipedia.org/wiki/Collatz_conjecture">Collatz conjecture</a> states that starting from any positive natural number <span class="math inline">\(n \ge 1\)</span>, iteratively applying the function <span class="math display">\[
+f(n) = \begin{cases}\frac{n}{2} &amp; \text{if }n\text{ is even} \\ 3n+1 &amp; \text{if }n\text{ is odd} \end{cases}
+\]</span> will eventually reach the number 1. That is, for all <span class="math inline">\(n \ge 1\)</span>, there exists a <span class="math inline">\(k\)</span> such that <span class="math inline">\(f^k(n) = 1\)</span> (conjecturally).</p>
+<p>Using a fixed point operator, write a λ-expression <code>collatz</code> that given a Church-encoded natural number <span class="math inline">\(n\)</span>, returns the smallest natural number <span class="math inline">\(k\)</span> such that <span class="math inline">\(f^k(n) = 1\)</span>. If no such number exists (because the Collatz conjecture is false), your function is allowed to not terminate.</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb33-1" title="1"><span class="co">-- Exercise 3h (optional)</span></a>
+<a class="sourceLine" id="cb33-2" title="2"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb33-3" title="3"><span class="co">collatz = &lt;your definition here&gt;</span></a>
+<a class="sourceLine" id="cb33-4" title="4"><span class="co">-}</span></a></code></pre></div>
+</div>
+</body>
+</html>

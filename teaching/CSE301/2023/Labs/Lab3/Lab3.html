@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CSE301</title>
+  <style type="text/css">
+      code{white-space: pre-wrap;}
+      span.smallcaps{font-variant: small-caps;}
+      span.underline{text-decoration: underline;}
+      div.column{display: inline-block; vertical-align: top; width: 50%;}
+  </style>
+  <style type="text/css">
+a.sourceLine { display: inline-block; line-height: 1.25; }
+a.sourceLine { pointer-events: none; color: inherit; text-decoration: inherit; }
+a.sourceLine:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode { white-space: pre; position: relative; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+code.sourceCode { white-space: pre-wrap; }
+a.sourceLine { text-indent: -1em; padding-left: 1em; }
+}
+pre.numberSource a.sourceLine
+  { position: relative; left: -4em; }
+pre.numberSource a.sourceLine::before
+  { content: attr(title);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; pointer-events: all; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  }
+@media screen {
+a.sourceLine::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../common/style.css" />
+  <script src="../../common/mathjax/MathJax.js?config=TeX-AMS_CHTML-full" type="text/javascript"></script>
+</head>
+<body>
+<p><a href="https://www.lix.polytechnique.fr/Labo/Noam.ZEILBERGER/teaching/CSE301/">CSE301</a></p>
+<h1 id="lab-3-higher-order-functions-and-type-classes">Lab 3 (higher-order functions and type classes)</h1>
+<h2 id="general-instructions">General instructions</h2>
+<ul>
+<li><p>The exercises below can be done in any order. You should try to complete the non-optional exercises, although it is okay if you do not manage to finish them all before the deadline. Sections containing mandatory exercises are indicated in blue, sections containing optional ones in red, and sections containing a mix of both in purple.</p></li>
+<li><p>You should not use any external libraries, but it is okay to import functions from the <a href="http://hackage.haskell.org/package/base">standard library</a>.</p></li>
+<li><p>Download the template file <a href="Lab3.hs"><code>Lab3.hs</code></a>, put all your solutions in this file, and upload it to Moodle before the deadline. Make sure that you submit a working Haskell file!</p></li>
+</ul>
+<h2 id="importing-from-the-standard-library">Importing from the Standard Library</h2>
+<p>It will be convenient to import the module Data.List:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb1-1" title="1"><span class="kw">import</span> <span class="dt">Data.List</span></a></code></pre></div>
+<p>A few functions from this module are mentioned in the exercises below. If you’re curious about what else this module exports you can refer to <a href="https://hackage.haskell.org/package/base-4.17.0.0/docs/Data-List.html">hackage</a>, or you can get an offline description by typing <code>:browse Data.List</code> into the GHC interpreter.</p>
+<h2 id="zipping-exercises">Zipping exercises</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb2-1" title="1"><span class="co">--- Zipping exercises</span></a></code></pre></div>
+<p>The function <code>zip</code> takes two lists and produces a list of pairs, by pairing off successive elements of both lists until one or both are exhausted. It can be defined as follows by recursion and pattern-matching:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb3-1" title="1"><span class="fu">zip</span><span class="ot"> ::</span> [a] <span class="ot">-&gt;</span> [b] <span class="ot">-&gt;</span> [(a,b)]</a>
+<a class="sourceLine" id="cb3-2" title="2"><span class="fu">zip</span> []     _      <span class="ot">=</span> []</a>
+<a class="sourceLine" id="cb3-3" title="3"><span class="fu">zip</span> _      []     <span class="ot">=</span> []</a>
+<a class="sourceLine" id="cb3-4" title="4"><span class="fu">zip</span> (x<span class="op">:</span>xs) (y<span class="op">:</span>ys) <span class="ot">=</span> (x,y)<span class="op">:</span><span class="fu">zip</span> xs ys</a></code></pre></div>
+<p>For example, <code>zip [0..4] "hello"</code> evaluates to <code>[(0,'h'),(1,'e'),(2,'l'),(3,'l'),(4,'o')]</code>, as does <code>zip [0..9] "hello"</code>.</p>
+<p>There is also a higher-order version of zipping called <code>zipWith</code>, which takes a function <code>f :: a -&gt; b -&gt; c</code> as an extra argument and uses that to produce a list of <code>c</code>s instead of a list of <code>(a,b)</code>s. It can be defined as follows by recursion and pattern-matching:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb4-1" title="1"><span class="fu">zipWith</span><span class="ot"> ::</span> (a <span class="ot">-&gt;</span> b <span class="ot">-&gt;</span> c) <span class="ot">-&gt;</span> [a] <span class="ot">-&gt;</span> [b] <span class="ot">-&gt;</span> [c]</a>
+<a class="sourceLine" id="cb4-2" title="2"><span class="fu">zipWith</span> f []     _      <span class="ot">=</span> []</a>
+<a class="sourceLine" id="cb4-3" title="3"><span class="fu">zipWith</span> f _      []     <span class="ot">=</span> []</a>
+<a class="sourceLine" id="cb4-4" title="4"><span class="fu">zipWith</span> f (x<span class="op">:</span>xs) (y<span class="op">:</span>ys) <span class="ot">=</span> f x y<span class="op">:</span><span class="fu">zipWith</span> f xs ys</a></code></pre></div>
+<p>For example, <code>sum (zipWith (*) xs ys)</code> computes the <a href="https://en.wikipedia.org/wiki/Dot_product">dot product</a> of two lists of numbers <code>xs</code> and <code>ys</code>.</p>
+<div class="mandatory">
+<p>As a warmup exercise, express <code>zip</code> in terms of <code>zipWith</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb5-1" title="1"><span class="co">-- Exercise 1a</span></a>
+<a class="sourceLine" id="cb5-2" title="2"><span class="ot">my_zip ::</span> [a] <span class="ot">-&gt;</span> [b] <span class="ot">-&gt;</span> [(a,b)]</a>
+<a class="sourceLine" id="cb5-3" title="3">my_zip <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>Now express <code>zipWith</code> in terms of <code>map</code> and <code>zip</code>, and possibly some other higher-order functions, but not using any recursion:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb6-1" title="1"><span class="co">-- Exercise 1b</span></a>
+<a class="sourceLine" id="cb6-2" title="2"><span class="ot">my_zipWith ::</span> (a <span class="ot">-&gt;</span> b <span class="ot">-&gt;</span> c) <span class="ot">-&gt;</span> [a] <span class="ot">-&gt;</span> [b] <span class="ot">-&gt;</span> [c]</a>
+<a class="sourceLine" id="cb6-3" title="3">my_zipWith <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+</div>
+<p>The module Data.List includes a function <code>transpose :: [[a]] -&gt; [[a]]</code> that transposes the rows and the columns of a list of lists, viewed as a two-dimensional matrix. For example, <code>transpose [[1,2,3],[4,5,6],[7,8,9],[0,1,2]]</code> evaluates to <code>[[1,4,7,0],[2,5,8,1],[3,6,9,2]]</code>. The <code>transpose</code> operation may be seen as a kind of n-ary <code>zip</code>, where we zip the rows together to form the columns.</p>
+<div class="optional">
+<p>Implement <code>transpose</code> for yourself below. For this question you are allowed to use recursion, and you may assume that the lengths of all the lists in the input list of lists are equal.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb7-1" title="1"><span class="co">-- Exercise 1c (optional)</span></a>
+<a class="sourceLine" id="cb7-2" title="2"><span class="ot">my_transpose ::</span> [[a]] <span class="ot">-&gt;</span> [[a]]</a>
+<a class="sourceLine" id="cb7-3" title="3">my_transpose <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<blockquote>
+<p><em>Hint:</em> if you get stuck you can always look at the source for the <code>transpose</code> function <a href="https://hackage.haskell.org/package/base-4.17.0.0/docs/Data-List.html#v:transpose">on hackage</a>, but you should try to implement it for yourself first! Note that the version in the standard library does not make the assumption that the lengths of all the lists in the input list of lists are equal, skipping over a row once it has run out of elements, but you do not need to implement this functionality.</p>
+</blockquote>
+</div>
+<h2 id="folding-exercises">Folding exercises</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb8-1" title="1"><span class="co">--- Folding exercises</span></a></code></pre></div>
+<p>As discussed in class and in the <a href="../../Notes/HONotes.pdf">lecture notes</a>, the higher-order function <code>foldr</code> is a kind of jack-of-all-trades of list functions. Let’s recall the definition here:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb9-1" title="1"><span class="fu">foldr</span><span class="ot"> ::</span> (a <span class="ot">-&gt;</span> b <span class="ot">-&gt;</span> b) <span class="ot">-&gt;</span> b <span class="ot">-&gt;</span> [a] <span class="ot">-&gt;</span> b</a>
+<a class="sourceLine" id="cb9-2" title="2"><span class="fu">foldr</span> f v []     <span class="ot">=</span> v</a>
+<a class="sourceLine" id="cb9-3" title="3"><span class="fu">foldr</span> f v (x<span class="op">:</span>xs) <span class="ot">=</span> f x (<span class="fu">foldr</span> f v xs)</a></code></pre></div>
+<p>For example, the function <code>sum :: Num a =&gt; [a] -&gt; a</code> computing the sum of a list of numbers can be defined by <code>sum = foldr (+) 0</code>.</p>
+<p>For the following exercises, you need to express the given functions using <code>foldr</code>, without using any recursion. A good strategy is to first figure out what should be the <em>types</em> of the arguments <code>f</code> and <code>v</code> to pass to <code>foldr</code>.</p>
+<div class="mixed">
+<ul>
+<li><p>A function <code>altsum :: Num a =&gt; [a] -&gt; a</code>, which takes the alternating sum of the numbers in a list. (Example: <code>altsum [1..5] = 1 - 2 + 3 - 4 + 5 = 3</code>.)</p></li>
+<li><p>The standard library function <code>intersperse :: a -&gt; [a] -&gt; [a]</code>, which intersperses a given element between the elements of a list. (Example: <code>intersperse ',' "abcde" = "a,b,c,d,e"</code>.)</p></li>
+<li><p>The standard library function <code>tails :: [a] -&gt; [[a]]</code>, which returns the list of all suffixes of a list. (Example: <code>tails "abcde" = ["abcde","bcde","cde","de","e",""]</code>.)</p></li>
+<li><p>(Optional) The standard library function <code>isPrefixOf :: Eq a =&gt; [a] -&gt; [a] -&gt; Bool</code> determining whether the first list is a prefix of the second. (Examples: <code>isPrefixOf "abc" "abcde" = True</code> but <code>isPrefixOf "abc" "def" = False</code>.)</p></li>
+<li><p>(Optional) The Prelude function <code>dropWhile :: (a -&gt; Bool) -&gt; [a] -&gt; [a]</code> which returns the remaining suffix of a list after dropping the longest prefix of elements that satisfy a given predicate. (Examples: <code>dropWhile (&lt;3) [1..5] = [3,4,5]</code> and <code>dropWhile (/=3) [1..5] = [3,4,5]</code>.)</p></li>
+</ul>
+<div class="sourceCode" id="cb10"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb10-1" title="1"><span class="co">-- Exercise 2a</span></a>
+<a class="sourceLine" id="cb10-2" title="2"><span class="ot">altsum ::</span> <span class="dt">Num</span> a <span class="ot">=&gt;</span> [a] <span class="ot">-&gt;</span> a</a>
+<a class="sourceLine" id="cb10-3" title="3">altsum <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb10-4" title="4"></a>
+<a class="sourceLine" id="cb10-5" title="5"><span class="co">-- Exercise 2b</span></a>
+<a class="sourceLine" id="cb10-6" title="6"><span class="ot">my_intersperse ::</span> a <span class="ot">-&gt;</span> [a] <span class="ot">-&gt;</span> [a]</a>
+<a class="sourceLine" id="cb10-7" title="7">my_intersperse <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb10-8" title="8"></a>
+<a class="sourceLine" id="cb10-9" title="9"><span class="co">-- Exercise 2c</span></a>
+<a class="sourceLine" id="cb10-10" title="10"><span class="ot">my_tails ::</span> [a] <span class="ot">-&gt;</span> [[a]]</a>
+<a class="sourceLine" id="cb10-11" title="11">my_tails <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb10-12" title="12"></a>
+<a class="sourceLine" id="cb10-13" title="13"><span class="co">-- Exercise 2d (optional)</span></a>
+<a class="sourceLine" id="cb10-14" title="14"><span class="ot">my_isPrefixOf ::</span> <span class="dt">Eq</span> a <span class="ot">=&gt;</span> [a] <span class="ot">-&gt;</span> [a] <span class="ot">-&gt;</span> <span class="dt">Bool</span></a>
+<a class="sourceLine" id="cb10-15" title="15">my_isPrefixOf <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb10-16" title="16"></a>
+<a class="sourceLine" id="cb10-17" title="17"><span class="co">-- Exercise 2e (optional)</span></a>
+<a class="sourceLine" id="cb10-18" title="18"><span class="ot">my_dropWhile ::</span> (a <span class="ot">-&gt;</span> <span class="dt">Bool</span>) <span class="ot">-&gt;</span> [a] <span class="ot">-&gt;</span> [a]</a>
+<a class="sourceLine" id="cb10-19" title="19">my_dropWhile <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<blockquote>
+<p><em>Hint for 2e:</em> Be careful not to define a variation of <code>filter</code>. You are allowed to invoke <code>foldr</code> and then do something with the result, as long as you do not use recursion. Note that there is more than one solution to this problem.</p>
+</blockquote>
+</div>
+<div class="optional">
+<p><em>Theory question (optional):</em> Recall the definition of <code>foldl</code>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb11-1" title="1"><span class="fu">foldl</span><span class="ot"> ::</span> (b <span class="ot">-&gt;</span> a <span class="ot">-&gt;</span> b) <span class="ot">-&gt;</span> b <span class="ot">-&gt;</span> [a] <span class="ot">-&gt;</span> b</a>
+<a class="sourceLine" id="cb11-2" title="2"><span class="fu">foldl</span> f v []     <span class="ot">=</span> v</a>
+<a class="sourceLine" id="cb11-3" title="3"><span class="fu">foldl</span> f v (x<span class="op">:</span>xs) <span class="ot">=</span> <span class="fu">foldl</span> f (f v x) xs</a></code></pre></div>
+<p>Prove that if the operation <code>f :: a -&gt; a -&gt; a</code> is associative with unit <code>v :: a</code> (i.e., <code>f</code> and <code>v</code> define a <a href="https://en.wikipedia.org/wiki/Monoid">monoid</a> structure on <code>a</code>), then <code>foldr f v xs = foldl f v xs</code>.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb12-1" title="1"><span class="co">-- Exercise 2f (optional)</span></a>
+<a class="sourceLine" id="cb12-2" title="2"><span class="co">-- (your proof here)</span></a></code></pre></div>
+</div>
+<h2 id="difference-lists">Difference lists</h2>
+<div class="sourceCode" id="cb13"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb13-1" title="1"><span class="co">--- Difference lists</span></a></code></pre></div>
+<p>As we discussed in <a href="../../Notes/DataNotes.pdf">Lecture 1</a>, computing the concatenation <code>xs ++ ys</code> of two lists takes time linear in the length of <code>xs</code>. In particular, while cons’ing an element onto the front of a list is an O(1) operation, “snoc”ing an element to the back of a list is O(n). <strong>Difference lists</strong> are another way of representing lists used in functional programming, which make it possible to perform concatenation in constant time, while allowing conversion back to an ordinary list in linear time.</p>
+<p>A difference list is a particular kind of <em>function</em> from lists to lists. Let us therefore introduce the following type synonym:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb14-1" title="1"><span class="kw">type</span> <span class="dt">DiffList</span> a <span class="ot">=</span> [a] <span class="ot">-&gt;</span> [a]</a></code></pre></div>
+<p>The terminology comes from the idea that we can think of the function as representing a list by the “difference” between the input list and the output list. In particular, every list induces a difference list as follows:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb15-1" title="1"><span class="ot">toDL ::</span> [a] <span class="ot">-&gt;</span> <span class="dt">DiffList</span> a</a>
+<a class="sourceLine" id="cb15-2" title="2">toDL xs <span class="ot">=</span> (xs<span class="op">++</span>)</a></code></pre></div>
+<p>That is, <code>xs</code> is represented by the action of concatenating itself to the beginning of any input list. Conversely, a difference list can be converted back into an ordinary list by applying it to the empty list:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb16-1" title="1"><span class="ot">fromDL ::</span> <span class="dt">DiffList</span> a <span class="ot">-&gt;</span> [a]</a>
+<a class="sourceLine" id="cb16-2" title="2">fromDL dxs <span class="ot">=</span> dxs []</a></code></pre></div>
+<p>Observe that <code>fromDL (toDL xs) = xs</code>, since <code>xs ++ [] = xs</code>.</p>
+<p>An elegant aspect of the difference list representation is that concatenation is implemented simply by function composition. In particular, both cons’ing and snoc’ing can be performed in O(1) time.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb17-1" title="1"><span class="ot">cons ::</span> a <span class="ot">-&gt;</span> <span class="dt">DiffList</span> a <span class="ot">-&gt;</span> <span class="dt">DiffList</span> a</a>
+<a class="sourceLine" id="cb17-2" title="2">cons x dxs <span class="ot">=</span> (x<span class="op">:</span>) <span class="op">.</span> dxs</a>
+<a class="sourceLine" id="cb17-3" title="3"></a>
+<a class="sourceLine" id="cb17-4" title="4"><span class="ot">snoc ::</span> <span class="dt">DiffList</span> a <span class="ot">-&gt;</span> a <span class="ot">-&gt;</span> <span class="dt">DiffList</span> a</a>
+<a class="sourceLine" id="cb17-5" title="5">snoc dxs x <span class="ot">=</span> dxs <span class="op">.</span> (x<span class="op">:</span>)</a></code></pre></div>
+<div class="mandatory">
+<p>Write a function <code>toDLrev :: [a] -&gt; DiffList a</code> that represents a list <code>xs</code> as the action of appending the <em>reversal</em> of itself to any input list. Then use this function to define a function <code>my_reverse :: [a] -&gt; [a]</code> that reverses a list in linear time.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb18-1" title="1"><span class="co">-- Exercise 3a</span></a>
+<a class="sourceLine" id="cb18-2" title="2"><span class="ot">toDLrev ::</span> [a] <span class="ot">-&gt;</span> <span class="dt">DiffList</span> a</a>
+<a class="sourceLine" id="cb18-3" title="3">toDLrev <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb18-4" title="4"></a>
+<a class="sourceLine" id="cb18-5" title="5"><span class="co">-- Exercise 3b</span></a>
+<a class="sourceLine" id="cb18-6" title="6"><span class="ot">my_reverse ::</span> [a] <span class="ot">-&gt;</span> [a]</a>
+<a class="sourceLine" id="cb18-7" title="7">my_reverse <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>(You can write <code>toDLrev</code> using either recursion or foldr, but <code>my_reverse</code> should not be defined recursively.)</p>
+</div>
+<p>To test that your list-reversal routine indeed runs in linear time, you can turn on the <code>:set +s</code> flag in ghci to get it to print resource usage info, and then try evaluating <code>length (my_reverse [1..n])</code> for large values of <code>n</code>. You can try comparing your implementation to the naive, quadratic implementation of list-reversal below:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb19-1" title="1"><span class="ot">naive_reverse ::</span> [a] <span class="ot">-&gt;</span> [a]</a>
+<a class="sourceLine" id="cb19-2" title="2">naive_reverse []     <span class="ot">=</span> []</a>
+<a class="sourceLine" id="cb19-3" title="3">naive_reverse (x<span class="op">:</span>xs) <span class="ot">=</span> naive_reverse xs <span class="op">++</span> [x]</a></code></pre></div>
+<p>And you can also try comparing it to the built-in <code>reverse</code> function. For example, here are some comparisons running on my laptop:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb20-1" title="1"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="op">:</span>set <span class="op">+</span>s</a>
+<a class="sourceLine" id="cb20-2" title="2"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="fu">length</span> (my_reverse [<span class="dv">1</span><span class="op">..</span><span class="dv">10</span><span class="op">^</span><span class="dv">3</span>])</a>
+<a class="sourceLine" id="cb20-3" title="3"><span class="dv">1000</span></a>
+<a class="sourceLine" id="cb20-4" title="4">(<span class="fl">0.04</span> secs, <span class="dv">302</span>,<span class="dv">368</span> bytes)</a>
+<a class="sourceLine" id="cb20-5" title="5"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="fu">length</span> (naive_reverse [<span class="dv">1</span><span class="op">..</span><span class="dv">10</span><span class="op">^</span><span class="dv">3</span>])</a>
+<a class="sourceLine" id="cb20-6" title="6"><span class="dv">1000</span></a>
+<a class="sourceLine" id="cb20-7" title="7">(<span class="fl">0.04</span> secs, <span class="dv">28</span>,<span class="dv">259</span>,<span class="dv">072</span> bytes)</a>
+<a class="sourceLine" id="cb20-8" title="8"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="fu">length</span> (my_reverse [<span class="dv">1</span><span class="op">..</span><span class="dv">10</span><span class="op">^</span><span class="dv">4</span>])</a>
+<a class="sourceLine" id="cb20-9" title="9"><span class="dv">10000</span></a>
+<a class="sourceLine" id="cb20-10" title="10">(<span class="fl">0.03</span> secs, <span class="dv">2</span>,<span class="dv">391</span>,<span class="dv">272</span> bytes)</a>
+<a class="sourceLine" id="cb20-11" title="11"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="fu">length</span> (naive_reverse [<span class="dv">1</span><span class="op">..</span><span class="dv">10</span><span class="op">^</span><span class="dv">4</span>])</a>
+<a class="sourceLine" id="cb20-12" title="12"><span class="dv">10000</span></a>
+<a class="sourceLine" id="cb20-13" title="13">(<span class="fl">1.60</span> secs, <span class="dv">4</span>,<span class="dv">295</span>,<span class="dv">065</span>,<span class="dv">576</span> bytes)</a>
+<a class="sourceLine" id="cb20-14" title="14"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="fu">length</span> (<span class="fu">reverse</span> [<span class="dv">1</span><span class="op">..</span><span class="dv">10</span><span class="op">^</span><span class="dv">4</span>])</a>
+<a class="sourceLine" id="cb20-15" title="15"><span class="dv">10000</span></a>
+<a class="sourceLine" id="cb20-16" title="16">(<span class="fl">0.02</span> secs, <span class="dv">1</span>,<span class="dv">031</span>,<span class="dv">176</span> bytes)</a>
+<a class="sourceLine" id="cb20-17" title="17"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="fu">length</span> (my_reverse [<span class="dv">1</span><span class="op">..</span><span class="dv">10</span><span class="op">^</span><span class="dv">5</span>])</a>
+<a class="sourceLine" id="cb20-18" title="18"><span class="dv">100000</span></a>
+<a class="sourceLine" id="cb20-19" title="19">(<span class="fl">0.12</span> secs, <span class="dv">23</span>,<span class="dv">272</span>,<span class="dv">048</span> bytes)</a>
+<a class="sourceLine" id="cb20-20" title="20"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="fu">length</span> (<span class="fu">reverse</span> [<span class="dv">1</span><span class="op">..</span><span class="dv">10</span><span class="op">^</span><span class="dv">5</span>])</a>
+<a class="sourceLine" id="cb20-21" title="21"><span class="dv">100000</span></a>
+<a class="sourceLine" id="cb20-22" title="22">(<span class="fl">0.03</span> secs, <span class="dv">9</span>,<span class="dv">671</span>,<span class="dv">952</span> bytes)</a>
+<a class="sourceLine" id="cb20-23" title="23"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="fu">length</span> (my_reverse [<span class="dv">1</span><span class="op">..</span><span class="dv">10</span><span class="op">^</span><span class="dv">6</span>])</a>
+<a class="sourceLine" id="cb20-24" title="24"><span class="dv">1000000</span></a>
+<a class="sourceLine" id="cb20-25" title="25">(<span class="fl">0.69</span> secs, <span class="dv">232</span>,<span class="dv">072</span>,<span class="dv">784</span> bytes)</a>
+<a class="sourceLine" id="cb20-26" title="26"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> <span class="fu">length</span> (<span class="fu">reverse</span> [<span class="dv">1</span><span class="op">..</span><span class="dv">10</span><span class="op">^</span><span class="dv">6</span>])</a>
+<a class="sourceLine" id="cb20-27" title="27"><span class="dv">1000000</span></a>
+<a class="sourceLine" id="cb20-28" title="28">(<span class="fl">0.20</span> secs, <span class="dv">96</span>,<span class="dv">072</span>,<span class="dv">688</span> bytes)</a></code></pre></div>
+<p>Observe that the built-in <code>reverse</code> is somewhat faster than our implementation of <code>my_reverse</code> using difference lists, but that the latter still exhibits linear behavior, as opposed to <code>naive_reverse</code> which is quadratic (and would take too long to run on lists of length 10^5).</p>
+<div class="mandatory">
+<p><em>Theory question:</em> Do <code>fromDL</code> and <code>toDL</code> define an isomorphism between the types <code>[a]</code> and <code>DiffList a</code>? Explain why or why not as a comment below.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb21-1" title="1"><span class="co">-- Exercise 3c</span></a>
+<a class="sourceLine" id="cb21-2" title="2"><span class="co">-- (your explanation here)</span></a></code></pre></div>
+</div>
+<p>One common application of difference lists in Haskell is pretty-printing. For example, when defining instances of the Show class, rather than implementing the operation</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb22-1" title="1"><span class="fu">show</span><span class="ot"> ::</span> a <span class="ot">-&gt;</span> <span class="dt">String</span></a></code></pre></div>
+<p>that converts a value of the given type to a readable string directly, it is considered better practice to define the operation</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb23-1" title="1"><span class="fu">showsPrec</span><span class="ot"> ::</span> <span class="dt">Int</span> <span class="ot">-&gt;</span> a <span class="ot">-&gt;</span> <span class="dt">ShowS</span></a></code></pre></div>
+<p>from which <code>show</code> can be derived. Besides taking an additional integer as argument (corresponding to the operator precedence of the enclosing context), the return type of <code>showsPrec</code> differs from that of <code>show</code> since it constructs a difference list: note <code>ShowS</code> is just a synonym for <code>String -&gt; String</code>. The <code>show</code> operation is then recovered using the default definition <code>show x = showsPrec 10 x ""</code>.</p>
+<p>For example, as explained in the <a href="https://hackage.haskell.org/package/base-4.17.0.0/docs/Prelude.html#t:Show">documentation for Show</a>, given the declarations</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb24-1" title="1"><span class="kw">infixr</span> <span class="dv">5</span> <span class="op">:^:</span></a>
+<a class="sourceLine" id="cb24-2" title="2"><span class="kw">data</span> <span class="dt">Tree</span> a <span class="ot">=</span> <span class="dt">Leaf</span> a <span class="op">|</span> <span class="dt">Tree</span> a <span class="op">:^:</span> <span class="dt">Tree</span> a</a>
+<a class="sourceLine" id="cb24-3" title="3">  <span class="kw">deriving</span> (<span class="dt">Show</span>)</a></code></pre></div>
+<p>the derived instance of Show is equivalent to</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb25-1" title="1"><span class="kw">instance</span> (<span class="dt">Show</span> a) <span class="ot">=&gt;</span> <span class="dt">Show</span> (<span class="dt">Tree</span> a) <span class="kw">where</span></a>
+<a class="sourceLine" id="cb25-2" title="2">    <span class="fu">showsPrec</span> d (<span class="dt">Leaf</span> m) <span class="ot">=</span> <span class="fu">showParen</span> (d <span class="op">&gt;</span> app_prec) <span class="op">$</span></a>
+<a class="sourceLine" id="cb25-3" title="3">         <span class="fu">showString</span> <span class="st">&quot;Leaf &quot;</span> <span class="op">.</span> <span class="fu">showsPrec</span> (app_prec<span class="op">+</span><span class="dv">1</span>) m</a>
+<a class="sourceLine" id="cb25-4" title="4">      <span class="kw">where</span> app_prec <span class="ot">=</span> <span class="dv">10</span></a>
+<a class="sourceLine" id="cb25-5" title="5"></a>
+<a class="sourceLine" id="cb25-6" title="6">    <span class="fu">showsPrec</span> d (u <span class="op">:^:</span> v) <span class="ot">=</span> <span class="fu">showParen</span> (d <span class="op">&gt;</span> up_prec) <span class="op">$</span></a>
+<a class="sourceLine" id="cb25-7" title="7">         <span class="fu">showsPrec</span> (up_prec<span class="op">+</span><span class="dv">1</span>) u <span class="op">.</span></a>
+<a class="sourceLine" id="cb25-8" title="8">         <span class="fu">showString</span> <span class="st">&quot; :^: &quot;</span>      <span class="op">.</span></a>
+<a class="sourceLine" id="cb25-9" title="9">         <span class="fu">showsPrec</span> (up_prec<span class="op">+</span><span class="dv">1</span>) v</a>
+<a class="sourceLine" id="cb25-10" title="10">      <span class="kw">where</span> up_prec <span class="ot">=</span> <span class="dv">5</span></a></code></pre></div>
+<p>[Some explanations for understanding all of the code: <code>showParen :: Bool -&gt; ShowS -&gt; ShowS</code> optionally wraps a string-represented-as-a-difference-list in parentheses depending on the value of its boolean argument, while <code>showString :: String -&gt; ShowS</code> is equivalent to the function <code>toDL</code> we defined above. Finally, <code>($) :: (a -&gt; b) -&gt; a -&gt; b</code> is defined in the Prelude by <code>f $ x = f x</code> — in other words, it is just another name for function application, but defined as an infix operator, which sometimes allows you to omit parentheses in your code.]</p>
+<h2 id="regular-expression-matching-in-continuation-passing-style">Regular expression matching in continuation-passing style</h2>
+<div class="sourceCode" id="cb26"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb26-1" title="1"><span class="co">--- Regular expression matching</span></a></code></pre></div>
+<p><em>Inspired by the article “<a href="https://www.cs.cmu.edu/~rwh/papers/regexp/jfp.pdf">Proof-directed debugging</a>” by <a href="https://www.cs.cmu.edu/~rwh/">Robert Harper</a>.</em></p>
+<p>Recall that <a href="https://en.wikipedia.org/wiki/Regular_expression">regular expressions</a> are a notation for describing languages of strings, defining a class of languages equivalent to those recognized by finite-state automata. In the classical definition, the set of regular expressions over an alphabet <span class="math inline">\(\Sigma\)</span> is defined inductively as follows:</p>
+<ul>
+<li>0 and 1 are regular expressions;</li>
+<li>if <span class="math inline">\(a ∈ Σ\)</span> then <span class="math inline">\(a\)</span> is a regular expression;</li>
+<li>if <span class="math inline">\(e_1\)</span> and <span class="math inline">\(e_2\)</span> are regular expressions, then so are <span class="math inline">\(e_1 + e_2\)</span> and <span class="math inline">\(e_1 e_2\)</span>;</li>
+<li>if <span class="math inline">\(e\)</span> is a regular expression, then so is <span class="math inline">\(e^*\)</span>.</li>
+</ul>
+<p>We can translate this inductive definition directly into a Haskell data type:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb27-1" title="1"><span class="kw">data</span> <span class="dt">RegExp</span> <span class="ot">=</span> <span class="dt">Zero</span> <span class="op">|</span> <span class="dt">One</span></a>
+<a class="sourceLine" id="cb27-2" title="2">            <span class="op">|</span> <span class="dt">C</span> <span class="dt">Char</span></a>
+<a class="sourceLine" id="cb27-3" title="3">            <span class="op">|</span> <span class="dt">Plus</span> <span class="dt">RegExp</span> <span class="dt">RegExp</span> <span class="op">|</span> <span class="dt">Times</span> <span class="dt">RegExp</span> <span class="dt">RegExp</span></a>
+<a class="sourceLine" id="cb27-4" title="4">            <span class="op">|</span> <span class="dt">Star</span> <span class="dt">RegExp</span></a>
+<a class="sourceLine" id="cb27-5" title="5">  <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Eq</span>)</a></code></pre></div>
+<p>Any regular expression defines a language of strings as follows:</p>
+<p><span class="math display">\[
+\begin{eqnarray}
+L(0) &amp;=&amp; \emptyset \\
+L(1) &amp;=&amp; \{ \epsilon \} \\
+L(a) &amp;=&amp; \{ a \} \\
+L(e_1 + e_2) &amp;=&amp; L(e_1) \cup L(e_2) \\
+L(e_1 e_2) &amp;=&amp; L(e_1)L(e_2) = \{ w_1 w_2 \mid w_1 \in L(e_1), w_2 \in L(e_2) \} \\
+L(e^*) &amp;=&amp; L(e)^* = \bigcup_{n \ge 0} \{ w_1 \cdots w_n \mid w_i \in L(e)\text{ for all }1 \le i \le n \}
+\end{eqnarray}
+\]</span></p>
+<p>Since the language generated by a regular expression is a potentially infinite set of strings, we are not going to try to translate this definition directly into Haskell. Instead, the goal of this exercise will be to write a <em>regular expression matcher</em>, corresponding to a function</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb28-1" title="1"><span class="ot">accept ::</span> <span class="dt">RegExp</span> <span class="ot">-&gt;</span> <span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">Bool</span></a></code></pre></div>
+<p>that takes a regular expression <span class="math inline">\(e\)</span> and a string <span class="math inline">\(w\)</span> as input, and determines whether <span class="math inline">\(w \in L(e)\)</span>.</p>
+<p>The technique we will be using is called <strong>continuation-passing style</strong> (or “CPS”). Rather than writing <code>accept</code> directly, we will define a higher-order function</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb29-1" title="1"><span class="ot">acc ::</span> <span class="dt">RegExp</span> <span class="ot">-&gt;</span> <span class="dt">String</span> <span class="ot">-&gt;</span> (<span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">Bool</span>) <span class="ot">-&gt;</span> <span class="dt">Bool</span></a></code></pre></div>
+<p>taking as an extra argument a function <code>k :: String -&gt; Bool</code>, called <em>the continuation</em>. The idea is that <code>acc e w k</code> will try to match <span class="math inline">\(e\)</span> against some initial prefix of <span class="math inline">\(w\)</span>, and then call the continuation <span class="math inline">\(k\)</span> on the remaining suffix, in all possible ways. More precisely, we will implement <code>acc e w k</code> so as to maintain the following invariants:</p>
+<ul>
+<li><p>If there exists some splitting of the input string <span class="math inline">\(w = w_1 w_2\)</span>, with <span class="math inline">\(w_1 \in L(e)\)</span> and with <span class="math inline">\(k(w_2)\)</span> evaluating to True, then <code>acc e w k</code> must evaluate to True.</p></li>
+<li><p>If for every splitting of the input string <span class="math inline">\(w = w_1 w_2\)</span>, either <span class="math inline">\(w_1 \notin L(e)\)</span> or <span class="math inline">\(k(w_2)\)</span> evaluates to False, then <code>acc e w k</code> must evaluate to False.</p></li>
+</ul>
+<p>Given such an implementation of <code>acc</code>, we can then define our regular expression matcher by:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb30-1" title="1">accept e w <span class="ot">=</span> acc e w <span class="fu">null</span></a></code></pre></div>
+<p>where we have taken the “initial continuation” to be the function <code>null :: String -&gt; Bool</code>, since we want to ensure that <span class="math inline">\(e\)</span> matches the entire word <span class="math inline">\(w\)</span> and not just a prefix. Assuming <code>acc</code> matches the specification above, then <code>accept e w</code> will evaluate to True just in case <span class="math inline">\(w \in L(e)\)</span>, and otherwise it will evaluate to False.</p>
+<div class="mandatory">
+<p>Implement the function <code>acc</code> for <code>Star</code>-free regular expressions by completing the definition below (the cases for 0 and 1 have already been provided, for reference).</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb31-1" title="1"><span class="co">-- Exercise 4a</span></a>
+<a class="sourceLine" id="cb31-2" title="2"><span class="ot">acc ::</span> <span class="dt">RegExp</span> <span class="ot">-&gt;</span> <span class="dt">String</span> <span class="ot">-&gt;</span> (<span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">Bool</span>) <span class="ot">-&gt;</span> <span class="dt">Bool</span></a>
+<a class="sourceLine" id="cb31-3" title="3">acc <span class="dt">Zero</span>          w k <span class="ot">=</span> <span class="dt">False</span></a>
+<a class="sourceLine" id="cb31-4" title="4">acc <span class="dt">One</span>           w k <span class="ot">=</span> k w</a>
+<a class="sourceLine" id="cb31-5" title="5">acc (<span class="dt">C</span> a)         w k <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb31-6" title="6">acc (<span class="dt">Plus</span> e1 e2)  w k <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb31-7" title="7">acc (<span class="dt">Times</span> e1 e2) w k <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>For example, after implementing <code>acc</code>, you should see the following results:</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb32-1" title="1"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> accept (<span class="dt">Times</span> (<span class="dt">Plus</span> (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>) <span class="dt">One</span>) (<span class="dt">Plus</span> <span class="dt">One</span> (<span class="dt">C</span> <span class="ch">&#39;b&#39;</span>))) <span class="st">&quot;ab&quot;</span></a>
+<a class="sourceLine" id="cb32-2" title="2"><span class="dt">True</span></a>
+<a class="sourceLine" id="cb32-3" title="3"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> accept (<span class="dt">Times</span> (<span class="dt">Plus</span> (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>) <span class="dt">One</span>) (<span class="dt">Plus</span> <span class="dt">One</span> (<span class="dt">C</span> <span class="ch">&#39;b&#39;</span>))) <span class="st">&quot;b&quot;</span></a>
+<a class="sourceLine" id="cb32-4" title="4"><span class="dt">True</span></a>
+<a class="sourceLine" id="cb32-5" title="5"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> accept (<span class="dt">Times</span> (<span class="dt">Plus</span> (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>) <span class="dt">One</span>) (<span class="dt">Plus</span> <span class="dt">One</span> (<span class="dt">C</span> <span class="ch">&#39;b&#39;</span>))) <span class="st">&quot;ba&quot;</span></a>
+<a class="sourceLine" id="cb32-6" title="6"><span class="dt">False</span></a></code></pre></div>
+</div>
+<div class="optional">
+<p>Now extend <code>acc</code> to work for expressions containing <code>Star</code>:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb33-1" title="1"><span class="co">-- Exercise 4b (optional)</span></a>
+<a class="sourceLine" id="cb33-2" title="2">acc (<span class="dt">Star</span> e)      w k <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>For example, you should see the following results:</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb34-1" title="1"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> accept (<span class="dt">Times</span> (<span class="dt">Star</span> (<span class="dt">Times</span> (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>) (<span class="dt">C</span> <span class="ch">&#39;b&#39;</span>))) (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>)) <span class="st">&quot;ababa&quot;</span></a>
+<a class="sourceLine" id="cb34-2" title="2"><span class="dt">True</span></a>
+<a class="sourceLine" id="cb34-3" title="3"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> accept (<span class="dt">Times</span> (<span class="dt">Star</span> (<span class="dt">Times</span> (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>) (<span class="dt">C</span> <span class="ch">&#39;b&#39;</span>))) (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>)) <span class="st">&quot;abab&quot;</span></a>
+<a class="sourceLine" id="cb34-4" title="4"><span class="dt">False</span></a>
+<a class="sourceLine" id="cb34-5" title="5"><span class="op">*</span><span class="dt">Main</span><span class="op">&gt;</span> accept (<span class="dt">Star</span> (<span class="dt">Plus</span> (<span class="dt">Star</span> (<span class="dt">C</span> <span class="ch">&#39;c&#39;</span>)) (<span class="dt">Times</span> (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>) (<span class="dt">C</span> <span class="ch">&#39;b&#39;</span>)))) <span class="st">&quot;abccabcccab&quot;</span></a>
+<a class="sourceLine" id="cb34-6" title="6"><span class="dt">True</span></a></code></pre></div>
+<blockquote>
+<p><em>Hint:</em> you need to be careful to ensure that your matcher does not go into an infinite loop! If it does, try to understand why and find a resolution. If you get stuck or if you are just curious you can read Harper’s article linked to above for a suggestion of one way to resolve the issue. (But be warned there is a typo in Section 4 of the paper, in the definition of the function <span class="math inline">\(r^-\)</span>. The English description of the set of non-empty strings matching <span class="math inline">\(r_1 r_2\)</span> is correct, but the equation for <span class="math inline">\((r_1 r_2)^-\)</span> is wrong.)</p>
+</blockquote>
+<p>Finally, we should mention that although continuation-passing style is a very powerful technique that can be adapted to many different problems, matching regular expressions this way is in fact not a good idea! To see why, you can begin by evaluating the expression</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb35-1" title="1">accept (<span class="dt">Star</span> (<span class="dt">Plus</span> (<span class="dt">Times</span> (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>) (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>)) (<span class="dt">Times</span> (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>) (<span class="dt">C</span> <span class="ch">&#39;a&#39;</span>)))) (<span class="fu">replicate</span> <span class="dv">101</span> <span class="ch">&#39;a&#39;</span>)</a></code></pre></div>
+<p>in GHC, and then (while you are waiting for it to finish) read <a href="https://swtch.com/~rsc/regexp/regexp1.html">this article</a> by Russ Cox.</p>
+</div>
+</body>
+</html>

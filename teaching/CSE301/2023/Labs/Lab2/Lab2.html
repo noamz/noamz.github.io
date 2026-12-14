@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CSE301</title>
+  <style type="text/css">
+      code{white-space: pre-wrap;}
+      span.smallcaps{font-variant: small-caps;}
+      span.underline{text-decoration: underline;}
+      div.column{display: inline-block; vertical-align: top; width: 50%;}
+  </style>
+  <style type="text/css">
+a.sourceLine { display: inline-block; line-height: 1.25; }
+a.sourceLine { pointer-events: none; color: inherit; text-decoration: inherit; }
+a.sourceLine:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode { white-space: pre; position: relative; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+code.sourceCode { white-space: pre-wrap; }
+a.sourceLine { text-indent: -1em; padding-left: 1em; }
+}
+pre.numberSource a.sourceLine
+  { position: relative; left: -4em; }
+pre.numberSource a.sourceLine::before
+  { content: attr(title);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; pointer-events: all; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  }
+@media screen {
+a.sourceLine::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../common/style.css" />
+</head>
+<body>
+<p><a href="https://www.lix.polytechnique.fr/Labo/Noam.ZEILBERGER/teaching/CSE301/">CSE301</a></p>
+<h1 id="lab-2-first-order-data-types">Lab 2 (first-order data types)</h1>
+<h2 id="general-instructions">General instructions</h2>
+<ul>
+<li><p>The lab contains both programming exercises and theory exercises, which can be done in any order. You should try to complete the non-optional questions, although it is okay if you do not manage to finish them all before the deadline.</p></li>
+<li><p>All of the programming exercises in this lab can be solved using just pattern-matching and recursion, without using any higher-order functions (though some admit more concise solutions using higher-order functions, which will be covered in Lecture 2). You should not use any external libraries, but it is okay to import functions from the <a href="http://hackage.haskell.org/package/base">standard library</a> (although, again, it is not necessary for this lab).</p></li>
+<li><p>Download the template file <a href="Lab2.hs"><code>Lab2.hs</code></a>, put all your solutions in this file, and upload it to Moodle before the deadline. Make sure that you submit a working Haskell file!</p></li>
+</ul>
+<h2 id="programming-exercises">Programming exercises</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb1-1" title="1"><span class="co">--- Programming exercises</span></a></code></pre></div>
+<h3 id="exercise-0-warm-up">Exercise 0 (warm-up)</h3>
+<p>Complete the function definitions below:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb2-1" title="1"><span class="co">-- Exercise 0a</span></a>
+<a class="sourceLine" id="cb2-2" title="2"><span class="ot">doubleList ::</span> [a] <span class="ot">-&gt;</span> [a]</a>
+<a class="sourceLine" id="cb2-3" title="3">doubleList <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb2-4" title="4"></a>
+<a class="sourceLine" id="cb2-5" title="5"><span class="co">-- Exercise 0b</span></a>
+<a class="sourceLine" id="cb2-6" title="6"><span class="ot">firstDoubled ::</span> <span class="dt">Eq</span> a <span class="ot">=&gt;</span> [a] <span class="ot">-&gt;</span> <span class="dt">Maybe</span> a</a>
+<a class="sourceLine" id="cb2-7" title="7">firstDoubled <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>where <code>doubleList</code> takes a list and returns a new list with every element replaced by two copies of itself, while <code>firstDoubled</code> takes a list and returns <code>Just</code> the first element that appears at least twice in order with no elements in between, or else <code>Nothing</code> if no such element exists. Some examples:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb3-1" title="1"><span class="op">&gt;</span> doubleList [<span class="dv">1</span><span class="op">..</span><span class="dv">3</span>]</a>
+<a class="sourceLine" id="cb3-2" title="2">[<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">3</span>]</a>
+<a class="sourceLine" id="cb3-3" title="3"><span class="op">&gt;</span> doubleList <span class="st">&quot;yes!&quot;</span></a>
+<a class="sourceLine" id="cb3-4" title="4"><span class="st">&quot;yyeess!!&quot;</span></a>
+<a class="sourceLine" id="cb3-5" title="5"><span class="op">&gt;</span> firstDoubled [<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">3</span>]</a>
+<a class="sourceLine" id="cb3-6" title="6"><span class="dt">Just</span> <span class="dv">2</span></a>
+<a class="sourceLine" id="cb3-7" title="7"><span class="op">&gt;</span> firstDoubled <span class="st">&quot;hello&quot;</span></a>
+<a class="sourceLine" id="cb3-8" title="8"><span class="dt">Just</span> <span class="ch">&#39;l&#39;</span></a>
+<a class="sourceLine" id="cb3-9" title="9"><span class="op">&gt;</span> firstDoubled <span class="st">&quot;world&quot;</span></a>
+<a class="sourceLine" id="cb3-10" title="10"><span class="dt">Nothing</span></a></code></pre></div>
+<h3 id="exercise-1">Exercise 1</h3>
+<p>[Adapted from <a href="https://www.cs.mcgill.ca/~bpientka/papers/learn-ocaml-icfp19.pdf">Hameer &amp; Pientka 2018</a>]</p>
+<p>You work at a cupcake shop that has recently taken the step of migrating their operations to Haskell, to improve reliability and customer satisfaction. When selecting a cupcake, the most important criterion for customers is whether it contains any ingredients they are allergic to, and afterwards they are mainly interested in its price. You therefore begin by introducing the following data type of allergens:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb4-1" title="1"><span class="kw">data</span> <span class="dt">Allergen</span> <span class="ot">=</span> <span class="dt">Nuts</span> <span class="op">|</span> <span class="dt">Gluten</span> <span class="op">|</span> <span class="dt">Soy</span> <span class="op">|</span> <span class="dt">Dairy</span>      <span class="kw">deriving</span> (<span class="dt">Show</span>, <span class="dt">Eq</span>)</a></code></pre></div>
+<p>(The “deriving (Show,Eq)” statement is for convenience, automatically deriving routines for pretty-printing and equality-testing.) Next, you define a “recipe” as a list of allergens (your bakers are highly experienced, and can deduce all of the ingredients in the recipe from the list of allergens):</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb5-1" title="1"><span class="kw">type</span> <span class="dt">Recipe</span>   <span class="ot">=</span> [<span class="dt">Allergen</span>]</a></code></pre></div>
+<p>(Note that <code>Recipe</code> is a type synonym rather than a data type declaration, which means that it doesn’t introduce any new constructors and there is no need for a “deriving” statement. A data type declaration with a single constructor would also work here though.) Finally, you introduce a data type of cupcakes, with a single constructor taking the name of the cupcake (a string), a recipe, and a price (in integer units).</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb6-1" title="1"><span class="kw">type</span> <span class="dt">Name</span>     <span class="ot">=</span> <span class="dt">String</span></a>
+<a class="sourceLine" id="cb6-2" title="2"><span class="kw">type</span> <span class="dt">Price</span>    <span class="ot">=</span> <span class="dt">Int</span></a>
+<a class="sourceLine" id="cb6-3" title="3"><span class="kw">data</span> <span class="dt">Cupcake</span>  <span class="ot">=</span> <span class="dt">CC</span> <span class="dt">Name</span> <span class="dt">Recipe</span> <span class="dt">Price</span>             <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Eq</span>)</a></code></pre></div>
+<p>Here are the recipes currently used at the bakery, and the list of cupcakes on sale at the shop:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb7-1" title="1">r1, r2, r3, r4,<span class="ot"> r5 ::</span> <span class="dt">Recipe</span></a>
+<a class="sourceLine" id="cb7-2" title="2">r1 <span class="ot">=</span> [<span class="dt">Gluten</span>]</a>
+<a class="sourceLine" id="cb7-3" title="3">r2 <span class="ot">=</span> []</a>
+<a class="sourceLine" id="cb7-4" title="4">r3 <span class="ot">=</span> [<span class="dt">Nuts</span>]</a>
+<a class="sourceLine" id="cb7-5" title="5">r4 <span class="ot">=</span> [<span class="dt">Dairy</span>,<span class="dt">Gluten</span>]</a>
+<a class="sourceLine" id="cb7-6" title="6">r5 <span class="ot">=</span> [<span class="dt">Soy</span>]</a>
+<a class="sourceLine" id="cb7-7" title="7"></a>
+<a class="sourceLine" id="cb7-8" title="8"><span class="ot">onsale ::</span> [<span class="dt">Cupcake</span>]</a>
+<a class="sourceLine" id="cb7-9" title="9">onsale <span class="ot">=</span> [<span class="dt">CC</span> <span class="st">&quot;Chocolate Surprise&quot;</span> r1 <span class="dv">200</span>,</a>
+<a class="sourceLine" id="cb7-10" title="10">          <span class="dt">CC</span> <span class="st">&quot;Lemon Mayhem&quot;</span> r2 <span class="dv">150</span>,</a>
+<a class="sourceLine" id="cb7-11" title="11">          <span class="dt">CC</span> <span class="st">&quot;Peanut Butter Bliss&quot;</span> r3 <span class="dv">150</span>,</a>
+<a class="sourceLine" id="cb7-12" title="12">          <span class="dt">CC</span> <span class="st">&quot;Yogurt Truly&quot;</span> r4 <span class="dv">250</span>,</a>
+<a class="sourceLine" id="cb7-13" title="13">          <span class="dt">CC</span> <span class="st">&quot;Caramel Karma&quot;</span> r5 <span class="dv">200</span>]</a></code></pre></div>
+<p>For this exercise, you need to implement two functions</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb8-1" title="1"><span class="co">-- Exercise 1a</span></a>
+<a class="sourceLine" id="cb8-2" title="2"><span class="ot">priceRange ::</span> <span class="dt">Price</span> <span class="ot">-&gt;</span> <span class="dt">Price</span> <span class="ot">-&gt;</span> [<span class="dt">Cupcake</span>] <span class="ot">-&gt;</span> [<span class="dt">Name</span>]</a>
+<a class="sourceLine" id="cb8-3" title="3">priceRange <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb8-4" title="4"></a>
+<a class="sourceLine" id="cb8-5" title="5"><span class="co">-- Exercise 1b</span></a>
+<a class="sourceLine" id="cb8-6" title="6"><span class="ot">allergyFree ::</span> [<span class="dt">Allergen</span>] <span class="ot">-&gt;</span> [<span class="dt">Cupcake</span>] <span class="ot">-&gt;</span> [<span class="dt">Name</span>]</a>
+<a class="sourceLine" id="cb8-7" title="7">allergyFree <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>which will help clients quickly filter cupcakes by different criteria as follows:</p>
+<ul>
+<li><p><code>priceRange minPrice maxPrice cs</code> should return the list of names of cupcakes in <code>cs</code> (in any order) whose price is between <code>minPrice</code> and <code>maxPrice</code> inclusive. For example, <code>priceRange 200 300 onsale</code> should evaluate to <code>["Chocolate Surprise","Yogurt Truly","Caramel Karma"]</code> (or some permutation thereof).</p></li>
+<li><p><code>allergyFree as cs</code> should similarly return the list of names of cupcakes in <code>cs</code> that do not contain any of the allergens in <code>as</code>. For example, <code>allergyFree [Gluten,Dairy] onsale</code> should evaluate to <code>["Lemon Mayhem","Peanut Butter Bliss","Caramel Karma"]</code> (or some permutation thereof).</p></li>
+</ul>
+<h3 id="exercise-2">Exercise 2</h3>
+<p>You are tasked with assuring quality at the bakery for the cupcake shop. Under normal operations, cupcakes are baked together in batches on a cupcake tin before being priced. To improve quality control, you would like to include an additional step of checking that every tin satisfies some formal specification before it is baked. You introduce the following types:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb9-1" title="1"><span class="kw">type</span> <span class="dt">Tin</span> <span class="ot">=</span> [<span class="dt">Recipe</span>]</a>
+<a class="sourceLine" id="cb9-2" title="2"><span class="kw">data</span> <span class="dt">Spec</span> <span class="ot">=</span> <span class="dt">And</span> <span class="dt">Spec</span> <span class="dt">Spec</span> <span class="op">|</span> <span class="dt">Or</span> <span class="dt">Spec</span> <span class="dt">Spec</span> <span class="op">|</span> <span class="dt">Not</span> <span class="dt">Spec</span> <span class="op">|</span> <span class="dt">HasCup</span> <span class="dt">Int</span> <span class="dt">Allergen</span>  <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Eq</span>)</a></code></pre></div>
+<p>Such specifications should be interpreted as follows:</p>
+<ul>
+<li>a tin satisfies the specification <code>And s1 s2</code> iff it satisfies both <code>s1</code> and <code>s2</code></li>
+<li>a tin satisfies the specification <code>Or s1 s2</code> iff it satisfies either <code>s1</code> or <code>s2</code></li>
+<li>a tin satisfies the specification <code>Not s</code> iff it does not satisfy the specification <code>s</code></li>
+<li>a tin satisfies the specification <code>HasCup k x</code> iff the recipe at position <code>k</code> (using 0-indexing) contains the allergen <code>x</code></li>
+</ul>
+<p>For example, the sample tin pictured below (image not to scale)</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb10-1" title="1"><span class="ot">sampletin ::</span> <span class="dt">Tin</span></a>
+<a class="sourceLine" id="cb10-2" title="2">sampletin <span class="ot">=</span> [r3,r4,r2,r5]</a></code></pre></div>
+<p><img src="images/tin.svg" /></p>
+<p>satisfies the specification</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb11-1" title="1"><span class="dt">And</span> (<span class="dt">HasCup</span> <span class="dv">0</span> <span class="dt">Nuts</span>) (<span class="dt">And</span> (<span class="dt">HasCup</span> <span class="dv">1</span> <span class="dt">Gluten</span>) (<span class="dt">And</span> (<span class="dt">Not</span> (<span class="dt">HasCup</span> <span class="dv">2</span> <span class="dt">Dairy</span>)) (<span class="dt">HasCup</span> <span class="dv">3</span> <span class="dt">Soy</span>)))</a></code></pre></div>
+<p>but does not satisfy the specification</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb12-1" title="1"><span class="dt">Or</span> (<span class="dt">HasCup</span> <span class="dv">0</span> <span class="dt">Dairy</span>) (<span class="dt">HasCup</span> <span class="dv">1</span> <span class="dt">Soy</span>)</a></code></pre></div>
+<p>Write a function</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb13-1" title="1"><span class="co">-- Exercise 2a</span></a>
+<a class="sourceLine" id="cb13-2" title="2"><span class="ot">checkSpec ::</span> <span class="dt">Spec</span> <span class="ot">-&gt;</span> <span class="dt">Tin</span> <span class="ot">-&gt;</span> <span class="dt">Bool</span></a>
+<a class="sourceLine" id="cb13-3" title="3">checkSpec <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>which takes a specification <code>s</code> and a tin <code>t</code> as inputs, and returns <code>True</code> just in case <code>t</code> satisfies the specification <code>s</code>, or else <code>False</code>. For this question, you can assume that all <code>HasCup k x</code> specifications use valid indices 0 &lt;= k &lt; n, where n is the number of cups in the tin <code>t</code>.</p>
+<p>Then (optionally) write a function</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb14-1" title="1"><span class="co">-- Exercise 2b (optional)</span></a>
+<a class="sourceLine" id="cb14-2" title="2"><span class="ot">checkSpec&#39; ::</span> <span class="dt">Spec</span> <span class="ot">-&gt;</span> <span class="dt">Tin</span> <span class="ot">-&gt;</span> <span class="dt">Maybe</span> <span class="dt">Bool</span></a>
+<a class="sourceLine" id="cb14-3" title="3">checkSpec&#39; <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>which behaves similarly to <code>checkSpec</code>, except that it also ensures that the specification is well-formed in the sense that it does not contain any subspecs of the form <code>HasCup k x</code> with k out of bounds. If the specification is well-formed then it should return <code>Just</code> the result of testing the specification on the tin, and otherwise it should return <code>Nothing</code>.</p>
+<h3 id="exercise-3">Exercise 3</h3>
+<p>During a lunch break, one of your more mathematically-minded coworkers at the bakery writes down the following data type:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb15-1" title="1"><span class="kw">data</span> <span class="dt">Tree</span> a b <span class="ot">=</span> <span class="dt">Leaf</span> a <span class="op">|</span> <span class="dt">Node</span> b [<span class="dt">Tree</span> a b]  <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Eq</span>)</a></code></pre></div>
+<p>She explains that this is a very general type of tree where every leaf contains a value of type <code>a</code>, and where every node contains a value of type <code>b</code> together with an ordered (possibly empty) list of children (You might compare this type with the type <code>BinTree a</code> of binary trees with labelled nodes introduced in Section 6 of the <a href="../../Notes/DataNotes.pdf">Lecture 1 notes</a>.) For example, the tree</p>
+<pre><code>              ________1_______
+             |        |       |
+texample =  _2_     __3__     4
+           |   |   |  |  |
+           a   b   c  d  e</code></pre>
+<p>(which contains integers at the nodes and characters at the leaves) can be represented by the following value:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb17-1" title="1"><span class="ot">texample ::</span> <span class="dt">Tree</span> <span class="dt">Char</span> <span class="dt">Integer</span></a>
+<a class="sourceLine" id="cb17-2" title="2">texample <span class="ot">=</span> <span class="dt">Node</span> <span class="dv">1</span> [<span class="dt">Node</span> <span class="dv">2</span> [<span class="dt">Leaf</span> <span class="ch">&#39;a&#39;</span>, <span class="dt">Leaf</span> <span class="ch">&#39;b&#39;</span>], <span class="dt">Node</span> <span class="dv">3</span> [<span class="dt">Leaf</span> <span class="ch">&#39;c&#39;</span>, <span class="dt">Leaf</span> <span class="ch">&#39;d&#39;</span>, <span class="dt">Leaf</span> <span class="ch">&#39;e&#39;</span>], <span class="dt">Node</span> <span class="dv">4</span> []]</a></code></pre></div>
+<p>Likewise, the tree</p>
+<pre><code>            c
+           / \
+          /   \
+bst =    a     d
+        / \   / \
+           b
+          / \</code></pre>
+<p>(which contains characters at the nodes and nothing at the leaves) can be represented by the following value:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb19-1" title="1"><span class="ot">bst ::</span> <span class="dt">Tree</span> () <span class="dt">Char</span></a>
+<a class="sourceLine" id="cb19-2" title="2">bst <span class="ot">=</span> <span class="dt">Node</span> <span class="ch">&#39;c&#39;</span> [<span class="dt">Node</span> <span class="ch">&#39;a&#39;</span> [<span class="dt">Leaf</span> (), <span class="dt">Node</span> <span class="ch">&#39;b&#39;</span> [<span class="dt">Leaf</span> (), <span class="dt">Leaf</span> ()]], <span class="dt">Node</span> <span class="ch">&#39;d&#39;</span> [<span class="dt">Leaf</span> (), <span class="dt">Leaf</span> ()]]</a></code></pre></div>
+<p>Implement the functions:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb20-1" title="1"><span class="co">-- Exercise 3a</span></a>
+<a class="sourceLine" id="cb20-2" title="2"><span class="ot">canopy ::</span> <span class="dt">Tree</span> a b <span class="ot">-&gt;</span> [a]</a>
+<a class="sourceLine" id="cb20-3" title="3">canopy <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb20-4" title="4"></a>
+<a class="sourceLine" id="cb20-5" title="5"><span class="co">-- Exercise 3b (optional)</span></a>
+<a class="sourceLine" id="cb20-6" title="6"><span class="ot">preorder ::</span> <span class="dt">Tree</span> a b <span class="ot">-&gt;</span> [<span class="dt">Either</span> a b]</a>
+<a class="sourceLine" id="cb20-7" title="7">preorder <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>which compute respectively: the <em>canopy</em> of a tree, defined as the list of its leaves, ordered from left to right; and the left-to-right preorder traversal of a tree, listing both its nodes and its leaves embedded within a sum type.</p>
+<p>For example, you should see the following outputs:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb21-1" title="1"><span class="op">&gt;</span> canopy texample</a>
+<a class="sourceLine" id="cb21-2" title="2"><span class="st">&quot;abcde&quot;</span></a>
+<a class="sourceLine" id="cb21-3" title="3"><span class="op">&gt;</span> canopy bst</a>
+<a class="sourceLine" id="cb21-4" title="4">[(),(),(),(),()]</a>
+<a class="sourceLine" id="cb21-5" title="5"><span class="op">&gt;</span> preorder texample</a>
+<a class="sourceLine" id="cb21-6" title="6">[<span class="dt">Right</span> <span class="dv">1</span>,<span class="dt">Right</span> <span class="dv">2</span>,<span class="dt">Left</span> <span class="ch">&#39;a&#39;</span>,<span class="dt">Left</span> <span class="ch">&#39;b&#39;</span>,<span class="dt">Right</span> <span class="dv">3</span>,<span class="dt">Left</span> <span class="ch">&#39;c&#39;</span>,<span class="dt">Left</span> <span class="ch">&#39;d&#39;</span>,<span class="dt">Left</span> <span class="ch">&#39;e&#39;</span>,<span class="dt">Right</span> <span class="dv">4</span>]</a>
+<a class="sourceLine" id="cb21-7" title="7"><span class="op">&gt;</span> preorder bst</a>
+<a class="sourceLine" id="cb21-8" title="8">[<span class="dt">Right</span> <span class="ch">&#39;c&#39;</span>,<span class="dt">Right</span> <span class="ch">&#39;a&#39;</span>,<span class="dt">Left</span> (),<span class="dt">Right</span> <span class="ch">&#39;b&#39;</span>,<span class="dt">Left</span> (),<span class="dt">Left</span> (),<span class="dt">Right</span> <span class="ch">&#39;d&#39;</span>,<span class="dt">Left</span> (),<span class="dt">Left</span> ()]</a></code></pre></div>
+<blockquote>
+<p><em>Hint: write <code>canopy</code> in mutual recursion with a function <code>forest_canopy :: [Tree a b] -&gt; [a]</code> that computes the canopy of a forest (= list of trees). Similarly write <code>preorder</code> in mutual recursion with a function <code>forest_preorder</code>. (Alternatively, you can avoid introducing an auxiliary function to deal with forests by instead using a higher-order function from the standard library.)</em></p>
+</blockquote>
+<h3 id="exercise-4">Exercise 4</h3>
+<p>Sometimes during slow hours at the cupcake shop you do a bit of tinkering with sorting algorithms, and now you believe you’ve devised an algorithm for sorting in linear time! It applies to lists of any type of values with a comparison operation, and the basic idea is to use an auxiliary stack to keep track of what value to output first. In more detail, here’s how the algorithm works:</p>
+<ol type="1">
+<li>Begin by initializing an empty stack.</li>
+<li>Scan the input values in order. For each value x, do the following:
+<ul>
+<li>If the stack is nonempty and x is larger than the top item, then pop the top item on the stack to the output.</li>
+<li>Repeat the previous step until either the stack is empty or x is less than or equal to the top item, and then push x onto the stack.</li>
+</ul></li>
+<li>Once there are no more input values, pop the remaining values on the stack over to the output.</li>
+</ol>
+<p>For example, suppose the input is the list of integers [4,2,1,3]. The algorithm performs the following actions:</p>
+<ul>
+<li>Read 4 from the input. Since the stack is empty, push 4 onto the stack. (Current stack = [4])</li>
+<li>Read 2 from the input. Since 2 &lt;= 4, push 2 onto the stack. (Current stack = [2,4])</li>
+<li>Read 1 from the input. Since 1 &lt;= 2, push 1 onto the stack. (Current stack = [1,2,4])</li>
+<li>Read 3 from the input. Since 3 &gt; 1, pop 1 to the output. (Current stack = [2,4])</li>
+<li>Since 3 &gt; 2, pop 2 to the output. (Current stack = [4])</li>
+<li>Since 3 &lt;= 4, push 3 onto the stack. (Current stack = [3,4])</li>
+<li>Since there are no more input values, pop 3 and 4 to the output.</li>
+</ul>
+<p>Observe that the input values have been popped in the order [1,2,3,4]. In general, since each input value is pushed and later popped exactly once, the algorithm always runs in linear time. Fantastic!</p>
+<p>Implement the above algorithm in Haskell as a function</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb22-1" title="1"><span class="co">-- Exercise 4</span></a>
+<a class="sourceLine" id="cb22-2" title="2"><span class="ot">linearSort ::</span> <span class="dt">Ord</span> a <span class="ot">=&gt;</span> [a] <span class="ot">-&gt;</span> [a]</a>
+<a class="sourceLine" id="cb22-3" title="3">linearSort <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>from input lists to output lists. For example, <code>linearSort [4,2,1,3]</code> should evaluate to <code>[1,2,3,4]</code>.</p>
+<blockquote>
+<p><em>Hint: first figure out how to represent the auxiliary stack.</em></p>
+</blockquote>
+<h3 id="exercise-5-optional">Exercise 5 (optional)</h3>
+<p>You remember reading somewhere that comparison-based sorting algorithms need at least Ω(n log n) time in general, and so you’re starting to have doubts whether your linear-time sorting algorithm really always <em>sorts</em> the input list.</p>
+<p>Give a counterexample, in the form of a list of integers</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb23-1" title="1"><span class="co">-- Exercise 5a (optional)</span></a>
+<a class="sourceLine" id="cb23-2" title="2"><span class="ot">counterexample ::</span> [<span class="dt">Int</span>]</a>
+<a class="sourceLine" id="cb23-3" title="3">counterexample <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>such that the list returned by <code>linearSort counterexample</code> is not sorted.</p>
+<p>Oh no!</p>
+<p>After your initial disappointment, you decide to go back and look more carefully at the cases for which the algorithm <em>does</em> successfully sort the input. You try running <code>linearSort</code> on all possible permutations of the list <code>[1..n]</code> for increasing values of <code>n</code> (here importing the standard library function <a href="https://hackage.haskell.org/package/base-4.15.0.0/docs/Data-List.html#v:permutations"><code>permutations :: [a] -&gt; [[a]]</code></a> from <a href="https://hackage.haskell.org/package/base-4.17.0.0/docs/Data-List.html">Data.List</a> is useful), and notice a remarkable pattern in the number of such permutations that the algorithm successfully sorts:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb24-1" title="1"><span class="op">&gt;</span> [<span class="fu">length</span> [xs <span class="op">|</span> xs <span class="ot">&lt;-</span> permutations [<span class="dv">1</span><span class="op">..</span>n], linearSort xs <span class="op">==</span> [<span class="dv">1</span><span class="op">..</span>n]] <span class="op">|</span> n <span class="ot">&lt;-</span> [<span class="dv">0</span><span class="op">..</span>]]</a>
+<a class="sourceLine" id="cb24-2" title="2">[<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">5</span>,<span class="dv">14</span>,<span class="dv">42</span>,<span class="dv">132</span>,<span class="dv">429</span>,<span class="dv">1430</span>,<span class="dv">4862</span>,<span class="dv">16796</span>,  <span class="dt">C</span><span class="op">-</span>c <span class="dt">C</span><span class="op">-</span>cInterrupted<span class="op">.</span></a></code></pre></div>
+<p>Entering this sequence of numbers into the <a href="https://oeis.org/search?q=1%2C1%2C2%2C5%2C14%2C42%2C132%2C429%2C1430%2C4862%2C16796&amp;language=english&amp;go=Search">On-Line Encyclopedia of Integer Sequences</a> reaffirms your suspicion that these are the <a href="https://en.wikipedia.org/wiki/Catalan_number">Catalan numbers</a>! Since you know that the Catalan numbers also count unlabelled binary trees, you wonder whether there is a connection between binary trees and <code>linearSort</code>able permutations…</p>
+<p>Let <code>Bin</code> be a data type of unlabelled binary trees, defined as follows:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb25-1" title="1"><span class="kw">data</span> <span class="dt">Bin</span> <span class="ot">=</span> <span class="dt">L</span> <span class="op">|</span> <span class="dt">B</span> <span class="dt">Bin</span> <span class="dt">Bin</span>  <span class="kw">deriving</span> (<span class="dt">Show</span>,<span class="dt">Eq</span>)</a></code></pre></div>
+<p>Write a pair of functions</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb26-1" title="1"><span class="co">-- Exercise 5b (optional)</span></a>
+<a class="sourceLine" id="cb26-2" title="2"><span class="ot">fromBin ::</span> <span class="dt">Bin</span> <span class="ot">-&gt;</span> [<span class="dt">Int</span>]</a>
+<a class="sourceLine" id="cb26-3" title="3">fromBin <span class="ot">=</span> <span class="fu">undefined</span></a>
+<a class="sourceLine" id="cb26-4" title="4"><span class="ot">toBin ::</span> [<span class="dt">Int</span>] <span class="ot">-&gt;</span> <span class="dt">Maybe</span> <span class="dt">Bin</span></a>
+<a class="sourceLine" id="cb26-5" title="5">toBin <span class="ot">=</span> <span class="fu">undefined</span></a></code></pre></div>
+<p>that convert a binary tree to a <code>linearSort</code>able permutation, and vice versa, in a reversible way.</p>
+<p>More precisely, <code>fromBin t</code> should take a binary tree <code>t</code> with <code>n</code> <code>B</code>-nodes and return a permutation <code>xs</code> of <code>[1..n]</code> such that <code>linearSort xs == [1..n]</code>. Conversely, <code>toBin</code> should take a permutation <code>xs</code> of <code>[1..n]</code>, and in the case that <code>linearSort xs == [1..n]</code> should return <code>Just</code> a binary tree with <code>n</code> <code>B</code>-nodes, otherwise it should return <code>Nothing</code>. (If <code>xs</code> is not a permutation of <code>[1..n]</code>, then <code>toBin</code> can return an arbitrary value.) Finally, these functions should be partial inverses in the sense that</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb27-1" title="1">toBin (fromBin t) <span class="op">==</span> <span class="dt">Just</span> t</a></code></pre></div>
+<p>for all <code>t :: Bin</code>, and</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode hs"><code class="sourceCode haskell"><a class="sourceLine" id="cb28-1" title="1">fromBin (fromJust (toBin xs)) <span class="op">==</span> xs</a></code></pre></div>
+<p>for all <code>xs :: [Int]</code> such that <code>linearSort xs == [1..n]</code>. (Here the standard library function <code>fromJust :: Maybe a -&gt; a</code> is defined by the equation <code>fromJust (Just x) = x</code>. It may be imported from <a href="https://hackage.haskell.org/package/base-4.17.0.0/docs/Data-Maybe.html">Data.Maybe</a>.)</p>
+<h2 id="theory-exercises">Theory exercises</h2>
+<p>Do Exercises 2.2 and 3.1 from the <a href="../../Notes/DataNotes.pdf">Lecture 1 notes</a>. If you have extra time, you can also do 3.2-3.4.</p>
+<p>You can write your solutions as comments in your Haskell file:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode haskell"><code class="sourceCode haskell"><a class="sourceLine" id="cb29-1" title="1"><span class="co">--- Theory exercises (from Lecture 1 notes)</span></a>
+<a class="sourceLine" id="cb29-2" title="2"></a>
+<a class="sourceLine" id="cb29-3" title="3"><span class="co">-- Exercise 2.2</span></a>
+<a class="sourceLine" id="cb29-4" title="4"><span class="co">{-</span></a>
+<a class="sourceLine" id="cb29-5" title="5"><span class="co">   (This is an example of a multi-line comment, delimited by</span></a>
+<a class="sourceLine" id="cb29-6" title="6"><span class="co">   curly braces.)</span></a>
+<a class="sourceLine" id="cb29-7" title="7"><span class="co">-}</span></a>
+<a class="sourceLine" id="cb29-8" title="8"></a>
+<a class="sourceLine" id="cb29-9" title="9"><span class="co">-- Exercise 3.1</span></a>
+<a class="sourceLine" id="cb29-10" title="10"></a>
+<a class="sourceLine" id="cb29-11" title="11"><span class="co">-- Exercises 3.2-3.4 (optional)</span></a></code></pre></div>
+</body>
+</html>

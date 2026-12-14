@@ -1,0 +1,4 @@
+user-agent: * 
+disallow: /perso
+crawl-delay: 60
+
